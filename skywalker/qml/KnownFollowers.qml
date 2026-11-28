@@ -10,27 +10,12 @@ RowLayout {
     id: knownOthersRow
     spacing: 10
 
-    Row {
+    StackedAvatarRow {
         id: avatarRow
         topPadding: 10
-        spacing: -20
-        visible: author.viewer.knownFollowers.count > 0
-
-        Repeater {
-            model: author.viewer.knownFollowers.followers
-
-            Avatar {
-                required property int index
-                required property basicprofile modelData
-
-                z: 5 - index
-                width: 34
-                userDid: knownOthersRow.userDid
-                author: modelData
-                showFollowingStatus: false
-                onClicked: knownOthersRow.showKnownFollowers()
-            }
-        }
+        userDid: knownOthersRow.userDid
+        profilesToShow: author.viewer.knownFollowers.followers
+        onClicked: knownOthersRow.showKnownFollowers()
     }
 
     AccessibleText {

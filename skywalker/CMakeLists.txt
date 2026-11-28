@@ -842,6 +842,28 @@ qt_add_qml_module(libskywalker
         QML_FILES qml/SearchInput.qml
         SOURCES germ_utils.h
         SOURCES germ_utils.cpp
+        SOURCES atmo_rsvp_client.h
+        SOURCES lexicon/community_lexicon_calendar.h
+        SOURCES lexicon/community_lexicon_location.h
+        SOURCES community_location.h
+        SOURCES community_location.cpp
+        SOURCES lexicon/community_lexicon_location.cpp
+        SOURCES lexicon/community_lexicon_calendar.cpp
+        SOURCES community_calendar.h
+        SOURCES community_calendar.cpp
+        SOURCES lexicon/rsvp_atmo.h
+        SOURCES lexicon/rsvp_atmo.cpp
+        SOURCES atmo_rsvp_client.cpp
+        SOURCES atmo_rsvp.h
+        SOURCES atmo_rsvp.cpp
+        SOURCES atmo_rsvp_utils.h
+        SOURCES atmo_rsvp_utils.cpp
+        SOURCES time_utils.h
+        SOURCES time_utils.cpp
+        QML_FILES qml/AtmoRsvpEventDateLocation.qml
+        SOURCES community_enums.h
+        QML_FILES qml/StackedAvatarRow.qml
+        QML_FILES qml/AtmoEventRsvpRow.qml
 )
 
 target_link_libraries(libskywalker

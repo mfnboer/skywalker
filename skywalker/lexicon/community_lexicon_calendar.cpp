@@ -1,0 +1,61 @@
+// Copyright (C) 2026 Michel de Boer
+// License: GPLv3
+#include "community_lexicon_calendar.h"
+#include <atproto/lib/xjson.h>
+
+namespace ATProto {
+
+template<>
+std::unordered_map<QString, CommunityLexiconCalendar::RsvpStatusEnum> CommunityLexiconCalendar::RsvpStatus::sStringToEnumMap = {
+    { "community.lexicon.calendar.rsvp#interested", CommunityLexiconCalendar::RsvpStatusEnum::INTERESTED },
+    { "community.lexicon.calendar.rsvp#going", CommunityLexiconCalendar::RsvpStatusEnum::GOING },
+    { "community.lexicon.calendar.rsvp#notGoing", CommunityLexiconCalendar::RsvpStatusEnum::NOT_GOING }
+};
+
+}
+
+
+namespace ATProto::CommunityLexiconCalendar {
+
+EventUri::SharedPtr EventUri::fromJson(const QJsonObject& json)
+{
+    auto eventUri = std::make_shared<EventUri>();
+    XJsonObject xjson(json);
+    eventUri->mName = xjson.getOptionalString("name");
+    eventUri->mUri = xjson.getRequiredString("uri");
+    return eventUri;
+}
+
+Event::SharedPtr Event::fromJson(const QJsonObject& json)
+{
+    auto event = std::make_shared<Event>();
+    XJsonObject xjson(json);
+    event->mName = xjson.getRequiredString("name");
+    event->mDescription = xjson.getOptionalString("description");
+    event->mLocations = xjson.getOptionalVariantList<
+        EventUri,
+        CommunityLexiconLocation::Address,
+        CommunityLexiconLocation::Fsq,
+        CommunityLexiconLocation::Geo,
+        CommunityLexiconLocation::Hthree,
+        UnknownVariant>("locations");
+    event->mUris = xjson.getOptionalVector<EventUri>("uris");
+    event->mStartsAt = xjson.getOptionalDateTime("startsAt");
+    event->mEndsAt = xjson.getOptionalDateTime("endsAt");
+    event->mTimeZone = xjson.getOptionalString("timezone");
+    event->mCreatedAt = xjson.getRequiredDateTime("createdAt");
+    event->mJson = json;
+    return event;
+}
+
+Rsvp::SharedPtr Rsvp::fromJson(const QJsonObject& json)
+{
+    auto rsvp = std::make_shared<Rsvp>();
+    XJsonObject xjson(json);
+    rsvp->mStatus = xjson.getRequiredEnum<RsvpStatus>("status");
+    rsvp->mSubject = xjson.getRequiredObject<ComATProtoRepo::StrongRef>("subject");
+    rsvp->mJson = json;
+    return rsvp;
+}
+
+}

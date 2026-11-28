@@ -27,6 +27,8 @@ RoundCornerMask {
     property date liveExpiresAt
     property bool moving: false
     property bool uriIsChatJoinLink: false
+    readonly property bool uriIsAtmoRsvpLink: atmoRsvpUtils.isAtmoRsvpUrl(uri)
+    property atmorsvpevent atmoRsvpEvent
 
     id: card
     height: columnHeight
@@ -101,6 +103,7 @@ RoundCornerMask {
             elide: titleIsHtml ? Text.ElideNone : Text.ElideRight
             font.bold: true
         }
+
         SkyCleanedText {
             id: descriptionText
             width: parent.width - 10
@@ -109,10 +112,23 @@ RoundCornerMask {
             bottomPadding: 5
             plainText: card.description ? card.description : card.uri
             wrapMode: Text.Wrap
-            maximumLineCount: 8
+            maximumLineCount: uriIsAtmoRsvpLink ? 3 : 8
             textFormat: descriptionIsHtml ? Text.RichText : Text.PlainText
             elide: descriptionIsHtml ? Text.ElideNone : Text.ElideRight
         }
+
+        Loader {
+            active: !atmoRsvpEvent.isNull()
+            sourceComponent: AtmoRsvpEventDateLocation {
+                x: 5
+                width: externalColumn.width - 10
+                topPadding: 5
+                bottomPadding: 5
+                userDid: card.userDid
+                atmoRsvpEvent: card.atmoRsvpEvent
+            }
+        }
+
         Loader {
             active: !isNaN(card.documentDate.getTime()) || card.readingTime > 0
             sourceComponent: Row {
@@ -179,6 +195,16 @@ RoundCornerMask {
             text: card.uri ? new URL(card.uri).hostname : ""
             color: guiSettings.linkColor
             visible: externalSource.isNull()
+        }
+
+        Loader {
+            active: !atmoRsvpEvent.isNull()
+            sourceComponent: AtmoEventRsvpRow {
+                width: externalColumn.width
+                userDid: card.userDid
+                atmoRsvpEvent: card.atmoRsvpEvent
+                borderColor: card.borderColor
+            }
         }
 
         SonglinkWidget {
@@ -251,7 +277,19 @@ RoundCornerMask {
         id: imageUtils
     }
 
+    AtmoRsvpUtils {
+        id: atmoRsvpUtils
+        skywalker: root.getSkywalker(userDid)
+
+        onEventOk: (event) => atmoRsvpEvent = event
+    }
+
     function getFilter() {
         return filter
+    }
+
+    Component.onCompleted: {
+        if (uriIsAtmoRsvpLink)
+            atmoRsvpUtils.getEvent(uri)
     }
 }

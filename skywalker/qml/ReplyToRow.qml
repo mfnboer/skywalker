@@ -28,5 +28,4 @@ Row {
 
         Accessible.ignored: true
     }
-
 }
