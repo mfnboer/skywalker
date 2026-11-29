@@ -186,15 +186,41 @@ RoundCornerMask {
             }
         }
 
-        AccessibleText {
-            id: linkText
+        RowLayout {
             width: parent.width - 10
-            leftPadding: 5
-            rightPadding: 5
-            bottomPadding: 5
-            text: card.uri ? new URL(card.uri).hostname : ""
-            color: guiSettings.linkColor
-            visible: externalSource.isNull()
+
+            AccessibleText {
+                id: linkText
+                Layout.fillWidth: true
+                leftPadding: 5
+                rightPadding: 5
+                bottomPadding: 5
+                text: card.uri ? new URL(card.uri).hostname : ""
+                color: guiSettings.linkColor
+                visible: externalSource.isNull()
+            }
+
+            Loader {
+                active: atmoRsvpEvent.rsvpsGoingProfiles.length > 0
+                sourceComponent: Row {
+                    StackedAvatarRow {
+                        id: avas
+                        userDid: card.userDid
+                        profilesToShow: atmoRsvpEvent.rsvpsGoingProfiles
+                        avatarSize: 28
+                        spacing: -10
+                    }
+
+                    AccessibleText {
+                        readonly property int extraCount: atmoRsvpEvent.rsvpsGoingCount - avas.profilesToShow.length
+
+                        leftPadding: 5
+                        font.pointSize: guiSettings.scaledFont(7/8)
+                        text: `+${extraCount}`
+                        visible: extraCount > 0
+                    }
+                }
+            }
         }
 
         Loader {
@@ -202,7 +228,6 @@ RoundCornerMask {
             sourceComponent: AtmoEventRsvpRow {
                 width: externalColumn.width
                 userDid: card.userDid
-                atmoRsvpEvent: card.atmoRsvpEvent
                 borderColor: card.borderColor
             }
         }

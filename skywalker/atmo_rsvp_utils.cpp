@@ -65,7 +65,7 @@ void AtmoRsvpUtils::getEvent(const QString& atmoRsvpUrl)
         return;
     }
 
-    atmoRsvpClient()->getEventRecord(atUri.toString(), 4,
+    atmoRsvpClient()->getEventRecord(atUri.toString(), 5,
         [this, presence=getPresence()](auto output){
             if (!presence)
                 return;

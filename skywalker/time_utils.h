@@ -15,6 +15,7 @@ class TimeUtils : public QObject
 
 public:
     Q_INVOKABLE static QString formatInZone(const QDateTime& dt, const QString& ianaId, const QString& format);
+    Q_INVOKABLE static bool isLocalTime(const QDateTime& dt, const QString& ianaId);
 };
 
 }

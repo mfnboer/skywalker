@@ -79,6 +79,20 @@ bool CalendarEvent::hasPhysicalLocation() const
     if (!mEvent)
         return false;
 
+    if (mEvent->mMode)
+    {
+        switch (mEvent->mMode->value())
+        {
+        case ATProto::CommunityLexiconCalendar::EventModeEnum::HYBRID:
+        case ATProto::CommunityLexiconCalendar::EventModeEnum::IN_PERSON:
+            return true;
+        case ATProto::CommunityLexiconCalendar::EventModeEnum::VIRTUAL:
+            return false;
+        case ATProto::CommunityLexiconCalendar::EventModeEnum::UNKNOWN:
+            break;
+        }
+    }
+
     for (const auto& location : mEvent->mLocations)
     {
         if (ATProto::holdsNonNull<ATProto::CommunityLexiconLocation::Address::SharedPtr>(location) ||
@@ -97,6 +111,20 @@ bool CalendarEvent::hasVirtualLocation() const
 {
     if (!mEvent)
         return false;
+
+    if (mEvent->mMode)
+    {
+        switch (mEvent->mMode->value())
+        {
+        case ATProto::CommunityLexiconCalendar::EventModeEnum::IN_PERSON:
+            return false;
+        case ATProto::CommunityLexiconCalendar::EventModeEnum::HYBRID:
+        case ATProto::CommunityLexiconCalendar::EventModeEnum::VIRTUAL:
+            return true;
+        case ATProto::CommunityLexiconCalendar::EventModeEnum::UNKNOWN:
+            break;
+        }
+    }
 
     for (const auto& location : mEvent->mLocations)
     {

@@ -22,6 +22,15 @@ struct EventUri
     static constexpr char const* TYPE = "community.lexicon.calendar.event#uri";
 };
 
+enum class EventModeEnum
+{
+    HYBRID,
+    IN_PERSON,
+    VIRTUAL,
+    UNKNOWN
+};
+using EventMode = StringEnum<EventModeEnum, EventModeEnum::UNKNOWN>;
+
 // community.lexicon.calendar.event
 struct Event
 {
@@ -36,6 +45,7 @@ struct Event
     std::optional<QString> mDescription;
     std::vector<Location> mLocations; // optional
     EventUri::List mUris; // optional
+    std::optional<EventMode> mMode;
     std::optional<QDateTime> mStartsAt;
     std::optional<QDateTime> mEndsAt;
     std::optional<QString> mTimeZone;

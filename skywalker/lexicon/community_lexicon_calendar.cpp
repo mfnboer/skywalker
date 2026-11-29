@@ -6,6 +6,13 @@
 namespace ATProto {
 
 template<>
+std::unordered_map<QString, CommunityLexiconCalendar::EventModeEnum> CommunityLexiconCalendar::EventMode::sStringToEnumMap = {
+    { "community.lexicon.calendar.event#hybrid", CommunityLexiconCalendar::EventModeEnum::HYBRID },
+    { "community.lexicon.calendar.event#inperson", CommunityLexiconCalendar::EventModeEnum::IN_PERSON },
+    { "community.lexicon.calendar.event#virtual", CommunityLexiconCalendar::EventModeEnum::VIRTUAL },
+};
+
+template<>
 std::unordered_map<QString, CommunityLexiconCalendar::RsvpStatusEnum> CommunityLexiconCalendar::RsvpStatus::sStringToEnumMap = {
     { "community.lexicon.calendar.rsvp#interested", CommunityLexiconCalendar::RsvpStatusEnum::INTERESTED },
     { "community.lexicon.calendar.rsvp#going", CommunityLexiconCalendar::RsvpStatusEnum::GOING },
@@ -40,6 +47,7 @@ Event::SharedPtr Event::fromJson(const QJsonObject& json)
         CommunityLexiconLocation::Hthree,
         UnknownVariant>("locations");
     event->mUris = xjson.getOptionalVector<EventUri>("uris");
+    event->mMode = xjson.getOptionalEnum<EventMode>("mode");
     event->mStartsAt = xjson.getOptionalDateTime("startsAt");
     event->mEndsAt = xjson.getOptionalDateTime("endsAt");
     event->mTimeZone = xjson.getOptionalString("timezone");

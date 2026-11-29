@@ -22,6 +22,7 @@ Column {
         Column {
             width: parent.width - iconWidth - parent.spacing
 
+            // Time of event timezone
             AccessibleText {
                 width: parent.width
                 font.pointSize: guiSettings.scaledFont(7/8)
@@ -29,11 +30,13 @@ Column {
                 visible: atmoRsvpEvent.event.hasPhysicalLocation()
             }
 
+            // Local time
             AccessibleText {
                 width: parent.width
                 font.pointSize: guiSettings.scaledFont(7/8)
                 text: `${TimeUtils.formatInZone(atmoRsvpEvent.event.startsAt, "", "MMM dd, yyyy, hh:mm")}`
-                visible: (atmoRsvpEvent.event.hasVirtualLocation() && atmoRsvpEvent.event.timeZone) || !atmoRsvpEvent.event.hasPhysicalLocation()
+                visible: ((atmoRsvpEvent.event.hasVirtualLocation() && atmoRsvpEvent.event.timeZone && !TimeUtils.isLocalTime(atmoRsvpEvent.event.startsAt, atmoRsvpEvent.event.timeZone)) ||
+                          !atmoRsvpEvent.event.hasPhysicalLocation())
             }
         }
     }
@@ -102,6 +105,7 @@ Column {
                 AccessibleText {
                     width: parent.width
                     font.pointSize: guiSettings.scaledFont(7/8)
+                    wrapMode: Text.Wrap
                     text: address.getAddressLine()
                 }
             }

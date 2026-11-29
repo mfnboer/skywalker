@@ -114,7 +114,7 @@ QString HtmlUtils::toElement(const QString& name, const Attrs& attrs)
 // Mastodon)
 QString HtmlUtils::scaleHtmlImgTags(const QString& text, int width)
 {
-    qDebug() << "Scale img tag to width:" << width << "text:" << text.chopped(40);
+    qDebug() << "Scale img tag to width:" << width << "text:" << text.chopped(std::min(text.size(), 40LL));
     QString newText = text;
     const auto imgElems = extractImgElements(text.toUtf8());
     auto imgAttrs = getAttributes(imgElems);
