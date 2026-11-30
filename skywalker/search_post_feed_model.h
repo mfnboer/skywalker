@@ -20,6 +20,7 @@ class SearchPostFeedModel : public AbstractPostFeedModel
 
 public:
     using Ptr = std::unique_ptr<SearchPostFeedModel>;
+    using AddedCb = std::function<void(int added)>;
 
     SearchPostFeedModel(const QString& searchKey, const QString& feedName,
                         const QString& userDid,
@@ -42,8 +43,9 @@ public:
     QEnums::ContentMode getContentMode() const { return QEnums::CONTENT_MODE_UNSPECIFIED; }
 
     // Returns how many entries have been added.
-    int setFeed(ATProto::AppBskyFeed::SearchPostsV2Output::SharedPtr&& feed);
-    int addFeed(ATProto::AppBskyFeed::SearchPostsV2Output::SharedPtr&& feed);
+    void setFeed(ATProto::AppBskyFeed::SearchPostsV2Output::SharedPtr&& feed, const AddedCb& addedCb = {});
+    void addFeed(ATProto::AppBskyFeed::SearchPostsV2Output::SharedPtr&& feed, const AddedCb& addedCb = {});
+
     Q_INVOKABLE void clear() override;
 
     void setGetFeedInProgress(bool inProgress) override;
@@ -75,10 +77,13 @@ signals:
 private:
     struct Page : public AbstractPage
     {
-        using Ptr = std::unique_ptr<Page>;
+        using SharedPtr = std::shared_ptr<Page>;
     };
 
-    Page::Ptr createPage(ATProto::AppBskyFeed::SearchPostsV2Output::SharedPtr&& feed);
+    using PageCreatedCb = std::function<void(Page::SharedPtr)>;
+    void createPage(ATProto::AppBskyFeed::SearchPostsV2Output::SharedPtr&& feed, const PageCreatedCb& pageCreatedCb);
+    void hydratePage(Page::SharedPtr page, const PageCreatedCb& pageCreatedCb);
+
     void addPageToFilteredPostModels(const Page& page, int pageSize);
     void clearFilteredPostModels();
     void setReverseFeedFilteredPostModels(bool reverse);

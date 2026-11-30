@@ -90,62 +90,71 @@ void SearchPostFeedModel::getFeedNextPage(IFeedPager*)
     emit nextPage();
 }
 
-int SearchPostFeedModel::setFeed(ATProto::AppBskyFeed::SearchPostsV2Output::SharedPtr&& feed)
+void SearchPostFeedModel::setFeed(ATProto::AppBskyFeed::SearchPostsV2Output::SharedPtr&& feed, const AddedCb& addedCb)
 {
     if (!mList.empty())
         clear();
 
-    return addFeed(std::forward<ATProto::AppBskyFeed::SearchPostsV2Output::SharedPtr>(feed));
+    return addFeed(std::forward<ATProto::AppBskyFeed::SearchPostsV2Output::SharedPtr>(feed), addedCb);
 }
 
-int SearchPostFeedModel::addFeed(ATProto::AppBskyFeed::SearchPostsV2Output::SharedPtr&& feed)
+void SearchPostFeedModel::addFeed(ATProto::AppBskyFeed::SearchPostsV2Output::SharedPtr&& feed, const AddedCb& addedCb)
 {
     qDebug() << "Add raw posts:" << feed->mPosts.size();
-    auto page = createPage(std::forward<ATProto::AppBskyFeed::SearchPostsV2Output::SharedPtr>(feed));
-
     mCursor = feed->mCursor.value_or("");
 
-    if (page->mFeed.empty())
-    {
-        qDebug() << "All posts have been filtered from page";
+    createPage(std::forward<ATProto::AppBskyFeed::SearchPostsV2Output::SharedPtr>(feed),
+        [this, presence=getPresence(), addedCb](auto page){
+            if (!presence)
+                return;
 
-        // There may be posts withheld to fill complete rows in a tile views.
-        // These will be added when this is the last page, even if it is empty.
-        addPageToFilteredPostModels(*page, 0);
+            if (page->mFeed.empty())
+            {
+                qDebug() << "All posts have been filtered from page";
 
-        if (mCursor.isEmpty() && !mList.empty())
-        {
-            mList.back().setEndOfFeed(true);
-            const auto index = createIndex(mList.size() - 1, 0);
-            emit dataChanged(index, index, { int(Role::EndOfFeed) });
+                // There may be posts withheld to fill complete rows in a tile views.
+                // These will be added when this is the last page, even if it is empty.
+                addPageToFilteredPostModels(*page, 0);
 
-            setEndOfFeed(true);
-            setEndOfFeedFilteredPostModels(true);
-        }
+                if (mCursor.isEmpty() && !mList.empty())
+                {
+                    mList.back().setEndOfFeed(true);
+                    const auto index = createIndex(mList.size() - 1, 0);
+                    emit dataChanged(index, index, { int(Role::EndOfFeed) });
 
-        return 0;
-    }
+                    setEndOfFeed(true);
+                    setEndOfFeedFilteredPostModels(true);
+                }
 
-    const size_t newRowCount = mList.size() + page->mFeed.size();
+                if (addedCb)
+                    addedCb(0);
 
-    beginInsertRowsPhysical(mList.size(), newRowCount - 1);
-    mList.insert(mList.end(), page->mFeed.begin(), page->mFeed.end());
+                return;
+            }
 
-    if (mCursor.isEmpty())
-        mList.back().setEndOfFeed(true);
+            const size_t newRowCount = mList.size() + page->mFeed.size();
 
-    endInsertRows();
+            beginInsertRowsPhysical(mList.size(), newRowCount - 1);
+            mList.insert(mList.end(), page->mFeed.begin(), page->mFeed.end());
 
-    addPageToFilteredPostModels(*page, page->mFeed.size());
+            if (mCursor.isEmpty())
+                mList.back().setEndOfFeed(true);
 
-    if (mCursor.isEmpty())
-    {
-        setEndOfFeed(true);
-        setEndOfFeedFilteredPostModels(true);
-    }
+            endInsertRows();
 
-    qDebug() << "New feed size:" << mList.size();
-    return page->mFeed.size();
+            addPageToFilteredPostModels(*page, page->mFeed.size());
+
+            if (mCursor.isEmpty())
+            {
+                setEndOfFeed(true);
+                setEndOfFeedFilteredPostModels(true);
+            }
+
+            qDebug() << "New feed size:" << mList.size();
+
+            if (addedCb)
+                addedCb(page->mFeed.size());
+        });
 }
 
 FilteredSearchPostFeedModel* SearchPostFeedModel::addVideoFilter(int rowSize)
@@ -260,9 +269,10 @@ void SearchPostFeedModel::makeLocalFilteredModelChange(const std::function<void(
         update(model.get());
 }
 
-SearchPostFeedModel::Page::Ptr SearchPostFeedModel::createPage(ATProto::AppBskyFeed::SearchPostsV2Output::SharedPtr&& feed)
+void SearchPostFeedModel::createPage(ATProto::AppBskyFeed::SearchPostsV2Output::SharedPtr&& feed,
+                                     const PageCreatedCb& pageCreatedCb)
 {
-    auto page = std::make_unique<Page>();
+    auto page = std::make_shared<Page>();
 
     for (size_t i = 0; i < feed->mPosts.size(); ++i)
     {
@@ -299,7 +309,31 @@ SearchPostFeedModel::Page::Ptr SearchPostFeedModel::createPage(ATProto::AppBskyF
     page->chronoCheck();
 
     qDebug() << "Created page:" << page->mFeed.size() << "posts";
-    return page;
+    hydratePage(page, pageCreatedCb);
+}
+
+void SearchPostFeedModel::hydratePage(Page::SharedPtr page, const PageCreatedCb& pageCreatedCb)
+{
+    if (isGetFeedInProgress())
+    {
+        qWarning() << "Feed already in progress";
+        return;
+    }
+
+    mPostHydrator.clear();
+    mPostHydrator.setPosts(std::move(page->mFeed));
+
+    setGetFeedInProgress(true);
+    mPostHydrator.hydratePosts([this, presence=getPresence(), page, pageCreatedCb](auto posts){
+        if (!presence)
+            return;
+
+        setGetFeedInProgress(false);
+        page->setPosts(std::move(posts));
+
+        if (pageCreatedCb)
+            pageCreatedCb(page);
+    });
 }
 
 void SearchPostFeedModel::addPageToFilteredPostModels(const Page& page, int pageSize)

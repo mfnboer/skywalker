@@ -227,7 +227,9 @@ RoundCornerMask {
 
         // atmo.rsvp rsvp buttons
         Loader {
-            active: !atmoRsvpEvent.isNull()
+            active: !atmoRsvpEvent.isNull() &&
+                    (isNaN(atmoRsvpEvent.event.startsAt.getTime()) || atmoRsvpEvent.event.startsAt > new Date())
+
             sourceComponent: AtmoEventRsvpRow {
                 width: externalColumn.width
                 userDid: card.userDid

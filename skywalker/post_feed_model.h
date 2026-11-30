@@ -31,6 +31,9 @@ class PostFeedModel : public AbstractPostFeedModel
 
 public:
     using Ptr = std::unique_ptr<PostFeedModel>;
+    using AddedCb = std::function<void(int added)>;
+    using PrependedCb = std::function<void(int added, int gapId)>;
+    using GapFilledCb = std::function<void(int added, int gapId)>;
     using FeedVariant = std::variant<GeneratorView,
                                      ListViewBasic,
                                      QString, /* quote uri */
@@ -88,23 +91,23 @@ public:
 
     void setFeed(const std::deque<Post>& filteredPosts,
                  const ContentFilterStats::PostHideInfoMap* postHideInfoMap,
-                 ContentFilterStats::Details& hideDetails);
+                 ContentFilterStats::Details& hideDetails, const AddedCb& addedCb = {});
 
-    void setFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed);
-    void addFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed);
+    void setFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed, const AddedCb& addedCb = {});
+    void addFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed, const AddedCb& addedCb = {});
 
     // Returns gap id if prepending created a gap in the feed.
     // Returns 0 otherwise.
-    int prependFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed);
+    void prependFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed, const PrependedCb& prependedCb = {});
 
-    void setFeed(ATProto::AppBskyFeed::GetQuotesOutput::SharedPtr&& feed);
-    void addFeed(ATProto::AppBskyFeed::GetQuotesOutput::SharedPtr&& feed);
+    void setFeed(ATProto::AppBskyFeed::GetQuotesOutput::SharedPtr&& feed, const AddedCb& addedCb = {});
+    void addFeed(ATProto::AppBskyFeed::GetQuotesOutput::SharedPtr&& feed, const AddedCb& addedCb = {});
 
-    void addQuoteChain(std::deque<Post> feed);
+    void addQuoteChain(std::deque<Post> feed, const AddedCb& addedCb = {});
 
     // Returns new gap id if the gap was not fully filled, i.e. there is a new gap.
     // Returns 0 otherwise.
-    int gapFillFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed, int gapId);
+    void gapFillFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed, int gapId, const GapFilledCb& gapFilledCb = {});
 
     void removeTailPosts(int size);
     void removeHeadPosts(int size);
@@ -173,7 +176,7 @@ signals:
 private:
     struct Page : public AbstractPage
     {
-        using Ptr = std::unique_ptr<Page>;
+        using SharedPtr = std::shared_ptr<Page>;
         QString mCursorNextPage;
         std::unordered_set<QString> mAddedCids;
         std::unordered_map<QString, int> mParentIndexMap;
@@ -191,7 +194,7 @@ private:
 
     void createInteractionSender(ATProto::Client::SharedPtr bsky);
     void insertPage(const TimelineFeed::iterator& feedInsertIt, const Page& page, int pageSize, int fillGapId = 0);
-    void addPage(Page::Ptr page);
+    int addPage(Page::SharedPtr page);
     void chronoCheckAddPage(Page& page);
 
     void addPageToFilteredPostModels(const Page& page, int pageSize);
@@ -220,14 +223,21 @@ private:
     QEnums::HideReasonType mustHideReply(const Post& post, const std::optional<PostReplyRef>& replyRef) const;
     QEnums::HideReasonType mustHideQuotePost(const Post& post) const;
     void reportActivity(const Post& post);
-    Page::Ptr createPage(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed);
-    Page::Ptr createPage(ATProto::AppBskyFeed::GetQuotesOutput::SharedPtr&& feed);
-    Page::Ptr createPageQuoteChain(TimelineFeed&& feed);
-    Page::Ptr createPageFilteredPosts(const std::deque<Post>& posts, const ContentFilterStats::Details& hideDetails);
+
+    using PageCreatedCb = std::function<void(Page::SharedPtr)>;
+    void createPage(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed, const PageCreatedCb& pageCreatedCb);
+    void createPage(ATProto::AppBskyFeed::GetQuotesOutput::SharedPtr&& feed, const PageCreatedCb& pageCreatedCb);
+    void createPageQuoteChain(TimelineFeed&& feed, const PageCreatedCb& pageCreatedCb);
+    void createPageFilteredPosts(const std::deque<Post>& posts,
+                                 const ContentFilterStats::Details& hideDetails,
+                                 const PageCreatedCb& pageCreatedCb);
+    void hydratePage(Page::SharedPtr page, const PageCreatedCb& pageCreatedCb);
     bool mustHideFilteredPost(const Post& post, const ContentFilterStats::Details& hideDetails) const;
 
     // Returns gap id if insertion created a gap in the feed.
-    int insertFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed, int insertIndex, int fillGapId = 0);
+    void insertFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed, int insertIndex, int fillGapId = 0,
+                    const GapFilledCb& gapFilledCb = {});
+    void insertFeedContinue(Page::SharedPtr page, int insertIndex, int fillGapId, const GapFilledCb& gapFilledCb);
 
     void addToIndices(int offset, size_t startAtIndex);
     void logIndices() const;

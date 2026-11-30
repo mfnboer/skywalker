@@ -35,6 +35,21 @@ void PostHydrator::setPosts(std::vector<Post> posts)
     mPosts = std::move(posts);
 }
 
+void PostHydrator::setPosts(std::deque<Post> posts)
+{
+    if (mProgressCount != 0)
+    {
+        qWarning() << "Hydration already in progress";
+        return;
+    }
+
+    mPosts.clear();
+    mPosts.reserve(posts.size());
+
+    for (auto& post : posts)
+        mPosts.emplace_back(std::move(post));
+}
+
 void PostHydrator::hydratePosts(const DoneCb& doneCb)
 {
     qDebug() << "Hydrate posts:" << mPosts.size();
@@ -42,10 +57,20 @@ void PostHydrator::hydratePosts(const DoneCb& doneCb)
 
     for (auto & post : mPosts)
     {
-        if (!post.hasExternal())
-            continue;
-
         ExternalView::Ptr externalView = post.getExternalView();
+
+        if (!externalView)
+        {
+            RecordWithMediaView::Ptr recordWithMediaView = post.getRecordWithMediaView();
+
+            if (!recordWithMediaView)
+                continue;
+
+            externalView = recordWithMediaView->getExternalView();
+
+            if (!externalView)
+                continue;
+        }
 
         if (!AtmoRsvpUtils::isAtmoRsvpUrl(externalView->getUri()))
             continue;
@@ -66,13 +91,11 @@ void PostHydrator::hydratePosts(const DoneCb& doneCb)
     if (mProgressCount == 0)
     {
         qDebug() << "No posts to hydrate";
-        QTimer::singleShot(0, [this, presence=getPresence()]{
-            if (presence)
-            {
-                mDoneCb(std::move(mPosts));
-                clear();
-            }
-        });
+
+        if (mDoneCb)
+            mDoneCb(std::move(mPosts));
+
+        clear();
     }
 }
 
@@ -92,7 +115,9 @@ void PostHydrator::hydratePost(const ATProto::ATUri& atUri, Post& post)
 
             if (mProgressCount == 0)
             {
-                mDoneCb(std::move(mPosts));
+                if (mDoneCb)
+                    mDoneCb(std::move(mPosts));
+
                 clear();
             }
         },
@@ -107,7 +132,9 @@ void PostHydrator::hydratePost(const ATProto::ATUri& atUri, Post& post)
 
             if (mProgressCount == 0)
             {
-                mDoneCb(std::move(mPosts));
+                if (mDoneCb)
+                    mDoneCb(std::move(mPosts));
+
                 clear();
             }
         });

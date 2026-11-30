@@ -402,15 +402,16 @@ void SearchUtils::searchPosts(const QString& text, const SearchOptions& searchOp
             auto& model = *getSearchPostFeedModel(searchOptions.getSortOrder());
             model.setGetFeedInProgress(false);
 
-            int added = cursor.isEmpty() ?
-                            model.setFeed(std::move(feed)) :
-                            model.addFeed(std::move(feed));
+            if (cursor.isEmpty())
+                model.clear();
 
-            // Due to content filtering the feed may go empty
-            int entriesToAdd = minEntries - added;
+            model.addFeed(std::move(feed), [this, searchText, searchOptions, maxPages, minEntries](int added){
+                // Due to content filtering the feed may go empty
+                int entriesToAdd = minEntries - added;
 
-            if (entriesToAdd > 0)
-                getNextPageSearchPosts(searchText, searchOptions, maxPages - 1, entriesToAdd);
+                if (entriesToAdd > 0)
+                    getNextPageSearchPosts(searchText, searchOptions, maxPages - 1, entriesToAdd);
+            });
         },
         [this, presence=getPresence(), searchOptions](const QString& error, const QString& msg){
             if (!presence)
@@ -561,28 +562,37 @@ void SearchUtils::syncSearchPosts(const SearchFeed& searchFeed,
             const auto& searchOptions = searchFeed.getSearchOptions();
             auto model = getSearchPostFeedModel(searchOptions.getSortOrder(), searchFeed.getKey(), text);
             model->setGetFeedInProgress(false);
-            const auto newCursor = processSyncPage(feed, *model, searchFeed.getKey(), tillTimestamp, cid, maxPages, cursor);
 
-            if (!model->isChronological())
-            {
-                qWarning() << "Cannot sync:" << text;
-                auto* userSettings = mSkywalker->getUserSettings();
-                const auto userDid = mSkywalker->getUserDid();
+            processSyncPage(feed, *model, searchFeed.getKey(), tillTimestamp, cid, maxPages, cursor,
+                [this, presence=getPresence(), searchFeed, tillTimestamp, cid, maxPages, cursor](const QString& newCursor){
+                    if (!presence)
+                        return;
 
-                // Disable sync'ing. Non-chronological feeds cannot be rewound reliably.
-                userSettings->removeSyncSearchFeed(userDid, searchFeed.getKey());
+                    const QString text = searchFeed.getSearchQuery();
+                    const auto& searchOptions = searchFeed.getSearchOptions();
+                    auto model = getSearchPostFeedModel(searchOptions.getSortOrder(), searchFeed.getKey(), text);
 
-                emit feedSyncFailed();
+                    if (!model->isChronological())
+                    {
+                        qWarning() << "Cannot sync:" << text;
+                        auto* userSettings = mSkywalker->getUserSettings();
+                        const auto userDid = mSkywalker->getUserDid();
 
-                mSkywalker->showStatusMessage(
-                    tr("Failed to rewind feed ''%1'. Feed is not chronological.").arg(text),
-                    QEnums::STATUS_LEVEL_ERROR);
+                        // Disable sync'ing. Non-chronological feeds cannot be rewound reliably.
+                        userSettings->removeSyncSearchFeed(userDid, searchFeed.getKey());
 
-                return;
-            }
+                        emit feedSyncFailed();
 
-            if (!newCursor.isEmpty())
-                syncSearchPosts(searchFeed, tillTimestamp, cid, maxPages - 1, newCursor);
+                        mSkywalker->showStatusMessage(
+                            tr("Failed to rewind feed ''%1'. Feed is not chronological.").arg(text),
+                            QEnums::STATUS_LEVEL_ERROR);
+
+                        return;
+                    }
+
+                    if (!newCursor.isEmpty())
+                        syncSearchPosts(searchFeed, tillTimestamp, cid, maxPages - 1, newCursor);
+                });
         },
         [this, presence=getPresence(), text, searchFeed](const QString& error, const QString& msg){
             if (!presence)
@@ -615,23 +625,49 @@ bool SearchUtils::syncPageHasNewPosts(const ATProto::AppBskyFeed::SearchPostsV2O
     return true;
 }
 
-QString SearchUtils::processSyncPage(ATProto::AppBskyFeed::SearchPostsV2Output::SharedPtr feed, SearchPostFeedModel& model, const QString& searchKey, QDateTime tillTimestamp, const QString& cid, int maxPages, const QString& cursor)
+void SearchUtils::processSyncPage(ATProto::AppBskyFeed::SearchPostsV2Output::SharedPtr feed,
+                                  SearchPostFeedModel& model, const QString& searchKey,
+                                  QDateTime tillTimestamp, const QString& cid, int maxPages,
+                                  const QString& cursor, const SyncPageProcessedCb& syncPageProcessedCb)
 {
     if (cursor.isEmpty())
     {
         if (syncPageHasNewPosts(feed, model))
-            model.setFeed(std::move(feed));
+        {
+            model.setFeed(std::move(feed),
+                [this, &model, searchKey, tillTimestamp, cid, maxPages, cursor, syncPageProcessedCb](int){
+                    processSyncPageContinue(model, searchKey, tillTimestamp, cid, maxPages, cursor,
+                                            syncPageProcessedCb);
+                });
+        }
+        else
+        {
+            processSyncPageContinue(model, searchKey, tillTimestamp, cid, maxPages, cursor,
+                                    syncPageProcessedCb);
+        }
     }
     else
     {
-        model.addFeed(std::move(feed));
+        model.addFeed(std::move(feed),
+            [this, &model, searchKey, tillTimestamp, cid, maxPages, cursor, syncPageProcessedCb](int){
+                processSyncPageContinue(model, searchKey, tillTimestamp, cid, maxPages, cursor,
+                                        syncPageProcessedCb);
+            });
     }
-
+}
+void SearchUtils::processSyncPageContinue(SearchPostFeedModel& model, const QString& searchKey,
+                                          QDateTime tillTimestamp, const QString& cid, int maxPages,
+                                          const QString& cursor, const SyncPageProcessedCb& syncPageProcessedCb)
+{
     if (!model.isChronological())
     {
         qWarning() << "Feed is not chronological";
         emit feedSyncFailed();
-        return {};
+
+        if (syncPageProcessedCb)
+            syncPageProcessedCb({});
+
+        return;
     }
 
     const auto* userSettings = mSkywalker->getUserSettings();
@@ -645,7 +681,11 @@ QString SearchUtils::processSyncPage(ATProto::AppBskyFeed::SearchPostsV2Output::
     {
         qWarning() << "Feed is empty";
         emit feedSyncFailed();
-        return {};
+
+        if (syncPageProcessedCb)
+            syncPageProcessedCb({});
+
+        return;
     }
 
     if (lastTimestamp < tillTimestamp)
@@ -662,7 +702,10 @@ QString SearchUtils::processSyncPage(ATProto::AppBskyFeed::SearchPostsV2Output::
         const int offsetY = userSettings->getSearchFeedSyncOffsetY(userDid, searchKey);
         emit feedSyncOk(index, offsetY);
 
-        return {};
+        if (syncPageProcessedCb)
+            syncPageProcessedCb({});
+
+        return;
     }
 
     if (maxPages == 1)
@@ -674,7 +717,10 @@ QString SearchUtils::processSyncPage(ATProto::AppBskyFeed::SearchPostsV2Output::
             tr("Maximum rewind size reached.<br>Cannot rewind '%1' till: %2").arg(
                 viewModel.getFeedName(), tillTimestamp.toLocalTime().toString()));
 
-        return {};
+        if (syncPageProcessedCb)
+            syncPageProcessedCb({});
+
+        return;
     }
 
     const QString& newCursor = model.getCursor();
@@ -683,7 +729,11 @@ QString SearchUtils::processSyncPage(ATProto::AppBskyFeed::SearchPostsV2Output::
     {
         qDebug() << "Last page reached, no more cursor";
         emit feedSyncOk(viewModel.lastRowIndex(), 0);
-        return {};
+
+        if (syncPageProcessedCb)
+            syncPageProcessedCb({});
+
+        return;
     }
 
     if (newCursor == cursor)
@@ -691,13 +741,18 @@ QString SearchUtils::processSyncPage(ATProto::AppBskyFeed::SearchPostsV2Output::
         qWarning() << "New cursor:" << newCursor << "is same as previous:" << cursor;
         qDebug() << "Failed to sync till:" << tillTimestamp << "last:" << lastTimestamp;
         emit feedSyncOk(viewModel.lastRowIndex(), 0);
-        return {};
+
+        if (syncPageProcessedCb)
+            syncPageProcessedCb({});
+
+        return;
     }
 
     qDebug() << "Last timestamp:" << lastTimestamp;
     emit feedSyncProgress(maxPages - 1, lastTimestamp);
 
-    return newCursor;
+    if (syncPageProcessedCb)
+        syncPageProcessedCb(newCursor);
 }
 
 void SearchUtils::searchActors(const QString& text, const QString& cursor)

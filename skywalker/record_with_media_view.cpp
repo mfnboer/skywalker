@@ -6,8 +6,10 @@
 
 namespace Skywalker {
 
-RecordWithMediaView::RecordWithMediaView(const ATProto::AppBskyEmbed::RecordWithMediaView::SharedPtr& view) :
-    mView(view)
+RecordWithMediaView::RecordWithMediaView(const ATProto::AppBskyEmbed::RecordWithMediaView::SharedPtr& view,
+                                         const ATProto::RsvpAtmo::GetRecordOutput::SharedPtr atmoRsvpEventRecord) :
+    mView(view),
+    mAtmoRsvpEventRecord(atmoRsvpEventRecord)
 {}
 
 RecordView& RecordWithMediaView::getRecord() const
@@ -153,7 +155,7 @@ ExternalView::Ptr RecordWithMediaView::getExternalView() const
         return {};
 
     const auto& external = std::get<ATProto::AppBskyEmbed::ExternalView::SharedPtr>(mView->mMedia)->mExternal;
-    return std::make_unique<ExternalView>(external);
+    return std::make_unique<ExternalView>(external, mAtmoRsvpEventRecord);
 }
 
 }

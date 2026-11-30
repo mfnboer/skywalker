@@ -1227,10 +1227,12 @@ void Skywalker::syncTimeline(QDateTime tillTimestamp, const QString& cid, int ma
     setGetTimelineInProgress(true);
     mBsky->getTimeline(TIMELINE_SYNC_PAGE_SIZE, Utils::makeOptionalString(cursor), {},
         [this, tillTimestamp, cid, maxPages, cursor](auto feed){
-            const auto newCursor = processSyncPage(std::move(feed), mTimelineModel, tillTimestamp, cid, maxPages, cursor);
-
-            if (!newCursor.isEmpty())
-                syncTimeline(tillTimestamp, cid, maxPages - 1, newCursor);
+            setGetTimelineInProgress(false);
+            processSyncPage(std::move(feed), mTimelineModel, tillTimestamp, cid, maxPages, cursor, false,
+                [this, tillTimestamp, cid, maxPages](const QString& newCursor){
+                    if (!newCursor.isEmpty())
+                        syncTimeline(tillTimestamp, cid, maxPages - 1, newCursor);
+                });
         },
         [this](const QString& error, const QString& msg){
             qWarning() << "syncTimeline FAILED:" << error << " - " << msg;
@@ -1260,18 +1262,42 @@ bool Skywalker::syncPageHasNewPosts(const ATProto::AppBskyFeed::OutputFeed::Shar
     return true;
 }
 
-QString Skywalker::processSyncPage(ATProto::AppBskyFeed::OutputFeed::SharedPtr feed, PostFeedModel& model, QDateTime tillTimestamp, const QString& cid, int maxPages, const QString& cursor, bool chronoCheck)
+void Skywalker::processSyncPage(ATProto::AppBskyFeed::OutputFeed::SharedPtr feed,
+                                PostFeedModel& model, QDateTime tillTimestamp, const QString& cid,
+                                int maxPages, const QString& cursor, bool chronoCheck,
+                                const SyncPageProcessedCb& syncPageProcessedCb)
 {
     if (cursor.isEmpty())
     {
         if (syncPageHasNewPosts(feed, model))
-            model.setFeed(std::move(feed));
+        {
+            model.setFeed(std::move(feed),
+                [this, &model, tillTimestamp, cid, maxPages, cursor, chronoCheck, syncPageProcessedCb](int){
+                    processSyncPageContinue(model, tillTimestamp, cid, maxPages, cursor,
+                                            chronoCheck, syncPageProcessedCb);
+                });
+        }
+        else
+        {
+            processSyncPageContinue(model, tillTimestamp, cid, maxPages, cursor,
+                                    chronoCheck, syncPageProcessedCb);
+        }
     }
     else
     {
-        model.addFeed(std::move(feed));
+        model.addFeed(std::move(feed),
+            [this, &model, tillTimestamp, cid, maxPages, cursor, chronoCheck, syncPageProcessedCb](int){
+                processSyncPageContinue(model, tillTimestamp, cid, maxPages, cursor,
+                                        chronoCheck, syncPageProcessedCb);
+            });
     }
+}
 
+void Skywalker::processSyncPageContinue(PostFeedModel& model,
+                                        QDateTime tillTimestamp, const QString& cid, int maxPages,
+                                        const QString& cursor, bool chronoCheck,
+                                        const SyncPageProcessedCb& syncPageProcessedCb)
+{
     if (model.isHomeFeed())
         setGetTimelineInProgress(false);
     else
@@ -1287,7 +1313,10 @@ QString Skywalker::processSyncPage(ATProto::AppBskyFeed::OutputFeed::SharedPtr f
         else
             finishFeedSyncFailed(model.getModelId());
 
-        return {};
+        if (syncPageProcessedCb)
+            syncPageProcessedCb({});
+
+        return;
     }
 
     AbstractPostFeedModel* viewModel = nullptr;
@@ -1314,7 +1343,10 @@ QString Skywalker::processSyncPage(ATProto::AppBskyFeed::OutputFeed::SharedPtr f
         else
             finishFeedSyncFailed(model.getModelId());
 
-        return {};
+        if (syncPageProcessedCb)
+            syncPageProcessedCb({});
+
+        return;
     }
 
     if (lastTimestamp < tillTimestamp)
@@ -1333,7 +1365,10 @@ QString Skywalker::processSyncPage(ATProto::AppBskyFeed::OutputFeed::SharedPtr f
         else
             finishFeedSync(model.getModelId(), index);
 
-        return {};
+        if (syncPageProcessedCb)
+            syncPageProcessedCb({});
+
+        return;
     }
 
     if (maxPages == 1)
@@ -1349,7 +1384,10 @@ QString Skywalker::processSyncPage(ATProto::AppBskyFeed::OutputFeed::SharedPtr f
             tr("Maximum rewind size reached.<br>Cannot rewind '%1' till: %2").arg(
                 viewModel->getFeedName(), tillTimestamp.toLocalTime().toString()));
 
-        return {};
+        if (syncPageProcessedCb)
+            syncPageProcessedCb({});
+
+        return;
     }
 
     const QString& newCursor = model.getLastCursor();
@@ -1364,7 +1402,10 @@ QString Skywalker::processSyncPage(ATProto::AppBskyFeed::OutputFeed::SharedPtr f
             finishFeedSync(model.getModelId(), viewModel->lastRowIndex());
         }
 
-        return {};
+        if (syncPageProcessedCb)
+            syncPageProcessedCb({});
+
+        return;
     }
 
     if (newCursor == cursor)
@@ -1377,7 +1418,10 @@ QString Skywalker::processSyncPage(ATProto::AppBskyFeed::OutputFeed::SharedPtr f
         else
             finishFeedSync(model.getModelId(), viewModel->lastRowIndex());
 
-        return {};
+        if (syncPageProcessedCb)
+            syncPageProcessedCb({});
+
+        return;
     }
 
     qDebug() << "Last timestamp:" << lastTimestamp;
@@ -1387,7 +1431,8 @@ QString Skywalker::processSyncPage(ATProto::AppBskyFeed::OutputFeed::SharedPtr f
     else
         emit feedSyncProgress(model.getModelId(), maxPages - 1, lastTimestamp);
 
-    return newCursor;
+    if (syncPageProcessedCb)
+        syncPageProcessedCb(newCursor);
 }
 
 void Skywalker::handlePendingIntent()
@@ -1458,10 +1503,11 @@ void Skywalker::syncListFeed(int modelId, QDateTime tillTimestamp, const QString
             }
 
             model->setGetFeedInProgress(false);
-            const auto newCursor = processSyncPage(std::move(feed), *model, tillTimestamp, cid, maxPages, cursor);
-
-            if (!newCursor.isEmpty())
-                syncListFeed(modelId, tillTimestamp, cid, maxPages - 1, newCursor);
+            processSyncPage(std::move(feed), *model, tillTimestamp, cid, maxPages, cursor, false,
+                [this, modelId, tillTimestamp, cid, maxPages](const QString& newCursor){
+                    if (!newCursor.isEmpty())
+                        syncListFeed(modelId, tillTimestamp, cid, maxPages - 1, newCursor);
+                });
         },
         [this, modelId](const QString& error, const QString& msg){
             qWarning() << "Sync list feed FAILED:" << error << " - " << msg;
@@ -1520,27 +1566,37 @@ void Skywalker::syncFeed(int modelId, QDateTime tillTimestamp, const QString& ci
             }
 
             model->setGetFeedInProgress(false);
-            const auto newCursor = processSyncPage(std::move(feed), *model, tillTimestamp, cid, maxPages, cursor, true);
 
-            if (!model->isChronological())
-            {
-                const QString& feedName = model->getFeedName();
-                qWarning() << feedName << "cannot sync, not chronological";
+            processSyncPage(std::move(feed), *model, tillTimestamp, cid, maxPages, cursor, true,
+                [this, modelId, tillTimestamp, cid, maxPages](const QString& newCursor){
+                    auto* model = getPostFeedModel(modelId);
 
-                // Disable sync'ing. Non-chronological feeds cannot be rewound reliably.
-                mUserSettings.removeSyncFeed(mUserDid, model->getGeneratorView().getUri());
+                    if (!model)
+                    {
+                        qWarning() << "Model does not exist:" << modelId;
+                        return;
+                    }
 
-                finishFeedSyncFailed(model->getModelId());
+                    if (!model->isChronological())
+                    {
+                        const QString& feedName = model->getFeedName();
+                        qWarning() << feedName << "cannot sync, not chronological";
 
-                emit statusMessage(mUserDid,
-                    tr("Failed to rewind feed '%1'. Feed is not chronological.").arg(feedName),
-                    QEnums::STATUS_LEVEL_ERROR);
+                        // Disable sync'ing. Non-chronological feeds cannot be rewound reliably.
+                        mUserSettings.removeSyncFeed(mUserDid, model->getGeneratorView().getUri());
 
-                return;
-            }
+                        finishFeedSyncFailed(model->getModelId());
 
-            if (!newCursor.isEmpty())
-                syncFeed(modelId, tillTimestamp, cid, maxPages - 1, newCursor);
+                        emit statusMessage(mUserDid,
+                            tr("Failed to rewind feed '%1'. Feed is not chronological.").arg(feedName),
+                            QEnums::STATUS_LEVEL_ERROR);
+
+                        return;
+                    }
+
+                    if (!newCursor.isEmpty())
+                        syncFeed(modelId, tillTimestamp, cid, maxPages - 1, newCursor);
+                });
         },
         [this, modelId](const QString& error, const QString& msg){
             qWarning() << "Sync feed FAILED:" << error << " - " << msg;
@@ -1602,26 +1658,18 @@ void Skywalker::getTimeline(int limit, int maxPages, int minEntries, const QStri
 
     setGetTimelineInProgress(true);
     mBsky->getTimeline(limit, Utils::makeOptionalString(cursor), {},
-       [this, maxPages, minEntries, cursor](auto feed){
+       [this, maxPages, minEntries, cursor](ATProto::AppBskyFeed::OutputFeed::SharedPtr feed){
             setGetTimelineInProgress(false);
-            int addedPosts = 0;
 
             if (cursor.isEmpty())
-            {
-                mTimelineModel.setFeed(std::move(feed));
-                addedPosts = mTimelineModel.rowCount();
-            }
-            else
-            {
-                const int oldRowCount = mTimelineModel.rowCount();
-                mTimelineModel.addFeed(std::move(feed));
-                addedPosts = mTimelineModel.rowCount() - oldRowCount;
-            }
+                mTimelineModel.clear();
 
-            const int postsToAdd = minEntries - addedPosts;
+            mTimelineModel.addFeed(std::move(feed), [this, maxPages, minEntries](int addedPosts){
+                const int postsToAdd = minEntries - addedPosts;
 
-            if (postsToAdd > 0)
-                getTimelineNextPage(maxPages - 1, postsToAdd);
+                if (postsToAdd > 0)
+                    getTimelineNextPage(maxPages - 1, postsToAdd);
+            });
        },
        [this](const QString& error, const QString& msg){
             qInfo() << "getTimeline FAILED:" << error << " - " << msg;
@@ -1653,33 +1701,35 @@ void Skywalker::getTimelinePrepend(int autoGapFill, int pageSize, const updateTi
 
     mBsky->getTimeline(pageSize, {}, {},
         [this, autoGapFill, cb](auto feed){
-            const int gapId = mTimelineModel.prependFeed(std::move(feed));
             setGetTimelineInProgress(false);
             setAutoUpdateTimelineInProgress(false);
-            qDebug() << "Feed prepended, gapId:" << gapId;
 
-            if (gapId > 0)
-            {
-                if (autoGapFill > 0)
+            mTimelineModel.prependFeed(std::move(feed), [this, autoGapFill, cb](int, int gapId){
+                qDebug() << "Feed prepended, gapId:" << gapId;
+
+                if (gapId > 0)
                 {
-                    getTimelineForGap(gapId, autoGapFill - 1, false, cb);
-                    return;
+                    if (autoGapFill > 0)
+                    {
+                        getTimelineForGap(gapId, autoGapFill - 1, false, cb);
+                        return;
+                    }
+                    else
+                    {
+                        qDebug() << "Gap created, no auto gap fill";
+                    }
+                }
+
+                if (cb)
+                {
+                    qDebug() << "Callback";
+                    cb(false);
                 }
                 else
                 {
-                    qDebug() << "Gap created, no auto gap fill";
+                    qDebug() << "No callback";
                 }
-            }
-
-            if (cb)
-            {
-                qDebug() << "Callback";
-                cb(false);
-            }
-            else
-            {
-                qDebug() << "No callback";
-            }
+            });
         },
         [this](const QString& error, const QString& msg){
             qWarning() << "getTimelinePrepend FAILED:" << error << " - " << msg;
@@ -1724,33 +1774,34 @@ void Skywalker::getTimelineForGap(int gapId, int autoGapFill, bool userInitiated
     mBsky->getTimeline(TIMELINE_GAP_FILL_SIZE, cur, {},
         [this, gapId, autoGapFill, userInitiated, cb](auto feed){
             mTimelineModel.clearLastInsertedRowIndex();
-            const int newGapId = mTimelineModel.gapFillFeed(std::move(feed), gapId);
             setGetTimelineInProgress(false);
             setAutoUpdateTimelineInProgress(false);
 
-            if (userInitiated)
-            {
-                const int gapEndIndex = mTimelineModel.getLastInsertedRowIndex();
-
-                if (gapEndIndex >= 0)
-                    emit gapFilled(gapEndIndex);
-            }
-
-            if (newGapId > 0)
-            {
-                if (autoGapFill > 0)
+            mTimelineModel.gapFillFeed(std::move(feed), gapId, [this, autoGapFill, userInitiated, cb](int, int newGapId){
+                if (userInitiated)
                 {
-                    getTimelineForGap(newGapId, autoGapFill - 1, userInitiated, cb);
-                    return;
-                }
-                else
-                {
-                    qDebug() << "Gap created, no auto gap fill";
-                }
-            }
+                    const int gapEndIndex = mTimelineModel.getLastInsertedRowIndex();
 
-            if (cb)
-                cb(true);
+                    if (gapEndIndex >= 0)
+                        emit gapFilled(gapEndIndex);
+                }
+
+                if (newGapId > 0)
+                {
+                    if (autoGapFill > 0)
+                    {
+                        getTimelineForGap(newGapId, autoGapFill - 1, userInitiated, cb);
+                        return;
+                    }
+                    else
+                    {
+                        qDebug() << "Gap created, no auto gap fill";
+                    }
+                }
+
+                if (cb)
+                    cb(true);
+            });
         },
         [this](const QString& error, const QString& msg){
             qWarning() << "getTimelineForGap FAILED:" << error << " - " << msg;
@@ -1815,8 +1866,7 @@ void Skywalker::getFeed(int modelId, int limit, int maxPages, int minEntries, co
     model->setGetFeedInProgress(true);
 
     mBsky->getFeed(feedUri, limit, Utils::makeOptionalString(cursor), langs,
-        [this, modelId, maxPages, minEntries, cursor](auto feed){
-            int addedPosts = 0;
+        [this, modelId, maxPages, minEntries, cursor](ATProto::AppBskyFeed::OutputFeed::SharedPtr feed){
             auto* model = getPostFeedModel(modelId);
 
             if (!model)
@@ -1828,21 +1878,14 @@ void Skywalker::getFeed(int modelId, int limit, int maxPages, int minEntries, co
             model->setGetFeedInProgress(false);
 
             if (cursor.isEmpty())
-            {
-                model->setFeed(std::move(feed));
-                addedPosts = model->rowCount();
-            }
-            else
-            {
-                const int oldRowCount = model->rowCount();
-                model->addFeed(std::move(feed));
-                addedPosts = model->rowCount() - oldRowCount;
-            }
+                model->clear();
 
-            const int postsToAdd = minEntries - addedPosts;
+            model->addFeed(std::move(feed), [this, modelId, maxPages, minEntries](int addedPosts){
+                const int postsToAdd = minEntries - addedPosts;
 
-            if (postsToAdd > 0)
-                getFeedNextPage(modelId, maxPages - 1, postsToAdd);
+                if (postsToAdd > 0)
+                    getFeedNextPage(modelId, maxPages - 1, postsToAdd);
+            });
         },
         [this, modelId](const QString& error, const QString& msg){
             qInfo() << "getFeed FAILED:" << error << " - " << msg;
@@ -1924,16 +1967,25 @@ void Skywalker::getFeedPrepend(int modelId, int autoGapFill, int limit)
             model->setGetFeedInProgress(false);
             model->setAutoUpdateInProgress(false);
 
-            const int gapId = model->prependFeed(std::move(feed));
-            qDebug() << "Feed prepended:" << model->getFeedName() << "gapId:" << gapId;
+            model->prependFeed(std::move(feed), [this, modelId, autoGapFill](int, int gapId){
+                auto* model = getPostFeedModel(modelId);
 
-            if (gapId > 0)
-            {
-                if (autoGapFill > 0)
-                    getFeedForGap(modelId, gapId, autoGapFill - 1, false);
-                else
-                    qDebug() << "Gap created, no auto gap fill:" << model->getFeedName();
-            }
+                if (!model)
+                {
+                    qWarning() << "Model does not exist:" << modelId;
+                    return;
+                }
+
+                qDebug() << "Feed prepended:" << model->getFeedName() << "gapId:" << gapId;
+
+                if (gapId > 0)
+                {
+                    if (autoGapFill > 0)
+                        getFeedForGap(modelId, gapId, autoGapFill - 1, false);
+                    else
+                        qDebug() << "Gap created, no auto gap fill:" << model->getFeedName();
+                }
+            });
         },
         [this, modelId](const QString& error, const QString& msg){
             qWarning() << "getFeed FAILED:" << error << " - " << msg;
@@ -2005,25 +2057,33 @@ void Skywalker::getFeedForGap(int modelId, int gapId, int autoGapFill, bool user
 
             model->setGetFeedInProgress(false);
             model->setAutoUpdateInProgress(false);
-
             model->clearLastInsertedRowIndex();
-            const int newGapId = model->gapFillFeed(std::move(feed), gapId);
 
-            if (userInitiated)
-            {
-                const int gapEndIndex = model->getLastInsertedRowIndex();
+            model->gapFillFeed(std::move(feed), gapId, [this, modelId, gapId, autoGapFill, userInitiated](int, int newGapId){
+                auto* model = getPostFeedModel(modelId);
 
-                if (gapEndIndex >= 0)
-                    emit feedGapFilled(modelId, gapEndIndex);
-            }
+                if (!model)
+                {
+                    qWarning() << "Model does not exist:" << modelId;
+                    return;
+                }
 
-            if (newGapId > 0)
-            {
-                if (autoGapFill > 0)
-                    getFeedForGap(modelId, gapId, autoGapFill - 1, userInitiated);
-                else
-                    qDebug() << "Gap created, no auto gap fill:" << model->getFeedName();
-            }
+                if (userInitiated)
+                {
+                    const int gapEndIndex = model->getLastInsertedRowIndex();
+
+                    if (gapEndIndex >= 0)
+                        emit feedGapFilled(modelId, gapEndIndex);
+                }
+
+                if (newGapId > 0)
+                {
+                    if (autoGapFill > 0)
+                        getFeedForGap(modelId, gapId, autoGapFill - 1, userInitiated);
+                    else
+                        qDebug() << "Gap created, no auto gap fill:" << model->getFeedName();
+                }
+            });
         },
         [this, modelId](const QString& error, const QString& msg){
             qWarning() << "getFeed FAILED:" << error << " - " << msg;
@@ -2095,8 +2155,7 @@ void Skywalker::getListFeed(int modelId, int limit, int maxPages, int minEntries
     model->setGetFeedInProgress(true);
 
     mBsky->getListFeed(listUri, limit, Utils::makeOptionalString(cursor), {}, langs,
-        [this, modelId, maxPages, minEntries, cursor](auto feed){
-            int addedPosts = 0;
+        [this, modelId, maxPages, minEntries, cursor](ATProto::AppBskyFeed::OutputFeed::SharedPtr feed){
             auto* model = getPostFeedModel(modelId);
 
             if (!model)
@@ -2108,21 +2167,14 @@ void Skywalker::getListFeed(int modelId, int limit, int maxPages, int minEntries
             model->setGetFeedInProgress(false);
 
             if (cursor.isEmpty())
-            {
-                model->setFeed(std::move(feed));
-                addedPosts = model->rowCount();
-            }
-            else
-            {
-                const int oldRowCount = model->rowCount();
-                model->addFeed(std::move(feed));
-                addedPosts = model->rowCount() - oldRowCount;
-            }
+                model->clear();
 
-            const int postsToAdd = minEntries - addedPosts;
+            model->addFeed(std::move(feed), [this, modelId, maxPages, minEntries](int addedPosts){
+                const int postsToAdd = minEntries - addedPosts;
 
-            if (postsToAdd > 0)
-                getListFeedNextPage(modelId, maxPages - 1, postsToAdd);
+                if (postsToAdd > 0)
+                    getListFeedNextPage(modelId, maxPages - 1, postsToAdd);
+            });
         },
         [this, modelId](const QString& error, const QString& msg){
             qDebug() << "getListFeed FAILED:" << error << " - " << msg;
@@ -2204,16 +2256,25 @@ void Skywalker::getListFeedPrepend(int modelId, int autoGapFill, int limit)
             model->setGetFeedInProgress(false);
             model->setAutoUpdateInProgress(false);
 
-            const int gapId = model->prependFeed(std::move(feed));
-            qDebug() << "Feed prepended:" << model->getFeedName() << "gapId:" << gapId;
+            model->prependFeed(std::move(feed), [this, modelId, autoGapFill](int, int gapId){
+                auto* model = getPostFeedModel(modelId);
 
-            if (gapId > 0)
-            {
-                if (autoGapFill > 0)
-                    getListFeedForGap(modelId, gapId, autoGapFill - 1, false);
-                else
-                    qDebug() << "Gap created, no auto gap fill:" << model->getFeedName();
-            }
+                if (!model)
+                {
+                    qWarning() << "Model does not exist:" << modelId;
+                    return;
+                }
+
+                qDebug() << "Feed prepended:" << model->getFeedName() << "gapId:" << gapId;
+
+                if (gapId > 0)
+                {
+                    if (autoGapFill > 0)
+                        getListFeedForGap(modelId, gapId, autoGapFill - 1, false);
+                    else
+                        qDebug() << "Gap created, no auto gap fill:" << model->getFeedName();
+                }
+            });
         },
         [this, modelId](const QString& error, const QString& msg){
             qWarning() << "getFeed FAILED:" << error << " - " << msg;
@@ -2285,25 +2346,33 @@ void Skywalker::getListFeedForGap(int modelId, int gapId, int autoGapFill, bool 
 
             model->setGetFeedInProgress(false);
             model->setAutoUpdateInProgress(false);
-
             model->clearLastInsertedRowIndex();
-            const int newGapId = model->gapFillFeed(std::move(feed), gapId);
 
-            if (userInitiated)
-            {
-                const int gapEndIndex = model->getLastInsertedRowIndex();
+            model->gapFillFeed(std::move(feed), gapId, [this, modelId, gapId, autoGapFill, userInitiated](int, int newGapId){
+                auto* model = getPostFeedModel(modelId);
 
-                if (gapEndIndex >= 0)
-                    emit feedGapFilled(modelId, gapEndIndex);
-            }
+                if (!model)
+                {
+                    qWarning() << "Model does not exist:" << modelId;
+                    return;
+                }
 
-            if (newGapId > 0)
-            {
-                if (autoGapFill > 0)
-                    getListFeedForGap(modelId, gapId, autoGapFill - 1, userInitiated);
-                else
-                    qDebug() << "Gap created, no auto gap fill:" << model->getFeedName();
-            }
+                if (userInitiated)
+                {
+                    const int gapEndIndex = model->getLastInsertedRowIndex();
+
+                    if (gapEndIndex >= 0)
+                        emit feedGapFilled(modelId, gapEndIndex);
+                }
+
+                if (newGapId > 0)
+                {
+                    if (autoGapFill > 0)
+                        getListFeedForGap(modelId, gapId, autoGapFill - 1, userInitiated);
+                    else
+                        qDebug() << "Gap created, no auto gap fill:" << model->getFeedName();
+                }
+            });
         },
         [this, modelId](const QString& error, const QString& msg){
             qWarning() << "getFeed FAILED:" << error << " - " << msg;
@@ -2373,8 +2442,7 @@ void Skywalker::getQuotesFeed(int modelId, int limit, int maxPages, int minEntri
     model->setGetFeedInProgress(true);
 
     mBsky->getQuotes(quoteUri, {}, limit, Utils::makeOptionalString(cursor), model->getSortOrder(),
-        [this, modelId, maxPages, minEntries, cursor](auto feed){
-            int addedPosts = 0;
+        [this, modelId, maxPages, minEntries, cursor](ATProto::AppBskyFeed::GetQuotesOutput::SharedPtr feed){
             auto* model = getPostFeedModel(modelId);
 
             if (!model)
@@ -2386,21 +2454,14 @@ void Skywalker::getQuotesFeed(int modelId, int limit, int maxPages, int minEntri
             model->setGetFeedInProgress(false);
 
             if (cursor.isEmpty())
-            {
-                model->setFeed(std::move(feed));
-                addedPosts = model->rowCount();
-            }
-            else
-            {
-                const int oldRowCount = model->rowCount();
-                model->addFeed(std::move(feed));
-                addedPosts = model->rowCount() - oldRowCount;
-            }
+                model->clear();
 
-            const int postsToAdd = minEntries - addedPosts;
+            model->addFeed(std::move(feed), [this, modelId, maxPages, minEntries](int addedPosts){
+                const int postsToAdd = minEntries - addedPosts;
 
-            if (postsToAdd > 0)
-                getFeedNextPage(modelId, maxPages - 1, postsToAdd);
+                if (postsToAdd > 0)
+                    getFeedNextPage(modelId, maxPages - 1, postsToAdd);
+            });
         },
         [this, modelId](const QString& error, const QString& msg){
             qDebug() << "getQuotesFeed FAILED:" << error << " - " << msg;
@@ -2591,7 +2652,7 @@ void Skywalker::getAlsoLikedFeed(int modelId, const QString& cursor)
     model->setGetFeedInProgress(true);
 
     getForYou()->alsoLiked(postUri, Utils::makeOptionalString(cursor),
-        [this, modelId, cursor](auto feed){
+        [this, modelId, cursor](ATProto::AppBskyFeed::OutputFeed::SharedPtr feed){
             auto* model = getPostFeedModel(modelId);
 
             if (!model)
@@ -2776,39 +2837,43 @@ void Skywalker::getPostThread(const QString& uri, QEnums::PostThreadType postThr
                 mUserDid, mContentFilter,
                 mMutedWords, *mFocusHashtags, mSeenHashtags, this);
 
-            int postEntryIndex = model->setPostThread(thread);
-
-            if (postEntryIndex < 0)
-            {
-                qDebug() << "No thread posts";
-                emit statusMessage(mUserDid, "Could not open post", QEnums::STATUS_LEVEL_ERROR);
-                return;
-            }
-
-            const QString uri = model->getPostToAttachMore();
+            auto* m = model.get();
             const int id = addModelToStore<PostThreadModel>(std::move(model), mPostThreadModels);
 
-            if (!uri.isEmpty())
-            {
-                addPostThread(uri, id);
-            }
-            else
-            {
-                qDebug() << "No more posts to add";
-
-                if (postThreadType == QEnums::POST_THREAD_UNROLLED)
+            m->setPostThread(thread, [this, id, postThreadType](int postEntryIndex){
+                if (postEntryIndex < 0)
                 {
-                    auto* m = getPostThreadModel(id);
-                    Q_ASSERT(m);
-
-                    if (m)
-                        m->unrollThread();
-                    else
-                        qWarning() << "Model does not exist:" << id;
+                    qDebug() << "No thread posts";
+                    mPostThreadModels.remove(id);
+                    emit statusMessage(mUserDid, "Could not open post", QEnums::STATUS_LEVEL_ERROR);
+                    return;
                 }
-            }
 
-            emit postThreadOk(mUserDid, id, postEntryIndex);
+                const auto& model = *mPostThreadModels.get(id);
+                const QString uri = model->getPostToAttachMore();
+
+                if (!uri.isEmpty())
+                {
+                    addPostThread(uri, id);
+                }
+                else
+                {
+                    qDebug() << "No more posts to add";
+
+                    if (postThreadType == QEnums::POST_THREAD_UNROLLED)
+                    {
+                        auto* m = getPostThreadModel(id);
+                        Q_ASSERT(m);
+
+                        if (m)
+                            m->unrollThread();
+                        else
+                            qWarning() << "Model does not exist:" << id;
+                    }
+                }
+
+                emit postThreadOk(mUserDid, id, postEntryIndex);
+            });
         },
         [this](const QString& error, const QString& msg){
             setGetPostThreadInProgress(false);
@@ -2858,21 +2923,31 @@ void Skywalker::addPostThread(const QString& uri, int modelId, int maxPages)
                 return;
             }
 
-            if (model->addMorePosts(thread))
-            {
-                const QString leafUri = model->getPostToAttachMore();
+            model->addMorePosts(thread, [this, modelId, maxPages](bool added){
+                auto model = getPostThreadModel(modelId);
 
-                if (!leafUri.isEmpty())
+                if (!model)
                 {
-                    addPostThread(leafUri, modelId, maxPages - 1);
+                    qWarning() << "Model does not exist:" << modelId;
                     return;
                 }
-            }
 
-            qDebug() << "No more posts to add";
+                if (added)
+                {
+                    const QString leafUri = model->getPostToAttachMore();
 
-            if (model->isUnrollThread())
-                model->unrollThread();
+                    if (!leafUri.isEmpty())
+                    {
+                        addPostThread(leafUri, modelId, maxPages - 1);
+                        return;
+                    }
+                }
+
+                qDebug() << "No more posts to add";
+
+                if (model->isUnrollThread())
+                    model->unrollThread();
+            });
         },
         [this](const QString& error, const QString& msg){
             setGetPostThreadInProgress(false);

@@ -71,11 +71,12 @@ private slots:
 
     void prependToEmptyFeed()
     {
-        int gapId = mPostFeedModel->prependFeed(getFeed(1, TEST_DATE));
-        QCOMPARE(gapId, 0);
-        QCOMPARE(mPostFeedModel->rowCount(), 1);
-        QVERIFY(mPostFeedModel->getLastCursor().isEmpty());
-        QCOMPARE(mPostFeedModel->lastTimestamp(), TEST_DATE);
+        mPostFeedModel->prependFeed(getFeed(1, TEST_DATE), [this](int, int gapId){
+            QCOMPARE(gapId, 0);
+            QCOMPARE(mPostFeedModel->rowCount(), 1);
+            QVERIFY(mPostFeedModel->getLastCursor().isEmpty());
+            QCOMPARE(mPostFeedModel->lastTimestamp(), TEST_DATE);
+        });
     }
 
     void addMultipleFeeds()
@@ -108,11 +109,12 @@ private slots:
         mPostFeedModel->addFeed(getFeed(5, TEST_DATE, "CUR1"));
 
         mNextPostId = 1;
-        int gapId = mPostFeedModel->prependFeed(getFeed(5, TEST_DATE + 1s, "CUR2"));
-        QCOMPARE(gapId, 0);
-        QCOMPARE(mPostFeedModel->rowCount(), 6);
-        QCOMPARE(mPostFeedModel->getLastCursor(), "CUR1");
-        QCOMPARE(mPostFeedModel->lastTimestamp(), TEST_DATE - 4s);
+        mPostFeedModel->prependFeed(getFeed(5, TEST_DATE + 1s, "CUR2"), [this](int, int gapId){
+            QCOMPARE(gapId, 0);
+            QCOMPARE(mPostFeedModel->rowCount(), 6);
+            QCOMPARE(mPostFeedModel->getLastCursor(), "CUR1");
+            QCOMPARE(mPostFeedModel->lastTimestamp(), TEST_DATE - 4s);
+        });
     }
 
     void prependWithOverlapOnTime()
@@ -120,13 +122,14 @@ private slots:
         mNextPostId = 2;
         mPostFeedModel->addFeed(getFeed(5, TEST_DATE, "CUR1"));
 
-        int gapId = mPostFeedModel->prependFeed(getFeed(5, TEST_DATE + 1s, "CUR2"));
-        QCOMPARE(gapId, 0);
-        // 2 posts are prepended, then second post has the same time is the current first
-        // post in the previous feed but different CID. This is considered to be a new posts.
-        QCOMPARE(mPostFeedModel->rowCount(), 7);
-        QCOMPARE(mPostFeedModel->getLastCursor(), "CUR1");
-        QCOMPARE(mPostFeedModel->lastTimestamp(), TEST_DATE - 4s);
+        mPostFeedModel->prependFeed(getFeed(5, TEST_DATE + 1s, "CUR2"), [this](int, int gapId){
+            QCOMPARE(gapId, 0);
+            // 2 posts are prepended, then second post has the same time is the current first
+            // post in the previous feed but different CID. This is considered to be a new posts.
+            QCOMPARE(mPostFeedModel->rowCount(), 7);
+            QCOMPARE(mPostFeedModel->getLastCursor(), "CUR1");
+            QCOMPARE(mPostFeedModel->lastTimestamp(), TEST_DATE - 4s);
+        });
     }
 
     void prependEmptyFeed()
@@ -134,9 +137,10 @@ private slots:
         mNextPostId = 2;
         mPostFeedModel->addFeed(getFeed(5, TEST_DATE, "CUR1"));
         QCOMPARE(mPostFeedModel->rowCount(), 5);
-        int gapId = mPostFeedModel->prependFeed(getFeed(0, TEST_DATE + 1s, "CUR2"));
-        QCOMPARE(gapId, 0);
-        QCOMPARE(mPostFeedModel->rowCount(), 5);
+        mPostFeedModel->prependFeed(getFeed(0, TEST_DATE + 1s, "CUR2"), [this](int, int gapId){
+            QCOMPARE(gapId, 0);
+            QCOMPARE(mPostFeedModel->rowCount(), 5);
+        });
     }
 
     void prependFullOverlap()
@@ -146,10 +150,11 @@ private slots:
         QCOMPARE(mPostFeedModel->rowCount(), 5);
 
         mNextPostId = 2;
-        int gapId = mPostFeedModel->prependFeed(getFeed(3, TEST_DATE, "CUR2"));
-        QCOMPARE(gapId, 0);
-        QCOMPARE(mPostFeedModel->rowCount(), 5);
-        QCOMPARE(mPostFeedModel->getLastCursor(), "CUR1");
+        mPostFeedModel->prependFeed(getFeed(3, TEST_DATE, "CUR2"), [this](int, int gapId){
+            QCOMPARE(gapId, 0);
+            QCOMPARE(mPostFeedModel->rowCount(), 5);
+            QCOMPARE(mPostFeedModel->getLastCursor(), "CUR1");
+        });
     }
 
     void prependFullOverlapOnTime()
@@ -158,10 +163,11 @@ private slots:
         mPostFeedModel->addFeed(getFeed(5, TEST_DATE, "CUR1"));
         QCOMPARE(mPostFeedModel->rowCount(), 5);
 
-        int gapId = mPostFeedModel->prependFeed(getFeed(3, TEST_DATE - 1s, "CUR2"));
-        QCOMPARE(gapId, 0);
-        QCOMPARE(mPostFeedModel->rowCount(), 5);
-        QCOMPARE(mPostFeedModel->getLastCursor(), "CUR1");
+        mPostFeedModel->prependFeed(getFeed(3, TEST_DATE - 1s, "CUR2"), [this](int, int gapId){
+            QCOMPARE(gapId, 0);
+            QCOMPARE(mPostFeedModel->rowCount(), 5);
+            QCOMPARE(mPostFeedModel->getLastCursor(), "CUR1");
+        });
     }
 
     void gapFill()
@@ -170,34 +176,36 @@ private slots:
         mPostFeedModel->addFeed(getFeed(5, TEST_DATE, "CUR1"));
 
         mNextPostId = 1;
-        int gapId = mPostFeedModel->prependFeed(getFeed(1, TEST_DATE + 2s, "CUR2"));
-        QCOMPARE_GT(gapId, 0);
-        QCOMPARE(mPostFeedModel->rowCount(), 7); // 6 posts + gap place holder
-        QCOMPARE(mPostFeedModel->getLastCursor(), "CUR1");
-        QCOMPARE(mPostFeedModel->lastTimestamp(), TEST_DATE - 4s);
+        mPostFeedModel->prependFeed(getFeed(1, TEST_DATE + 2s, "CUR2"), [this](int, int gapId){
+            QCOMPARE_GT(gapId, 0);
+            QCOMPARE(mPostFeedModel->rowCount(), 7); // 6 posts + gap place holder
+            QCOMPARE(mPostFeedModel->getLastCursor(), "CUR1");
+            QCOMPARE(mPostFeedModel->lastTimestamp(), TEST_DATE - 4s);
 
-        const Post& post = mPostFeedModel->getPost(1);
-        QVERIFY(post.isPlaceHolder());
-        QVERIFY(post.isGap());
-        QCOMPARE(post.getGapId(), gapId);
-        QCOMPARE(post.getGapCursor(), "CUR2");
+            const Post& post = mPostFeedModel->getPost(1);
+            QVERIFY(post.isPlaceHolder());
+            QVERIFY(post.isGap());
+            QCOMPARE(post.getGapId(), gapId);
+            QCOMPARE(post.getGapCursor(), "CUR2");
 
-        const Post* gap = mPostFeedModel->getGapPlaceHolder(gapId);
-        QCOMPARE(gap, &post);
+            const Post* gap = mPostFeedModel->getGapPlaceHolder(gapId);
+            QCOMPARE(gap, &post);
 
-        mNextPostId = 2;
-        gapId = mPostFeedModel->gapFillFeed(getFeed(3, TEST_DATE + 1s, "CUR3"), gapId);
-        QCOMPARE(gapId, 0);
-        QCOMPARE(mPostFeedModel->rowCount(), 7); // 7 posts
-        QCOMPARE(mPostFeedModel->getLastCursor(), "CUR1");
-        QCOMPARE(mPostFeedModel->lastTimestamp(), TEST_DATE - 4s);
+            mNextPostId = 2;
+            mPostFeedModel->gapFillFeed(getFeed(3, TEST_DATE + 1s, "CUR3"), gapId, [this](int, int gapId){
+                QCOMPARE(gapId, 0);
+                QCOMPARE(mPostFeedModel->rowCount(), 7); // 7 posts
+                QCOMPARE(mPostFeedModel->getLastCursor(), "CUR1");
+                QCOMPARE(mPostFeedModel->lastTimestamp(), TEST_DATE - 4s);
 
-        for (int i = 0; i < mPostFeedModel->rowCount(); ++i)
-        {
-            const Post& p = mPostFeedModel->getPost(i);
-            QVERIFY(!p.isPlaceHolder());
-            QVERIFY(!p.isGap());
-        }
+                for (int i = 0; i < mPostFeedModel->rowCount(); ++i)
+                {
+                    const Post& p = mPostFeedModel->getPost(i);
+                    QVERIFY(!p.isPlaceHolder());
+                    QVERIFY(!p.isGap());
+                }
+            });
+        });
     }
 
     void multipleGapsFill()
@@ -206,28 +214,31 @@ private slots:
         mPostFeedModel->addFeed(getFeed(5, TEST_DATE, "CUR1"));
 
         mNextPostId = 1;
-        int gapId = mPostFeedModel->prependFeed(getFeed(1, TEST_DATE + 4s, "CUR2"));
-        QCOMPARE_GT(gapId, 0);
-        QCOMPARE(mPostFeedModel->rowCount(), 7); // 6 posts + gap place holder
-        QCOMPARE(mPostFeedModel->getPost(1).getGapId(), gapId);
+        mPostFeedModel->prependFeed(getFeed(1, TEST_DATE + 4s, "CUR2"), [this](int, int gapId){
+            QCOMPARE_GT(gapId, 0);
+            QCOMPARE(mPostFeedModel->rowCount(), 7); // 6 posts + gap place holder
+            QCOMPARE(mPostFeedModel->getPost(1).getGapId(), gapId);
 
-        mNextPostId = 2;
-        gapId = mPostFeedModel->gapFillFeed(getFeed(2, TEST_DATE + 3s, "CUR3"), gapId);
-        QCOMPARE_GT(gapId, 0);
-        QCOMPARE(mPostFeedModel->rowCount(), 9); // 8 posts + gap place holder
-        QCOMPARE(mPostFeedModel->getPost(3).getGapId(), gapId);
+            mNextPostId = 2;
+            mPostFeedModel->gapFillFeed(getFeed(2, TEST_DATE + 3s, "CUR3"), gapId, [this](int, int gapId){
+                QCOMPARE_GT(gapId, 0);
+                QCOMPARE(mPostFeedModel->rowCount(), 9); // 8 posts + gap place holder
+                QCOMPARE(mPostFeedModel->getPost(3).getGapId(), gapId);
 
-        mNextPostId = 4;
-        gapId = mPostFeedModel->gapFillFeed(getFeed(3, TEST_DATE + 1s, "CUR4"), gapId);
-        QCOMPARE(gapId, 0);
-        QCOMPARE(mPostFeedModel->rowCount(), 9); // 9 posts
+                mNextPostId = 4;
+                mPostFeedModel->gapFillFeed(getFeed(3, TEST_DATE + 1s, "CUR4"), gapId, [this](int, int gapId){
+                    QCOMPARE(gapId, 0);
+                    QCOMPARE(mPostFeedModel->rowCount(), 9); // 9 posts
 
-        for (int i = 0; i < mPostFeedModel->rowCount(); ++i)
-        {
-            const Post& p = mPostFeedModel->getPost(i);
-            QVERIFY(!p.isPlaceHolder());
-            QVERIFY(!p.isGap());
-        }
+                    for (int i = 0; i < mPostFeedModel->rowCount(); ++i)
+                    {
+                        const Post& p = mPostFeedModel->getPost(i);
+                        QVERIFY(!p.isPlaceHolder());
+                        QVERIFY(!p.isGap());
+                    }
+                });
+            });
+        });
     }
 
     void emptyGapFill()
@@ -236,21 +247,23 @@ private slots:
         mPostFeedModel->addFeed(getFeed(5, TEST_DATE, "CUR1"));
 
         mNextPostId = 1;
-        int gapId = mPostFeedModel->prependFeed(getFeed(2, TEST_DATE + 2s, "CUR2"));
-        QCOMPARE_GT(gapId, 0);
-        QCOMPARE(mPostFeedModel->rowCount(), 8); // 7 posts + gap place holder
+        mPostFeedModel->prependFeed(getFeed(2, TEST_DATE + 2s, "CUR2"), [this](int, int gapId){
+            QCOMPARE_GT(gapId, 0);
+            QCOMPARE(mPostFeedModel->rowCount(), 8); // 7 posts + gap place holder
 
-        mNextPostId = 3;
-        gapId = mPostFeedModel->gapFillFeed(getFeed(2, TEST_DATE, "CUR3"), gapId);
-        QCOMPARE(gapId, 0);
-        QCOMPARE(mPostFeedModel->rowCount(), 7); // 7 posts
+            mNextPostId = 3;
+            mPostFeedModel->gapFillFeed(getFeed(2, TEST_DATE, "CUR3"), gapId, [this](int, int gapId){
+                QCOMPARE(gapId, 0);
+                QCOMPARE(mPostFeedModel->rowCount(), 7); // 7 posts
 
-        for (int i = 0; i < mPostFeedModel->rowCount(); ++i)
-        {
-            const Post& p = mPostFeedModel->getPost(i);
-            QVERIFY(!p.isPlaceHolder());
-            QVERIFY(!p.isGap());
-        }
+                for (int i = 0; i < mPostFeedModel->rowCount(); ++i)
+                {
+                    const Post& p = mPostFeedModel->getPost(i);
+                    QVERIFY(!p.isPlaceHolder());
+                    QVERIFY(!p.isGap());
+                }
+            });
+        });
     }
 
     void removeTailPosts()
@@ -291,15 +304,16 @@ private slots:
         mPostFeedModel->addFeed(getFeed(5, TEST_DATE, "CUR1"));
 
         mNextPostId = 1;
-        int gapId = mPostFeedModel->prependFeed(getFeed(1, TEST_DATE + 2s, "CUR2"));
-        QCOMPARE_GT(gapId, 0);
-        QCOMPARE(mPostFeedModel->rowCount(), 7); // 6 posts + gap
-        QCOMPARE(mPostFeedModel->getLastCursor(), "CUR1");
+        mPostFeedModel->prependFeed(getFeed(1, TEST_DATE + 2s, "CUR2"), [this](int, int gapId){
+            QCOMPARE_GT(gapId, 0);
+            QCOMPARE(mPostFeedModel->rowCount(), 7); // 6 posts + gap
+            QCOMPARE(mPostFeedModel->getLastCursor(), "CUR1");
 
-        mPostFeedModel->removeTailPosts(6);
-        QCOMPARE(mPostFeedModel->rowCount(), 1);
-        QCOMPARE(mPostFeedModel->getLastCursor(), "CUR2");
-        QVERIFY(!mPostFeedModel->getGapPlaceHolder(gapId));
+            mPostFeedModel->removeTailPosts(6);
+            QCOMPARE(mPostFeedModel->rowCount(), 1);
+            QCOMPARE(mPostFeedModel->getLastCursor(), "CUR2");
+            QVERIFY(!mPostFeedModel->getGapPlaceHolder(gapId));
+        });
     }
 
     void removeTailPostsAfterGapDenied()
@@ -308,15 +322,16 @@ private slots:
         mPostFeedModel->addFeed(getFeed(5, TEST_DATE, "CUR1"));
 
         mNextPostId = 1;
-        int gapId = mPostFeedModel->prependFeed(getFeed(1, TEST_DATE + 2s, "CUR2"));
-        QCOMPARE_GT(gapId, 0);
-        QCOMPARE(mPostFeedModel->rowCount(), 7); // 6 posts + gap
-        QCOMPARE(mPostFeedModel->getLastCursor(), "CUR1");
+        mPostFeedModel->prependFeed(getFeed(1, TEST_DATE + 2s, "CUR2"), [this](int, int gapId){
+            QCOMPARE_GT(gapId, 0);
+            QCOMPARE(mPostFeedModel->rowCount(), 7); // 6 posts + gap
+            QCOMPARE(mPostFeedModel->getLastCursor(), "CUR1");
 
-        // Cannot remove 5 posts as the gap would become the last post.
-        mPostFeedModel->removeTailPosts(5);
-        QCOMPARE(mPostFeedModel->rowCount(), 7);
-        QCOMPARE(mPostFeedModel->getLastCursor(), "CUR1");
+            // Cannot remove 5 posts as the gap would become the last post.
+            mPostFeedModel->removeTailPosts(5);
+            QCOMPARE(mPostFeedModel->rowCount(), 7);
+            QCOMPARE(mPostFeedModel->getLastCursor(), "CUR1");
+        });
     }
 
     void removeHeadPosts()
@@ -350,15 +365,16 @@ private slots:
         mPostFeedModel->addFeed(getFeed(5, TEST_DATE, "CUR1"));
 
         mNextPostId = 1;
-        int gapId = mPostFeedModel->prependFeed(getFeed(1, TEST_DATE + 2s, "CUR2"));
-        QCOMPARE_GT(gapId, 0);
-        QCOMPARE(mPostFeedModel->rowCount(), 7); // 6 posts + gap
+        mPostFeedModel->prependFeed(getFeed(1, TEST_DATE + 2s, "CUR2"), [this](int, int gapId){
+            QCOMPARE_GT(gapId, 0);
+            QCOMPARE(mPostFeedModel->rowCount(), 7); // 6 posts + gap
 
-        // The gap should be removed too as it follows the first post
-        mPostFeedModel->removeHeadPosts(1);
-        QCOMPARE(mPostFeedModel->rowCount(), 5);
-        QCOMPARE(mPostFeedModel->getLastCursor(), "CUR1");
-        QVERIFY(!mPostFeedModel->getGapPlaceHolder(gapId));
+            // The gap should be removed too as it follows the first post
+            mPostFeedModel->removeHeadPosts(1);
+            QCOMPARE(mPostFeedModel->rowCount(), 5);
+            QCOMPARE(mPostFeedModel->getLastCursor(), "CUR1");
+            QVERIFY(!mPostFeedModel->getGapPlaceHolder(gapId));
+        });
     }
 
     void findTimestamp()

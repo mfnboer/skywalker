@@ -21,7 +21,8 @@ public:
     using Ptr = std::unique_ptr<RecordWithMediaView>;
 
     RecordWithMediaView() = default;
-    RecordWithMediaView(const ATProto::AppBskyEmbed::RecordWithMediaView::SharedPtr& view);
+    RecordWithMediaView(const ATProto::AppBskyEmbed::RecordWithMediaView::SharedPtr& view,
+                        const ATProto::RsvpAtmo::GetRecordOutput::SharedPtr atmoRsvpEventRecord = nullptr);
 
     RecordView& getRecord() const;
     RecordView::SharedPtr getRecordPtr() const;
@@ -46,6 +47,9 @@ private:
     QList<ImageView> mImages;
     VideoView mVideo;
     ExternalView mExternal;
+
+    // Only set for external having an atmo.rsvp link
+    ATProto::RsvpAtmo::GetRecordOutput::SharedPtr mAtmoRsvpEventRecord;
 };
 
 }

@@ -476,22 +476,30 @@ void PostEditUtils::getPostThread(const QString& uri,
             auto model = mSkywalker->getPostThreadModel(modelId);
             Q_ASSERT(model);
 
-            int postEntryIndex = model->setPostThread(thread);
-
-            if (postEntryIndex < 0)
-            {
-                qDebug() << "No thread posts";
-                mSkywalker->removePostThreadModel(modelId);
-                errorCb(tr("Failed to retrieve post"));
+            if (model)
                 return;
-            }
 
-            const QString attachUri = model->getPostToAttachMore();
+            model->setPostThread(thread, [this, modelId, successCb, errorCb](int postEntryIndex){
+                auto model = mSkywalker->getPostThreadModel(modelId);
 
-            if (!attachUri.isEmpty())
-                addPostThread(attachUri, modelId, successCb, errorCb);
-            else
-                successCb(modelId);
+                if (!model)
+                    return;
+
+                if (postEntryIndex < 0)
+                {
+                    qDebug() << "No thread posts";
+                    mSkywalker->removePostThreadModel(modelId);
+                    errorCb(tr("Failed to retrieve post"));
+                    return;
+                }
+
+                const QString attachUri = model->getPostToAttachMore();
+
+                if (!attachUri.isEmpty())
+                    addPostThread(attachUri, modelId, successCb, errorCb);
+                else
+                    successCb(modelId);
+            });
         },
         [this, presence=getPresence(), errorCb](const QString& error, const QString& msg){
             if (!presence)
@@ -558,19 +566,30 @@ void PostEditUtils::addPostThread(const QString& uri, int modelId,
                 return;
             }
 
-            if (model->addMorePosts(thread))
-            {
-                const QString leafUri = model->getPostToAttachMore();
-
-                if (!leafUri.isEmpty())
+            model->addMorePosts(thread, [this, modelId, maxPages, successCb, errorCb](bool added){
+                if (added)
                 {
-                    addPostThread(leafUri, modelId, successCb, errorCb, maxPages - 1);
-                    return;
-                }
-            }
+                    auto model = mSkywalker->getPostThreadModel(modelId);
 
-            qDebug() << "No more posts to add";
-            successCb(modelId);
+                    if (!model)
+                    {
+                        qWarning() << "Model does not exist:" << modelId;
+                        errorCb("Internal failure");
+                        return;
+                    }
+
+                    const QString leafUri = model->getPostToAttachMore();
+
+                    if (!leafUri.isEmpty())
+                    {
+                        addPostThread(leafUri, modelId, successCb, errorCb, maxPages - 1);
+                        return;
+                    }
+                }
+
+                qDebug() << "No more posts to add";
+                successCb(modelId);
+            });
         },
         [this, presence=getPresence(), modelId, errorCb](const QString& error, const QString& msg){
             if (!presence)

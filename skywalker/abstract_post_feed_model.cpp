@@ -1473,6 +1473,14 @@ void AbstractPostFeedModel::reversePosts(int startPhysicalIndex, int endPhysical
 }
 
 
+void AbstractPostFeedModel::AbstractPage::setPosts(std::vector<Post> posts)
+{
+    mFeed.clear();
+
+    for (auto& post : posts)
+        mFeed.emplace_back(std::move(post));
+}
+
 void AbstractPostFeedModel::AbstractPage::pushPost(const Post& post)
 {
     mFeed.push_back(post);

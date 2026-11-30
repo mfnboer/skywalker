@@ -246,6 +246,7 @@ protected:
         bool mChronological = true;
         QDateTime mOldestDiscaredTimestamp;
 
+        void setPosts(std::vector<Post> posts);
         void pushPost(const Post& post);
         void chronoCheck();
         QDateTime firstTimestamp() const;

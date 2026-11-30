@@ -401,7 +401,17 @@ private:
     void signalGetUserProfileOk(ATProto::AppBskyActor::ProfileViewDetailed::SharedPtr user);
     void syncTimeline(QDateTime tillTimestamp, const QString& cid, int maxPages = 40, const QString& cursor = {});
     bool syncPageHasNewPosts(const ATProto::AppBskyFeed::OutputFeed::SharedPtr& feed, const PostFeedModel& model) const;
-    QString processSyncPage(ATProto::AppBskyFeed::OutputFeed::SharedPtr feed, PostFeedModel& model, QDateTime tillTimestamp, const QString& cid, int maxPages, const QString& cursor, bool chronoCheck = false);
+
+    using SyncPageProcessedCb = std::function<void(const QString& cursor)>;
+    void processSyncPage(ATProto::AppBskyFeed::OutputFeed::SharedPtr feed, PostFeedModel& model,
+                            QDateTime tillTimestamp, const QString& cid, int maxPages,
+                            const QString& cursor, bool chronoCheck,
+                            const SyncPageProcessedCb& syncPageProcessedCb);
+    void processSyncPageContinue(PostFeedModel& model,
+                                 QDateTime tillTimestamp, const QString& cid, int maxPages,
+                                 const QString& cursor, bool chronoCheck,
+                                 const SyncPageProcessedCb& syncPageProcessedCb);
+
     void finishTimelineSync(int index);
     void finishTimelineSyncFailed();
     void syncListFeed(int modelId, QDateTime tillTimestamp, const QString& cid, int maxPages = 40, const QString& cursor = {});

@@ -90,7 +90,7 @@ QVariant ExternalView::getAssociatedProfiles() const
 QVariant ExternalView::getAtmoRsvpEvent() const
 {
     if (!mAtmoRsvpEventRecord)
-        return {};
+        return QVariant::fromValue(AtmoRsvpEvent{});
 
     auto event = AtmoRsvpEvent{mAtmoRsvpEventRecord};
 

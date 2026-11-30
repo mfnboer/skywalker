@@ -4,6 +4,7 @@
 #include "atmo_rsvp_client.h"
 #include "post.h"
 #include "presence.h"
+#include <deque>
 
 namespace Skywalker {
 
@@ -17,6 +18,7 @@ public:
     void clear();
     void addPost(Post post);
     void setPosts(std::vector<Post> posts);
+    void setPosts(std::deque<Post> posts);
     void hydratePosts(const DoneCb& doneCb);
 
 private:

@@ -28,20 +28,23 @@ bool GermUtils::mustShowButton(const BasicProfile& profile) const
 
     switch (germ.getShowButtonTo())
     {
+    case QEnums::SHOW_BUTTON_TO_NONE:
     case QEnums::SHOW_BUTTON_TO_UNKNOWN:
         qDebug() << "Cannot DM:" << germ.getShowButtonTo();
         return false;
     case QEnums::SHOW_BUTTON_TO_EVERYONE:
-        break;
+        return true;
     case QEnums::SHOW_BUTTON_TO_USERS_I_FOLLOW:
         if (!profile.getViewer().isFollowedBy())
         {
             qDebug() << "Not followed by:" << profile.getDid();
             return false;
         }
-        break;
+
+        return false;
     }
 
+    qWarning() << "Unexpected value:" << germ.getShowButtonTo();
     return true;
 }
 

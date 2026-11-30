@@ -135,7 +135,16 @@ private:
                          QDateTime tillTimestamp, const QString& cid,
                          int maxPages = 10, const QString& cursor = {});
     bool syncPageHasNewPosts(const ATProto::AppBskyFeed::SearchPostsV2Output::SharedPtr& feed, const SearchPostFeedModel& model) const;
-    QString processSyncPage(ATProto::AppBskyFeed::SearchPostsV2Output::SharedPtr feed, SearchPostFeedModel& model, const QString& searchKey, QDateTime tillTimestamp, const QString& cid, int maxPages, const QString& cursor);
+
+    using SyncPageProcessedCb = std::function<void(const QString& cursor)>;
+    void processSyncPage(ATProto::AppBskyFeed::SearchPostsV2Output::SharedPtr feed,
+                         SearchPostFeedModel& model, const QString& searchKey,
+                         QDateTime tillTimestamp, const QString& cid, int maxPages,
+                         const QString& cursor, const SyncPageProcessedCb& syncPageProcessedCb);
+    void processSyncPageContinue(SearchPostFeedModel& model, const QString& searchKey,
+                                 QDateTime tillTimestamp, const QString& cid, int maxPages,
+                                 const QString& cursor, const SyncPageProcessedCb& syncPageProcessedCb);
+
     ATProto::Client* publicBskyClient();
 
     BasicProfileList mAuthorTypeaheadList;

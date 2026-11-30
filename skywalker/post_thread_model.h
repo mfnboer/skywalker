@@ -16,6 +16,9 @@ class PostThreadModel : public AbstractPostFeedModel
 
 public:
     using Ptr = std::unique_ptr<PostThreadModel>;
+    using PostThreadSetCb = std::function<void(int indexEntryPost)>;
+    using AddedMoreCb = std::function<void(bool added)>;
+    using AddedCb = std::function<void(void)>;
 
     explicit PostThreadModel(const QString& threadEntryUri, QEnums::PostThreadType postThreadType,
                              QEnums::ReplyOrder replyOrder,
@@ -34,13 +37,14 @@ public:
     Q_INVOKABLE void setReplyOrderThreadFirst(bool threadFirst);
 
     // Returns index of the entry post
-    int setPostThread(const ATProto::AppBskyFeed::PostThread::SharedPtr& thread);
+    void setPostThread(const ATProto::AppBskyFeed::PostThread::SharedPtr& thread,
+                       const PostThreadSetCb& postThreadSetCb = {}, bool hydrate = true);
 
     // The entry post of the thread must be an existing leaf node
-    bool addMorePosts(const ATProto::AppBskyFeed::PostThread::SharedPtr& thread);
+    void addMorePosts(const ATProto::AppBskyFeed::PostThread::SharedPtr& thread, const AddedMoreCb& addedCb = {});
 
     // The root post of the model must be the leaf of the added thread.
-    void addOlderPosts(const ATProto::AppBskyFeed::PostThread::SharedPtr& thread);
+    void addOlderPosts(const ATProto::AppBskyFeed::PostThread::SharedPtr& thread, const AddedCb& addedCb = {});
 
     // Get URI of post to which more posts for the natural thread can be attached.
     // The natural thread is a chain of posts from the original author.
@@ -76,7 +80,7 @@ protected:
 private:
     struct Page
     {
-        using Ptr = std::unique_ptr<Page>;
+        using SharedPtr = std::shared_ptr<Page>;
 
         explicit Page(PostThreadModel& postFeedModel) : mPostFeedModel(postFeedModel) {}
 
@@ -86,6 +90,7 @@ private:
         int mFirstHiddenReplyIndex = -1;
         PostThreadModel& mPostFeedModel;
 
+        void setPosts(std::vector<Post> posts);
         Post& addPost(const Post& post);
         Post& prependPost(const Post& post);
         void addReplyThread(const ATProto::AppBskyFeed::ThreadElementType& reply, bool directReply, bool firstDirectReply, int indentLevel);
@@ -108,7 +113,12 @@ private:
     bool engagementLessThan(ATProto::AppBskyFeed::ThreadViewPost* viewPost,
                             const ATProto::AppBskyFeed::PostView& lhsReply,
                             const ATProto::AppBskyFeed::PostView& rhsReply) const;
-    Page::Ptr createPage(const ATProto::AppBskyFeed::PostThread::SharedPtr& thread, bool addMore);
+
+    using PageCreatedCb = std::function<void(Page::SharedPtr)>;
+    void createPage(const ATProto::AppBskyFeed::PostThread::SharedPtr& thread, bool addMore,
+                    const PageCreatedCb& pageCreatedCb, bool hydrate);
+    void hydratePage(Page::SharedPtr page, const PageCreatedCb& pageCreatedCb);
+
     void insertPage(const TimelineFeed::iterator& feedInsertIt, const Page& page, int pageSize);
     void setThreadgateView(const ATProto::AppBskyFeed::ThreadgateView::SharedPtr& threadgateView);
     bool isHiddenReply(const QString& uri) const;

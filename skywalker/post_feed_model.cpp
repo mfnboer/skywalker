@@ -162,51 +162,75 @@ bool PostFeedModel::showPostWithMissingLanguage() const
 
 void PostFeedModel::setFeed(const std::deque<Post>& filteredPosts,
                             const ContentFilterStats::PostHideInfoMap* postHideInfoMap,
-                            ContentFilterStats::Details& hideDetails)
+                            ContentFilterStats::Details& hideDetails, const AddedCb& addedCb)
 {
     clear();
     mPostHideInfoMap = postHideInfoMap;
-    auto page = createPageFilteredPosts(filteredPosts, hideDetails);
-    addPage(std::move(page));
+
+    createPageFilteredPosts(filteredPosts, hideDetails,
+        [this, presence=getPresence(), addedCb](auto page){
+            if (!presence)
+                return;
+
+            int added = addPage(std::move(page));
+
+            if (addedCb)
+                addedCb(added);
+        });
 }
 
-void PostFeedModel::setFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed)
+void PostFeedModel::setFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed, const AddedCb& addedCb)
 {
     clear();
-    addFeed(std::forward<ATProto::AppBskyFeed::OutputFeed::SharedPtr>(feed));
+    addFeed(std::forward<ATProto::AppBskyFeed::OutputFeed::SharedPtr>(feed), addedCb);
 }
 
-void PostFeedModel::setFeed(ATProto::AppBskyFeed::GetQuotesOutput::SharedPtr&& feed)
+void PostFeedModel::setFeed(ATProto::AppBskyFeed::GetQuotesOutput::SharedPtr&& feed, const AddedCb& addedCb)
 {
     clear();
-    addFeed(std::forward<ATProto::AppBskyFeed::GetQuotesOutput::SharedPtr>(feed));
+    addFeed(std::forward<ATProto::AppBskyFeed::GetQuotesOutput::SharedPtr>(feed), addedCb);
 }
 
-int PostFeedModel::prependFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed)
+void PostFeedModel::prependFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed, const PrependedCb& prependedCb)
 {
     qDebug() << "Prepend feed:" << feed->mFeed.size() << "current size:" << mList.size();
 
     if (feed->mFeed.empty())
-        return 0;
+    {
+        if (prependedCb)
+            prependedCb(0, 0);
+
+        return;
+    }
 
     if (mList.empty())
     {
-        setFeed(std::forward<ATProto::AppBskyFeed::OutputFeed::SharedPtr>(feed));
-        return 0;
+        setFeed(std::forward<ATProto::AppBskyFeed::OutputFeed::SharedPtr>(feed),
+            [prependedCb](int added){
+                if (prependedCb)
+                        prependedCb(added, 0);
+            });
+
+        return;
     }
 
-    const int gapId = insertFeed(std::forward<ATProto::AppBskyFeed::OutputFeed::SharedPtr>(feed), 0);
-    return gapId;
+    insertFeed(std::forward<ATProto::AppBskyFeed::OutputFeed::SharedPtr>(feed), 0, 0,
+        [prependedCb](int added, int gapId){
+            if (prependedCb)
+                prependedCb(added, gapId);
+        });
 }
 
-int PostFeedModel::gapFillFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed, int gapId)
+void PostFeedModel::gapFillFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed, int gapId, const GapFilledCb& gapFilledCb)
 {
     qDebug() << "Fill gap:" << gapId << "feed:" << feed->mFeed.size() << "current size:" << mList.size();
 
     if (!mGapIdIndexMap.count(gapId))
     {
         qWarning() << "Gap does not exist:" << gapId;
-        return 0;
+
+        if (gapFilledCb)
+            gapFilledCb(0, 0);
     }
 
     const int gapIndex = mGapIdIndexMap[gapId];
@@ -215,7 +239,9 @@ int PostFeedModel::gapFillFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& fee
     if (gapIndex > (int)mList.size() - 1)
     {
         qWarning() << "Gap:" << gapId << "index:" << gapIndex << "beyond feed size" << mList.size();
-        return 0;
+
+        if (gapFilledCb)
+            gapFilledCb(0, 0);
     }
 
     Q_ASSERT(mList[gapIndex].getGapId() == gapId);
@@ -229,7 +255,7 @@ int PostFeedModel::gapFillFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& fee
     qDebug() << "Removed place holder post:" << gapIndex;
     logIndices();
 
-    return insertFeed(std::forward<ATProto::AppBskyFeed::OutputFeed::SharedPtr>(feed), gapIndex, gapId);
+    insertFeed(std::forward<ATProto::AppBskyFeed::OutputFeed::SharedPtr>(feed), gapIndex, gapId, gapFilledCb);
 }
 
 void PostFeedModel::insertPage(const TimelineFeed::iterator& feedInsertIt, const Page& page, int pageSize, int fillGapId)
@@ -313,15 +339,25 @@ void PostFeedModel::setEndOfFeedFilteredPostModels(bool endOfFeed)
         model->setEndOfFeed(endOfFeed);
 }
 
-int PostFeedModel::insertFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed, int insertIndex, int fillGapId)
+void PostFeedModel::insertFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed, int insertIndex,
+                               int fillGapId, const GapFilledCb& gapFilledCb)
 {
     qDebug() << "Insert feed:" << feed->mFeed.size() << "index:" << insertIndex << "fillGap:" << fillGapId;
 
     if (!isChronological())
         qWarning() << mFeedName << "Feed is not chronological";
 
-    auto page = createPage(std::forward<ATProto::AppBskyFeed::OutputFeed::SharedPtr>(feed));
+    createPage(std::forward<ATProto::AppBskyFeed::OutputFeed::SharedPtr>(feed),
+        [this, presence=getPresence(), insertIndex, fillGapId, gapFilledCb](auto page){
+            if (!presence)
+                return;
 
+            insertFeedContinue(page, insertIndex, fillGapId, gapFilledCb);
+        });
+}
+
+void PostFeedModel::insertFeedContinue(Page::SharedPtr page, int insertIndex, int fillGapId, const GapFilledCb& gapFilledCb)
+{
     if (!page->mChronological)
         qWarning() << mFeedName << "Page is not chronological";
 
@@ -332,7 +368,10 @@ int PostFeedModel::insertFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed
         if (fillGapId > 0)
             gapFillFilteredPostModels(*page, 0, fillGapId);
 
-        return 0;
+        if (gapFilledCb)
+            gapFilledCb(0, 0);
+
+        return;
     }
 
     const auto [overlapStart, overlapDiscardedPost] = findOverlapStart(*page, insertIndex);
@@ -370,7 +409,11 @@ int PostFeedModel::insertFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed
         mLastInsertedRowIndex = (int)lastInsertIndex;
         qDebug() << "Full feed inserted, new size:" << mList.size() << "checked:" << mContentFilterStats.checkedPosts() << "filtered:" << mContentFilterStats.total();
         logIndices();
-        return gapId;
+
+        if (gapFilledCb)
+            gapFilledCb(page->mFeed.size(), gapId);
+
+        return;
     }
 
     if (*overlapStart == 0)
@@ -383,7 +426,10 @@ int PostFeedModel::insertFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed
             gapFillFilteredPostModels(emptyPage, 0, fillGapId);
         }
 
-        return 0;
+        if (gapFilledCb)
+            gapFilledCb(0, 0);
+
+        return;
     }
 
     const auto overlapEnd = findOverlapEnd(*page, insertIndex);
@@ -400,7 +446,9 @@ int PostFeedModel::insertFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed
     mLastInsertedRowIndex = insertIndex + *overlapStart - 1;
     qDebug() << "Inserted" << *overlapStart << "posts, new size:" << mList.size()<< "checked:" << mContentFilterStats.checkedPosts() << "filtered:" << mContentFilterStats.total();
     logIndices();
-    return 0;
+
+    if (gapFilledCb)
+        gapFilledCb(*overlapStart, 0);
 }
 
 void PostFeedModel::clear()
@@ -436,25 +484,49 @@ void PostFeedModel::reset()
     clear();
 }
 
-void PostFeedModel::addFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed)
+void PostFeedModel::addFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed, const AddedCb& addedCb)
 {
     qDebug() << "Add raw posts:" << feed->mFeed.size();
-    auto page = createPage(std::forward<ATProto::AppBskyFeed::OutputFeed::SharedPtr>(feed));
-    addPage(std::move(page));
+    createPage(std::forward<ATProto::AppBskyFeed::OutputFeed::SharedPtr>(feed),
+        [this, presence=getPresence(), addedCb](auto page){
+            if (!presence)
+                return;
+
+            int added = addPage(std::move(page));
+
+            if (addedCb)
+                addedCb(added);
+        });
 }
 
-void PostFeedModel::addFeed(ATProto::AppBskyFeed::GetQuotesOutput::SharedPtr&& feed)
+void PostFeedModel::addFeed(ATProto::AppBskyFeed::GetQuotesOutput::SharedPtr&& feed, const AddedCb& addedCb)
 {
     qDebug() << "Add quote posts:" << feed->mPosts.size();
-    auto page = createPage(std::forward<ATProto::AppBskyFeed::GetQuotesOutput::SharedPtr>(feed));
-    addPage(std::move(page));
+    createPage(std::forward<ATProto::AppBskyFeed::GetQuotesOutput::SharedPtr>(feed),
+        [this, presence=getPresence(), addedCb](auto page){
+            if (!presence)
+                return;
+
+            int added = addPage(std::move(page));
+
+            if (addedCb)
+                addedCb(added);
+        });
 }
 
-void PostFeedModel::addQuoteChain(std::deque<Post> feed)
+void PostFeedModel::addQuoteChain(std::deque<Post> feed, const AddedCb& addedCb)
 {
     qDebug() << "Add posts:" << feed.size();
-    auto page = createPageQuoteChain(std::forward<TimelineFeed>(feed));
-    addPage(std::move(page));
+    createPageQuoteChain(std::forward<TimelineFeed>(feed),
+        [this, presence=getPresence(), addedCb](auto page){
+            if (!presence)
+                return;
+
+            int added = addPage(std::move(page));
+
+            if (addedCb)
+                addedCb(added);
+        });
 }
 
 void PostFeedModel::chronoCheckAddPage(Page& page)
@@ -498,7 +570,7 @@ void PostFeedModel::chronoCheckAddPage(Page& page)
     }
 }
 
-void PostFeedModel::addPage(Page::Ptr page)
+int PostFeedModel::addPage(Page::SharedPtr page)
 {
     if (!page->mFeed.empty())
     {
@@ -540,6 +612,7 @@ void PostFeedModel::addPage(Page::Ptr page)
     }
 
     logIndices();
+    return page->mFeed.size();
 }
 
 void PostFeedModel::removeTailPosts(int size)
@@ -1480,10 +1553,10 @@ void PostFeedModel::Page::reversePosts(int startIndex, int endIndex)
     std::reverse(mFeed.begin() + startIndex, mFeed.begin() + endIndex + 1);
 }
 
-PostFeedModel::Page::Ptr PostFeedModel::createPage(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed)
+void PostFeedModel::createPage(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed, const PageCreatedCb& pageCreatedCb)
 {
     const bool assembleThreads = mUserSettings.getAssembleThreads(mUserDid);
-    auto page = std::make_unique<Page>();
+    auto page = std::make_shared<Page>();
 
     for (size_t i = 0; i < feed->mFeed.size(); ++i)
     {
@@ -1656,12 +1729,12 @@ PostFeedModel::Page::Ptr PostFeedModel::createPage(ATProto::AppBskyFeed::OutputF
     page->postProcessThreads(mReverseFeed);
 
     qDebug() << "Created page, size:" << page->mFeed.size() << "checked:" << mContentFilterStats.checkedPosts() << "filtered:" << mContentFilterStats.total();
-    return page;
+    hydratePage(page, pageCreatedCb);
 }
 
-PostFeedModel::Page::Ptr PostFeedModel::createPage(ATProto::AppBskyFeed::GetQuotesOutput::SharedPtr&& feed)
+void PostFeedModel::createPage(ATProto::AppBskyFeed::GetQuotesOutput::SharedPtr&& feed, const PageCreatedCb& pageCreatedCb)
 {
-    auto page = std::make_unique<Page>();
+    auto page = std::make_shared<Page>();
 
     for (size_t i = 0; i < feed->mPosts.size(); ++i)
     {
@@ -1698,12 +1771,12 @@ PostFeedModel::Page::Ptr PostFeedModel::createPage(ATProto::AppBskyFeed::GetQuot
     }
 
     page->chronoCheck();
-    return page;
+    hydratePage(page, pageCreatedCb);
 }
 
-PostFeedModel::Page::Ptr PostFeedModel::createPageQuoteChain(TimelineFeed&& feed)
+void PostFeedModel::createPageQuoteChain(TimelineFeed&& feed, const PageCreatedCb& pageCreatedCb)
 {
-    auto page = std::make_unique<Page>();
+    auto page = std::make_shared<Page>();
     page->mFeed = std::forward<TimelineFeed>(feed);
 
     if (!page->mFeed.empty())
@@ -1718,20 +1791,24 @@ PostFeedModel::Page::Ptr PostFeedModel::createPageQuoteChain(TimelineFeed&& feed
     }
 
     page->chronoCheck();
-    return page;
+    hydratePage(page, pageCreatedCb);
 }
 
-PostFeedModel::Page::Ptr PostFeedModel::createPageFilteredPosts(
-    const std::deque<Post>& posts, const ContentFilterStats::Details& hideDetails)
+void PostFeedModel::createPageFilteredPosts(
+    const std::deque<Post>& posts, const ContentFilterStats::Details& hideDetails,
+    const PageCreatedCb& pageCreatedCb)
 {
-    auto page = std::make_unique<Page>();
+    auto page = std::make_shared<Page>();
 
     Q_ASSERT(mHideReason);
-
     if (!mHideReason)
     {
         qWarning() << "No hide reason set";
-        return page;
+
+        if (pageCreatedCb)
+            pageCreatedCb(page);
+
+        return;
     }
 
     qDebug() << "Create page, posts:" << posts.size() << "reason:" << *mHideReason;
@@ -1750,7 +1827,31 @@ PostFeedModel::Page::Ptr PostFeedModel::createPageFilteredPosts(
 
     qDebug() << "Created page, size:" << page->mFeed.size();
     page->chronoCheck();
-    return page;
+    hydratePage(page, pageCreatedCb);
+}
+
+void PostFeedModel::hydratePage(Page::SharedPtr page, const PageCreatedCb& pageCreatedCb)
+{
+    if (isGetFeedInProgress())
+    {
+        qWarning() << "Feed already in progress";
+        return;
+    }
+
+    mPostHydrator.clear();
+    mPostHydrator.setPosts(std::move(page->mFeed));
+
+    setGetFeedInProgress(true);
+    mPostHydrator.hydratePosts([this, presence=getPresence(), page, pageCreatedCb](auto posts){
+        if (!presence)
+            return;
+
+        setGetFeedInProgress(false);
+        page->setPosts(std::move(posts));
+
+        if (pageCreatedCb)
+            pageCreatedCb(page);
+    });
 }
 
 bool PostFeedModel::mustHideFilteredPost(

@@ -15,7 +15,7 @@ QString TimeUtils::formatInZone(const QDateTime& dt, const QString& ianaId, cons
         if (tz.isValid())
         {
             QString timeStr = QLocale().toString(dt.toTimeZone(tz), format);
-            return QString("%1 (%2)").arg(timeStr, tz.displayName(QTimeZone::GenericTime, QTimeZone::ShortName));
+            return QString("%1 %2").arg(timeStr, tz.displayName(QTimeZone::GenericTime, QTimeZone::ShortName));
         }
     }
 

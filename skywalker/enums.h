@@ -162,6 +162,7 @@ public:
     {
         SHOW_BUTTON_TO_USERS_I_FOLLOW = int(ATProto::AppBskyActor::ShowButtonToEnum::USERS_I_FOLLOW),
         SHOW_BUTTON_TO_EVERYONE = int(ATProto::AppBskyActor::ShowButtonToEnum::EVERYONE),
+        SHOW_BUTTON_TO_NONE = int(ATProto::AppBskyActor::ShowButtonToEnum::NONE),
         SHOW_BUTTON_TO_UNKNOWN = int(ATProto::AppBskyActor::ShowButtonToEnum::UNKNOWN)
     };
     Q_ENUM(ShowButtonToType)

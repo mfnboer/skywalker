@@ -36,7 +36,7 @@ void PostThreadModel::setReplyOrder(QEnums::ReplyOrder replyOrder)
     mReplyOrder = replyOrder;
 
     if (mRawPostThread)
-        setPostThread(mRawPostThread);
+        setPostThread(mRawPostThread, {}, false);
 }
 
  QEnums::ReplyOrder PostThreadModel::getReplyOrder()
@@ -57,7 +57,7 @@ void PostThreadModel::setReplyOrder(QEnums::ReplyOrder replyOrder)
      mThreadFirst = threadFirst;
 
      if (mRawPostThread)
-        setPostThread(mRawPostThread);
+         setPostThread(mRawPostThread, {}, false);
  }
 
 void PostThreadModel::insertPage(const TimelineFeed::iterator& feedInsertIt, const Page& page, int pageSize)
@@ -65,7 +65,8 @@ void PostThreadModel::insertPage(const TimelineFeed::iterator& feedInsertIt, con
     mList.insert(feedInsertIt, page.mFeed.begin(), page.mFeed.begin() + pageSize);
 }
 
-int PostThreadModel::setPostThread(const ATProto::AppBskyFeed::PostThread::SharedPtr& thread)
+void PostThreadModel::setPostThread(const ATProto::AppBskyFeed::PostThread::SharedPtr& thread,
+                                    const PostThreadSetCb& postThreadSetCb, bool hydrate)
 {
     mRawPostThread = thread;
 
@@ -73,133 +74,170 @@ int PostThreadModel::setPostThread(const ATProto::AppBskyFeed::PostThread::Share
         clear();
 
     setThreadgateView(thread->mThreadgate);
-    auto page = createPage(thread, false);
 
-    if (page->mFeed.empty())
-    {
-        qWarning() << "Page has no posts";
-        return -1;
-    }
+    createPage(thread, false, [this, presence=getPresence(), postThreadSetCb](auto page){
+        if (page->mFeed.empty())
+        {
+            qWarning() << "Page has no posts";
 
-    const size_t newRowCount = page->mFirstHiddenReplyIndex == -1 ? page->mFeed.size() : page->mFirstHiddenReplyIndex + 1;
-    const size_t pageInsertCount = page->mFirstHiddenReplyIndex == -1 ? page->mFeed.size() : page->mFirstHiddenReplyIndex;
+            if (postThreadSetCb)
+                postThreadSetCb(-1);
 
-    beginInsertRows({}, 0, newRowCount - 1);
-    insertPage(mList.end(), *page, pageInsertCount);
-    setThreadPostCounters();
+            return;
+        }
 
-    if (page->mFirstHiddenReplyIndex != -1)
-        mList.push_back(Post::createHiddenPosts());
+        const size_t newRowCount = page->mFirstHiddenReplyIndex == -1 ? page->mFeed.size() : page->mFirstHiddenReplyIndex + 1;
+        const size_t pageInsertCount = page->mFirstHiddenReplyIndex == -1 ? page->mFeed.size() : page->mFirstHiddenReplyIndex;
 
-    if (!mList.empty())
-        mList.back().setEndOfFeed(true);
+        beginInsertRows({}, 0, newRowCount - 1);
+        insertPage(mList.end(), *page, pageInsertCount);
+        setThreadPostCounters();
 
-    endInsertRows();
+        if (page->mFirstHiddenReplyIndex != -1)
+            mList.push_back(Post::createHiddenPosts());
 
-    if (page->mFirstHiddenReplyIndex != -1)
-        mHiddenRepliesFeed.assign(page->mFeed.begin() + page->mFirstHiddenReplyIndex, page->mFeed.end());
+        if (!mList.empty())
+            mList.back().setEndOfFeed(true);
 
-    qDebug() << "New feed size:" << mList.size();
-    return page->mEntryPostIndex;
+        endInsertRows();
+
+        if (page->mFirstHiddenReplyIndex != -1)
+            mHiddenRepliesFeed.assign(page->mFeed.begin() + page->mFirstHiddenReplyIndex, page->mFeed.end());
+
+        qDebug() << "New feed size:" << mList.size();
+
+        if (postThreadSetCb)
+            postThreadSetCb(page->mEntryPostIndex);
+    }, hydrate);
 }
 
-bool PostThreadModel::addMorePosts(const ATProto::AppBskyFeed::PostThread::SharedPtr& thread)
+void PostThreadModel::addMorePosts(const ATProto::AppBskyFeed::PostThread::SharedPtr& thread, const AddedMoreCb& addedCb)
 {
     if (mList.empty())
     {
         qWarning() << "Cannot add more posts to an empty thread";
-        return false;
+
+        if (addedCb)
+            addedCb(false);
+
+        return;
     }
 
     setThreadgateView(thread->mThreadgate);
-    auto page = createPage(thread, true);
 
-    if (page->mFeed.size() <= 1)
-    {
-        qWarning() << "Page has no new posts:" << page->mFeed.size();
-        return false;
-    }
-
-    const auto& post = page->mFeed.front();
-    const int index = findPost(post.getCid());
-
-    if (index == -1)
-    {
-        qWarning() << "Post not found, cid:" << post.getCid();
-        return false;
-    }
-
-    // NOTE: the first post must not be inserted as it is the same as the leaf post to
-    // which we add.
-    const size_t pageInsertCount = (page->mFirstHiddenReplyIndex == -1 ? page->mFeed.size() : page->mFirstHiddenReplyIndex) - 1;
-
-    if (pageInsertCount > 0)
-    {
-        beginInsertRows({}, index + 1, index + pageInsertCount);
-        auto feedInsertIt = mList.begin() + index + 1;
-        mList.insert(feedInsertIt, page->mFeed.begin() + 1, page->mFeed.begin() + 1 + pageInsertCount);
-        endInsertRows();
-    }
-
-    if (page->mFirstHiddenReplyIndex != -1)
-    {
-        mHiddenRepliesFeed.insert(mHiddenRepliesFeed.end(), page->mFeed.begin() + page->mFirstHiddenReplyIndex, page->mFeed.end());
-
-        if (!mList.back().isHiddenPosts())
+    createPage(thread, true, [this, presence=getPresence(), addedCb](auto page){
+        if (page->mFeed.size() <= 1)
         {
-            beginInsertRows({}, mList.size(), mList.size());
-            mList.push_back(Post::createHiddenPosts());
+            qWarning() << "Page has no new posts:" << page->mFeed.size();
+
+            if (addedCb)
+                addedCb(false);
+
+            return;
+        }
+
+        const auto& post = page->mFeed.front();
+        const int index = findPost(post.getCid());
+
+        if (index == -1)
+        {
+            qWarning() << "Post not found, cid:" << post.getCid();
+
+            if (addedCb)
+                addedCb(false);
+
+            return;
+        }
+
+        // NOTE: the first post must not be inserted as it is the same as the leaf post to
+        // which we add.
+        const size_t pageInsertCount = (page->mFirstHiddenReplyIndex == -1 ? page->mFeed.size() : page->mFirstHiddenReplyIndex) - 1;
+
+        if (pageInsertCount > 0)
+        {
+            beginInsertRows({}, index + 1, index + pageInsertCount);
+            auto feedInsertIt = mList.begin() + index + 1;
+            mList.insert(feedInsertIt, page->mFeed.begin() + 1, page->mFeed.begin() + 1 + pageInsertCount);
             endInsertRows();
         }
-    }
 
-    auto& postBeforeInsert = mList[index];
-    postBeforeInsert.removeThreadType(QEnums::THREAD_LEAF);
-    postBeforeInsert.setEndOfFeed(false);
-    mList.back().setEndOfFeed(true);
-    setThreadPostCounters();
-    changeData({ int(Role::PostThreadPostIndex), int(Role::PostThreadPostCount), int(Role::PostThreadType), int(Role::EndOfFeed) });
+        if (page->mFirstHiddenReplyIndex != -1)
+        {
+            mHiddenRepliesFeed.insert(mHiddenRepliesFeed.end(), page->mFeed.begin() + page->mFirstHiddenReplyIndex, page->mFeed.end());
 
-    return true;
+            if (!mList.back().isHiddenPosts())
+            {
+                beginInsertRows({}, mList.size(), mList.size());
+                mList.push_back(Post::createHiddenPosts());
+                endInsertRows();
+            }
+        }
+
+        auto& postBeforeInsert = mList[index];
+        postBeforeInsert.removeThreadType(QEnums::THREAD_LEAF);
+        postBeforeInsert.setEndOfFeed(false);
+        mList.back().setEndOfFeed(true);
+        setThreadPostCounters();
+        changeData({ int(Role::PostThreadPostIndex), int(Role::PostThreadPostCount), int(Role::PostThreadType), int(Role::EndOfFeed) });
+
+        if (addedCb)
+            addedCb(true);
+    }, true);
 }
 
-void PostThreadModel::addOlderPosts(const ATProto::AppBskyFeed::PostThread::SharedPtr& thread)
+void PostThreadModel::addOlderPosts(const ATProto::AppBskyFeed::PostThread::SharedPtr& thread, const AddedCb& addedCb)
 {
     if (mList.empty())
     {
         qWarning() << "Cannot add older posts to an empty thread";
+
+        if (addedCb)
+            addedCb();
+
         return;
     }
 
     setThreadgateView(thread->mThreadgate);
-    auto page = createPage(thread, false);
 
-    if (page->mFeed.size() <= 1)
-    {
-        qWarning() << "Page has no new posts:" << page->mFeed.size();
-        return;
-    }
+    createPage(thread, false, [this, presence=getPresence(), addedCb](auto page){
+        if (page->mFeed.size() <= 1)
+        {
+            qWarning() << "Page has no new posts:" << page->mFeed.size();
 
-    const auto& leafPost = page->mFeed.back();
+            if (addedCb)
+                addedCb();
 
-    if (leafPost.getUri() != getRootUri())
-    {
-        qWarning() << "Root post mismatch:" << getRootUri() << "leaf:" << leafPost.getUri();
-        return;
-    }
+            return;
+        }
 
-    // The leaf node must not be inserted as it is the same as the current root
-    const size_t pageInsertCount = page->mFeed.size() - 1;
-    Q_ASSERT(pageInsertCount > 0);
-    mList.front().removeThreadType(QEnums::THREAD_TOP);
+        const auto& leafPost = page->mFeed.back();
 
-    beginInsertRows({}, 0, pageInsertCount - 1);
-    mList.insert(mList.begin(), page->mFeed.begin(), page->mFeed.begin() + pageInsertCount);
-    endInsertRows();
+        if (leafPost.getUri() != getRootUri())
+        {
+            qWarning() << "Root post mismatch:" << getRootUri() << "leaf:" << leafPost.getUri();
 
-    mList.front().addThreadType(QEnums::THREAD_TOP);
-    setThreadPostCounters();
-    changeData({ int(Role::PostThreadPostIndex), int(Role::PostThreadPostCount), int(Role::PostThreadType) });
+            if (addedCb)
+                addedCb();
+
+            return;
+        }
+
+        // The leaf node must not be inserted as it is the same as the current root
+        const size_t pageInsertCount = page->mFeed.size() - 1;
+        Q_ASSERT(pageInsertCount > 0);
+        mList.front().removeThreadType(QEnums::THREAD_TOP);
+
+        beginInsertRows({}, 0, pageInsertCount - 1);
+        mList.insert(mList.begin(), page->mFeed.begin(), page->mFeed.begin() + pageInsertCount);
+        endInsertRows();
+
+        mList.front().addThreadType(QEnums::THREAD_TOP);
+        setThreadPostCounters();
+        changeData({ int(Role::PostThreadPostIndex), int(Role::PostThreadPostCount), int(Role::PostThreadType) });
+
+        if (addedCb)
+            addedCb();
+    }, true);
 }
 
 QString PostThreadModel::getRootUri() const
@@ -383,6 +421,14 @@ static void cacheAuthor(const Post& post)
             AuthorCache::instance().put(authorProfile);
         }
     }
+}
+
+void PostThreadModel::Page::setPosts(std::vector<Post> posts)
+{
+    mFeed.clear();
+
+    for (auto& post : posts)
+        mFeed.emplace_back(std::move(post));
 }
 
 Post& PostThreadModel::Page::addPost(const Post& post)
@@ -676,9 +722,11 @@ bool PostThreadModel::engagementLessThan(ATProto::AppBskyFeed::ThreadViewPost*,
     return lhsReply.mIndexedAt > rhsReply.mIndexedAt;
 }
 
-PostThreadModel::Page::Ptr PostThreadModel::createPage(const ATProto::AppBskyFeed::PostThread::SharedPtr& thread, bool addMore)
+void PostThreadModel::createPage(
+    const ATProto::AppBskyFeed::PostThread::SharedPtr& thread, bool addMore,
+    const PageCreatedCb& pageCreatedCb, bool hydrate)
 {
-    auto page = std::make_unique<Page>(*this);
+    auto page = std::make_shared<Page>(*this);
     page->mRawThread = thread;
 
     ATProto::AppBskyFeed::ThreadViewPost* viewPost = nullptr;
@@ -778,7 +826,38 @@ PostThreadModel::Page::Ptr PostThreadModel::createPage(const ATProto::AppBskyFee
         }
     }
 
-    return page;
+    if (hydrate)
+    {
+        hydratePage(page, pageCreatedCb);
+        return;
+    }
+
+    if (pageCreatedCb)
+        pageCreatedCb(page);
+}
+
+void PostThreadModel::hydratePage(Page::SharedPtr page, const PageCreatedCb& pageCreatedCb)
+{
+    if (isGetFeedInProgress())
+    {
+        qWarning() << "Feed already in progress";
+        return;
+    }
+
+    mPostHydrator.clear();
+    mPostHydrator.setPosts(std::move(page->mFeed));
+
+    setGetFeedInProgress(true);
+    mPostHydrator.hydratePosts([this, presence=getPresence(), page, pageCreatedCb](auto posts){
+        if (!presence)
+            return;
+
+        setGetFeedInProgress(false);
+        page->setPosts(std::move(posts));
+
+        if (pageCreatedCb)
+            pageCreatedCb(page);
+    });
 }
 
 QVariant PostThreadModel::getData(int row, AbstractPostFeedModel::Role role)
