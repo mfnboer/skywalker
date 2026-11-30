@@ -3,6 +3,7 @@
 #pragma once
 #include "content_label.h"
 #include "external_source.h"
+#include "lexicon/rsvp_atmo.h"
 #include <atproto/lib/lexicon/app_bsky_embed.h>
 #include <QtQmlIntegration>
 
@@ -22,13 +23,15 @@ class ExternalView
     Q_PROPERTY(ContentLabelList contentLabels READ getContentLabels FINAL)
     Q_PROPERTY(ExternalSource source READ getSource FINAL)
     Q_PROPERTY(QVariant associatedProfiles READ getAssociatedProfiles FINAL)
+    Q_PROPERTY(QVariant atmoRsvpEvent READ getAtmoRsvpEvent FINAL)
     QML_VALUE_TYPE(externalview)
 
 public:
     using Ptr = std::unique_ptr<ExternalView>;
 
     ExternalView() = default;
-    explicit ExternalView(const ATProto::AppBskyEmbed::ExternalViewExternal::SharedPtr& external);
+    explicit ExternalView(const ATProto::AppBskyEmbed::ExternalViewExternal::SharedPtr& external,
+                          const ATProto::RsvpAtmo::GetRecordOutput::SharedPtr& atmoRsvpEventRecord = nullptr);
 
     Q_INVOKABLE bool isNull() const { return mExternal == nullptr; }
     QString getUri() const;
@@ -41,7 +44,10 @@ public:
     int getReadingTime() const; // minutes
     ContentLabelList getContentLabels() const;
     ExternalSource getSource() const;
-    QVariant getAssociatedProfiles() const; // return QVariant to break cyclic dependency on profile.h
+
+    // return QVariant to break cyclic dependency on profile.h
+    QVariant getAssociatedProfiles() const;
+    QVariant getAtmoRsvpEvent() const;
 
     Q_INVOKABLE bool hasHtmlTitle() const { return !mHtmlTitle.isEmpty(); }
     void setHtmlTitle(const QString& htmlTitle) { mHtmlTitle = htmlTitle; }
@@ -55,6 +61,7 @@ private:
     ATProto::AppBskyEmbed::ExternalViewExternal::SharedPtr mExternal;
     QString mHtmlTitle;
     QString mHtmlDescription;
+    ATProto::RsvpAtmo::GetRecordOutput::SharedPtr mAtmoRsvpEventRecord;
 };
 
 }

@@ -3382,17 +3382,18 @@ void Skywalker::getAuthorFeed(int id, int limit, int maxPages, int minEntries, c
 
             (*model)->setGetFeedInProgress(false);
 
-            int added = cursor.isEmpty() ?
-                    (*model)->setFeed(std::move(feed)) :
-                    (*model)->addFeed(std::move(feed));
+            if (cursor.isEmpty())
+                (*model)->clear();
 
-            // When replies are filtered out, a page can easily become empty
-            int entriesToAdd = minEntries - added;
+            (*model)->addFeed(std::move(feed), [this, id, minEntries, maxPages](int added){
+                // When replies are filtered out, a page can easily become empty
+                int entriesToAdd = minEntries - added;
 
-            if (entriesToAdd > 0)
-                getAuthorFeedNextPage(id, maxPages - 1, entriesToAdd);
-            else
-                emit getAuthorFeedOk(id);
+                if (entriesToAdd > 0)
+                    getAuthorFeedNextPage(id, maxPages - 1, entriesToAdd);
+                else
+                    emit getAuthorFeedOk(id);
+            });
         },
         [this, id](const QString& error, const QString& msg){
             const auto* model = mAuthorFeedModels.get(id);
@@ -3480,15 +3481,16 @@ void Skywalker::getAuthorLikes(int id, int limit, int maxPages, int minEntries, 
 
             (*model)->setGetFeedInProgress(false);
 
-            int added = cursor.isEmpty() ?
-                            (*model)->setFeed(std::move(feed)) :
-                            (*model)->addFeed(std::move(feed));
+            if (cursor.isEmpty())
+                (*model)->clear();
 
-            // When replies are filtered out, a page can easily become empty
-            int entriesToAdd = minEntries - added;
+            (*model)->addFeed(std::move(feed), [this, id, minEntries, maxPages](int added){
+                // When replies are filtered out, a page can easily become empty
+                int entriesToAdd = minEntries - added;
 
-            if (entriesToAdd > 0)
-                getAuthorLikesNextPage(id, maxPages - 1, entriesToAdd);
+                if (entriesToAdd > 0)
+                    getAuthorLikesNextPage(id, maxPages - 1, entriesToAdd);
+            });
         },
         [this, id](const QString& error, const QString& msg){
             const auto* model = mAuthorFeedModels.get(id);
@@ -4067,11 +4069,11 @@ void Skywalker::getAuthorRepostFeed(int id, int limit, const QString& cursor)
             (*model)->setGetFeedInProgress(false);
 
             if (cursor.isEmpty())
-                (*model)->setFeed(std::move(feed));
-            else
-                (*model)->addFeed(std::move(feed));
+                (*model)->clear();
 
-            emit getAuthorFeedOk(id);
+            (*model)->addFeed(std::move(feed), [this, id](int){
+                emit getAuthorFeedOk(id);
+            });
         },
         [this, id](const QString& error, const QString& msg){
             const auto* model = mAuthorFeedModels.get(id);

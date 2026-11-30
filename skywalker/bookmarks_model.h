@@ -23,6 +23,7 @@ public:
     void addBookmarks(const ATProto::AppBskyBookmark::GetBookmarksOutput& output);
 
 private:
+    void addHydratedBookmarks(std::vector<Post> posts);
     void addPost(const ATProto::AppBskyFeed::PostView::SharedPtr& post, const ATProto::ComATProtoRepo::StrongRef::SharedPtr& subject);
     void addPost(const ATProto::AppBskyFeed::NotFoundPost::SharedPtr& post, const ATProto::ComATProtoRepo::StrongRef::SharedPtr& subject);
     void addPost(const ATProto::AppBskyFeed::BlockedPost::SharedPtr& post, const ATProto::ComATProtoRepo::StrongRef::SharedPtr& subject);

@@ -17,6 +17,7 @@ RoundCornerMask {
     property int readingTime: 0 // minutes
     property externalsource externalSource
     property list<basicprofile> associatedProfiles: []
+    property atmorsvpevent atmoRsvpEvent
     required property int contentVisibility // QEnums::ContentVisibility
     required property string contentWarning
     property basicprofile contentLabeler
@@ -27,8 +28,6 @@ RoundCornerMask {
     property date liveExpiresAt
     property bool moving: false
     property bool uriIsChatJoinLink: false
-    readonly property bool uriIsAtmoRsvpLink: atmoRsvpUtils.isAtmoRsvpUrl(uri)
-    property atmorsvpevent atmoRsvpEvent
 
     id: card
     height: columnHeight
@@ -112,11 +111,12 @@ RoundCornerMask {
             bottomPadding: 5
             plainText: card.description ? card.description : card.uri
             wrapMode: Text.Wrap
-            maximumLineCount: uriIsAtmoRsvpLink ? 3 : 8
+            maximumLineCount: atmoRsvpEvent.isNull() ? 8 : 3
             textFormat: descriptionIsHtml ? Text.RichText : Text.PlainText
             elide: descriptionIsHtml ? Text.ElideNone : Text.ElideRight
         }
 
+        // atmo.rsvp date and location
         Loader {
             active: !atmoRsvpEvent.isNull()
             sourceComponent: AtmoRsvpEventDateLocation {
@@ -200,20 +200,22 @@ RoundCornerMask {
                 visible: externalSource.isNull()
             }
 
+            // atmo.rsvp going
             Loader {
-                active: atmoRsvpEvent.rsvpsGoingProfiles.length > 0
+                active: atmoRsvpEvent.rsvpsGoingDids.length > 0
                 sourceComponent: Row {
                     StackedAvatarRow {
                         id: avas
                         userDid: card.userDid
                         profilesToShow: atmoRsvpEvent.rsvpsGoingProfiles
-                        avatarSize: 28
+                        avatarSize: guiSettings.avatarSmallWidth
                         spacing: -10
                     }
 
                     AccessibleText {
                         readonly property int extraCount: atmoRsvpEvent.rsvpsGoingCount - avas.profilesToShow.length
 
+                        anchors.verticalCenter: parent.verticalCenter
                         leftPadding: 5
                         font.pointSize: guiSettings.scaledFont(7/8)
                         text: `+${extraCount}`
@@ -223,6 +225,7 @@ RoundCornerMask {
             }
         }
 
+        // atmo.rsvp rsvp buttons
         Loader {
             active: !atmoRsvpEvent.isNull()
             sourceComponent: AtmoEventRsvpRow {
@@ -302,19 +305,33 @@ RoundCornerMask {
         id: imageUtils
     }
 
-    AtmoRsvpUtils {
-        id: atmoRsvpUtils
-        skywalker: root.getSkywalker(userDid)
+    Loader {
+        readonly property list<string> didsToResolve: atmoRsvpEvent.getGoingDidsToResolve()
 
-        onEventOk: (event) => atmoRsvpEvent = event
+        active: didsToResolve.length > 0
+
+        sourceComponent: ProfileUtils {
+            skywalker: root.getSkywalker(userDid)
+
+            onBasicProfileListOk: (profiles) => {
+                var updatedEvent = atmoRsvpEvent
+
+                for (const profile of profiles)
+                    updatedEvent.addGoingProfile(profile)
+
+                atmoRsvpEvent = updatedEvent
+            }
+        }
+
+        onStatusChanged: {
+            if (status != Loader.Ready)
+                return
+
+            item.getBasicProfileList(didsToResolve)
+        }
     }
 
     function getFilter() {
         return filter
-    }
-
-    Component.onCompleted: {
-        if (uriIsAtmoRsvpLink)
-            atmoRsvpUtils.getEvent(uri)
     }
 }

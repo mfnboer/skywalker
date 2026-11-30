@@ -12,6 +12,7 @@
 #include "text_meta_info.h"
 #include "video_view.h"
 #include "named_link.h"
+#include "lexicon/rsvp_atmo.h"
 #include <atproto/lib/lexicon/app_bsky_feed.h>
 
 namespace Skywalker {
@@ -195,6 +196,8 @@ public:
     QEnums::TripleBool isThread(bool forceCheck = false) const;
     bool isThreadReply() const;
 
+    void setAtmoRsvpEventRecord(ATProto::RsvpAtmo::GetRecordOutput::SharedPtr record) { mAtmoRsvpEventRecord = record; }
+
     QJsonObject toJson() const;
 
 private:
@@ -268,6 +271,9 @@ private:
     int mThreadPostCount = 0;
     int mThreadPostIndex = 0;
     std::optional<ContentLabelList> mLabelsIncludingAuthorLabels;
+
+    // Only set for external having an atmo.rsvp link
+    ATProto::RsvpAtmo::GetRecordOutput::SharedPtr mAtmoRsvpEventRecord;
 
     static int sNextGapId;
 };

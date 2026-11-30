@@ -25,6 +25,7 @@ public:
     explicit ProfileUtils(QObject* parent = nullptr);
 
     Q_INVOKABLE void getBasicProfile(const QString& did);
+    Q_INVOKABLE void getBasicProfileList(const QStringList& dids);
 
     // The token will be returned in the emitted signal
     // atId is handle or did.
@@ -55,6 +56,7 @@ public:
 
 signals:
     void basicProfileOk(BasicProfile profile);
+    void basicProfileListOk(BasicProfile::List profiles);
     void profileViewOk(Profile profile, const QString& token);
     void profileViewFailed(QString error);
     void updateProfileProgress(QString msg);

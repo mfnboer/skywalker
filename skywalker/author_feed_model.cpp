@@ -35,19 +35,25 @@ void AuthorFeedModel::clear()
     qDebug() << "All posts removed";
 }
 
-int AuthorFeedModel::setFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed)
+void AuthorFeedModel::setFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed, const AddedCb& addedCb)
 {
     if (!mList.empty())
         clear();
 
-    return addFeed(std::forward<ATProto::AppBskyFeed::OutputFeed::SharedPtr>(feed));
+    addFeed(std::forward<ATProto::AppBskyFeed::OutputFeed::SharedPtr>(feed), addedCb);
 }
 
-int AuthorFeedModel::addFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed)
+void AuthorFeedModel::addFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed, const AddedCb& addedCb)
 {
     qDebug() << "Add raw posts:" << feed->mFeed.size();
-    auto page = createPage(std::forward<ATProto::AppBskyFeed::OutputFeed::SharedPtr>(feed));
 
+    if (isGetFeedInProgress())
+    {
+        qWarning() << "Feed already in progress";
+        return;
+    }
+
+    auto page = createPage(std::forward<ATProto::AppBskyFeed::OutputFeed::SharedPtr>(feed));
     mCursor = feed->mCursor.value_or("");
 
     if (mCursor.isEmpty())
@@ -64,13 +70,31 @@ int AuthorFeedModel::addFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed)
             emit dataChanged(index, index, { int(Role::EndOfFeed) });
         }
 
-        return 0;
+        if (addedCb)
+            addedCb(0);
+
+        return;
     }
 
-    const size_t newRowCount = mList.size() + page->mFeed.size();
+    mPostHydrator.clear();
+    mPostHydrator.setPosts(std::move(page->mFeed));
+
+    setGetFeedInProgress(true);
+    mPostHydrator.hydratePosts([this, presence=getPresence(), addedCb](auto posts){
+        if (!presence)
+            return;
+
+        setGetFeedInProgress(false);
+        addHydratedPosts(std::move(posts), addedCb);
+    });
+}
+
+void AuthorFeedModel::addHydratedPosts(std::vector<Post> posts, const AddedCb& addedCb)
+{
+    const size_t newRowCount = mList.size() + posts.size();
 
     beginInsertRows({}, mList.size(), newRowCount - 1);
-    mList.insert(mList.end(), page->mFeed.begin(), page->mFeed.end());
+    mList.insert(mList.end(), posts.begin(), posts.end());
 
     if (mCursor.isEmpty())
         mList.back().setEndOfFeed(true);
@@ -78,7 +102,9 @@ int AuthorFeedModel::addFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed)
     endInsertRows();
 
     qDebug() << "New feed size:" << mList.size();
-    return page->mFeed.size();
+
+    if (addedCb)
+        addedCb(posts.size());
 }
 
 void AuthorFeedModel::Page::addPost(const Post& post)

@@ -102,6 +102,57 @@ void ProfileUtils::getBasicProfile(const QString& did)
         });
 }
 
+void ProfileUtils::getBasicProfileList(const QStringList& dids)
+{
+    if (dids.empty())
+        return;
+
+    if (!bskyClient())
+        return;
+
+    std::vector<QString> didsToResolve;
+    didsToResolve.reserve(dids.size());
+    BasicProfile::List profiles;
+    profiles.reserve(dids.size());
+
+    for (const auto& did : dids)
+    {
+        const auto* profile = AuthorCache::instance().get(did);
+
+        if (profile)
+            profiles.push_back(*profile);
+        else
+            didsToResolve.push_back(did);
+    }
+
+    if (didsToResolve.empty())
+    {
+        qDebug() << "All profiles were cached";
+        emit basicProfileListOk(profiles);
+        return;
+    }
+
+    bskyClient()->getProfiles(didsToResolve,
+        [this, presence=getPresence(), profiles](ATProto::AppBskyActor::GetProfilesOutput::SharedPtr output){
+            if (!presence)
+                return;
+
+            BasicProfile::List result = profiles;
+
+            for (const auto& profile : output->mProfiles)
+            {
+                const BasicProfile basicProfile(profile);
+                result.push_back(basicProfile);
+                AuthorCache::instance().put(basicProfile);
+            }
+
+            emit basicProfileListOk(result);
+        },
+        [](const QString& error, const QString& message){
+            qDebug() << "Failed to get profiles:" << error << " - " << message;
+        });
+}
+
 void ProfileUtils::getProfileView(const QString& atId, const QString& token)
 {
     if (!bskyClient())

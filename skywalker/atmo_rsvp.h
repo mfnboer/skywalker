@@ -29,13 +29,14 @@ public:
     int getRsvpsGoingCount() const { return (mOutput && mOutput->mRsvpsGoingCount) ? *mOutput->mRsvpsGoingCount : 0; }
     int getRsvpsInterestedCount() const { return (mOutput && mOutput->mRsvpsInterestedCount) ? *mOutput->mRsvpsInterestedCount : 0; }
     QStringList getRsvpsGoingDids() const;
-    BasicProfile::List getRsvpsGoingProfiles() const;
+    const BasicProfile::List& getRsvpsGoingProfiles() const { return mGoingProfiles; }
 
-    void setGoingProfiles(const ATProto::AppBskyActor::ProfileViewDetailed::List& profiles) { mGoingProfiles = profiles; }
+    Q_INVOKABLE void addGoingProfile(BasicProfile profile) { mGoingProfiles.push_back(std::move(profile)); }
+    Q_INVOKABLE QStringList getGoingDidsToResolve() const;
 
 private:
     ATProto::RsvpAtmo::GetRecordOutput::SharedPtr mOutput;
-    ATProto::AppBskyActor::ProfileViewDetailed::List mGoingProfiles;
+    BasicProfile::List mGoingProfiles;
 };
 
 }

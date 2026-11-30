@@ -46,6 +46,7 @@ Item {
             readingTime: postExternal.readingTime
             externalSource: postExternal.source
             associatedProfiles: postExternal.associatedProfiles ? postExternal.associatedProfiles : []
+            atmoRsvpEvent: postExternal.atmoRsvpEvent
             contentVisibility: view.contentVisibility
             contentWarning: view.contentWarning
             contentLabeler: view.contentLabeler

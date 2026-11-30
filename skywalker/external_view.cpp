@@ -1,6 +1,8 @@
 // Copyright (C) 2023 Michel de Boer
 // License: GPLv3
 #include "external_view.h"
+#include "atmo_rsvp.h"
+#include "author_cache.h"
 #include "cached_image_provider.h"
 #include "content_filter.h"
 #include "profile.h"
@@ -8,8 +10,10 @@
 namespace Skywalker
 {
 
-ExternalView::ExternalView(const ATProto::AppBskyEmbed::ExternalViewExternal::SharedPtr& external) :
-    mExternal(external)
+ExternalView::ExternalView(const ATProto::AppBskyEmbed::ExternalViewExternal::SharedPtr& external,
+                           const ATProto::RsvpAtmo::GetRecordOutput::SharedPtr& atmoRsvpEventRecord) :
+    mExternal(external),
+    mAtmoRsvpEventRecord(atmoRsvpEventRecord)
 {}
 
 QString ExternalView::getUri() const
@@ -81,6 +85,24 @@ QVariant ExternalView::getAssociatedProfiles() const
         profileList.push_back(BasicProfile{profile});
 
     return QVariant::fromValue(profileList);
+}
+
+QVariant ExternalView::getAtmoRsvpEvent() const
+{
+    if (!mAtmoRsvpEventRecord)
+        return {};
+
+    auto event = AtmoRsvpEvent{mAtmoRsvpEventRecord};
+
+    for (const auto& did : event.getRsvpsGoingDids())
+    {
+        const auto* profile = AuthorCache::instance().get(did);
+
+        if (profile)
+            event.addGoingProfile(*profile);
+    }
+
+    return QVariant::fromValue(event);
 }
 
 }

@@ -18,6 +18,7 @@ class AuthorFeedModel : public AbstractPostFeedModel
 
 public:
     using Ptr = std::unique_ptr<AuthorFeedModel>;
+    using AddedCb = std::function<void(int added)>;
 
     AuthorFeedModel(const DetailedProfile& author, const QString& userDid,
                     const ContentFilter& contentFilter,
@@ -37,8 +38,8 @@ public:
     QEnums::AuthorFeedFilter getFilter() const { return mFilter; }
 
     // Returns how many entries have been added.
-    int setFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed);
-    int addFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed);
+    void setFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed, const AddedCb& addedCb = {});
+    void addFeed(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed, const AddedCb& addedCb = {});
     Q_INVOKABLE void setPinnedPost(const QString& uri) { mPinnedPostUri = uri; }
     Q_INVOKABLE void removePinnedPost() { mPinnedPostUri.clear(); }
     void clear() override;
@@ -59,6 +60,7 @@ private:
     Page::Ptr createPage(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed);
     bool mustShow(const Post& post) const;
     bool mustShowReplyContext() const;
+    void addHydratedPosts(std::vector<Post> posts, const AddedCb& addedCb);
 
     BasicProfile mAuthor;
     QEnums::AuthorFeedFilter mFilter = QEnums::AUTHOR_FEED_FILTER_POSTS;

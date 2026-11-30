@@ -864,6 +864,8 @@ qt_add_qml_module(libskywalker
         SOURCES community_enums.h
         QML_FILES qml/StackedAvatarRow.qml
         QML_FILES qml/AtmoEventRsvpRow.qml
+        SOURCES post_hydrator.h
+        SOURCES post_hydrator.cpp
 )
 
 target_link_libraries(libskywalker

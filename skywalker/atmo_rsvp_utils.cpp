@@ -105,7 +105,13 @@ void AtmoRsvpUtils::getGoingProfiles(AtmoRsvpEvent& event)
                 return;
 
             AtmoRsvpEvent newEvent = event;
-            newEvent.setGoingProfiles(output->mProfiles);
+
+            for (const auto& profile : output->mProfiles)
+            {
+                BasicProfile basicProfile{profile};
+                newEvent.addGoingProfile(std::move(basicProfile));
+            }
+
             emit eventOk(newEvent);
         },
         [this, presence=getPresence(), event](const QString& error, const QString& message){

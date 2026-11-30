@@ -769,7 +769,7 @@ ExternalView::Ptr Post::getExternalView() const
         return {};
 
     const auto& external = std::get<ATProto::AppBskyEmbed::ExternalView::SharedPtr>(*mPost->mEmbed)->mExternal;
-    return std::make_unique<ExternalView>(external);
+    return std::make_unique<ExternalView>(external, mAtmoRsvpEventRecord);
 }
 
 bool Post::hasExternal() const

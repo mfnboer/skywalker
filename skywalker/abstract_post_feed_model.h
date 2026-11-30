@@ -10,6 +10,7 @@
 #include "local_profile_changes.h"
 #include "muted_words.h"
 #include "post.h"
+#include "post_hydrator.h"
 #include <queue>
 #include <unordered_set>
 
@@ -34,7 +35,8 @@ class IListStore;
 class AbstractPostFeedModel : public BaseListModel<Post>,
                               public LocalPostModelChanges,
                               public LocalProfileChanges,
-                              public LocalAuthorModelChanges
+                              public LocalAuthorModelChanges,
+                              public Presence
 {
     Q_MOC_INCLUDE("content_filter_stats_model.h")
 
@@ -320,6 +322,7 @@ protected:
     ContentFilterStats mContentFilterStats{mFeedHide};
     const ContentFilterStats::PostHideInfoMap* mPostHideInfoMap = nullptr;
     int mModelId = -1;
+    PostHydrator mPostHydrator;
 
 private:
     static const QString NULL_STRING;

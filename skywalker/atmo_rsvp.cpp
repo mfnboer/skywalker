@@ -23,15 +23,27 @@ QStringList AtmoRsvpEvent::getRsvpsGoingDids() const
     return going;
 }
 
-BasicProfile::List AtmoRsvpEvent::getRsvpsGoingProfiles() const
+QStringList AtmoRsvpEvent::getGoingDidsToResolve() const
 {
-    BasicProfile::List going;
-    going.reserve(mGoingProfiles.size());
+    auto didList = getRsvpsGoingDids();
+
+    if (didList.empty())
+        return {};
+
+    std::unordered_set<QString> resolvedDids;
 
     for (const auto& profile : mGoingProfiles)
-        going.push_back(BasicProfile{profile});
+        resolvedDids.insert(profile.getDid());
 
-    return going;
+    for (auto it = didList.begin(); it != didList.end(); )
+    {
+        if (resolvedDids.contains(*it))
+            it = didList.erase(it);
+        else
+            ++it;
+    }
+
+    return didList;
 }
 
 }
