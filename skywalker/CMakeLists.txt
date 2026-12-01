@@ -866,6 +866,8 @@ qt_add_qml_module(libskywalker
         QML_FILES qml/AtmoEventRsvpRow.qml
         SOURCES post_hydrator.h
         SOURCES post_hydrator.cpp
+        SOURCES atmo_rsvp_cache.h
+        SOURCES atmo_rsvp_cache.cpp
 )
 
 target_link_libraries(libskywalker

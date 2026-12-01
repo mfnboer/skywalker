@@ -82,9 +82,15 @@ Item {
         id: atmoRsvpUtils
         skywalker: root.getSkywalker(userDid)
 
+        onUpdatedRsvpForEventUriChanged: {
+            if (updatedRsvpForEventUri === eventUri)
+                getRsvp(eventUri)
+        }
+
         onRsvpOk: (rsvp) => {
             rsvpRow.rsvp = rsvp
             rsvpRow.gotRsvp = true
+            rsvpRow.rsvpError = ""
         }
 
         onRsvpFailed: (error) => {
@@ -107,6 +113,6 @@ Item {
     }
 
     Component.onCompleted: {
-        atmoRsvpUtils.getRsvp(userDid, eventUri)
+        atmoRsvpUtils.getRsvp(eventUri)
     }
 }

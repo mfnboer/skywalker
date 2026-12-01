@@ -1,6 +1,7 @@
 // Copyright (C) 2026 Michel de Boer
 // License: GPLv3
 #include "atmo_rsvp_utils.h"
+#include "atmo_rsvp_cache.h"
 #include "network_holder.h"
 #include "skywalker.h"
 #include <atproto/lib/at_regex.h>
@@ -11,9 +12,11 @@ namespace Skywalker {
 AtmoRsvpUtils::AtmoRsvpUtils(QObject* parent) :
     WrappedSkywalker(parent)
 {
+    auto& cache = AtmoRsvpCache::instance();
+    connect(&cache, &AtmoRsvpCache::rsvpInserted, this,
+            [this](const QString& eventUri){ setUpdatedRsvpForEventUri(eventUri); });
 }
 
-// TODO: did instead of handle
 ATProto::ATUri AtmoRsvpUtils::fromAtmoRsvpHttpsUrl(const QString& url)
 {
     static const QRegularExpression atmoEventHandleUrlRE(
@@ -55,10 +58,19 @@ bool AtmoRsvpUtils::isAtmoRsvpUrl(const QString& url)
     return atUri.isValid();
 }
 
-void AtmoRsvpUtils::getRsvp(const QString& did, const QString& eventUri)
+void AtmoRsvpUtils::getRsvp(const QString& eventUri)
 {
-    qDebug() << "Get rsvp:" << did << "event:" << eventUri;
-    atmoRsvpClient()->listRsvpRecords(did, eventUri, 1, {},
+    qDebug() << "Get rsvp:" << eventUri;
+    const auto* rsvp = AtmoRsvpCache::instance().object(eventUri);
+
+    if (rsvp)
+    {
+        qDebug() << "Cached rsvp:" << rsvp->getUri();
+        emit rsvpOk(*rsvp);
+        return;
+    }
+
+    atmoRsvpClient()->listRsvpRecords(mSkywalker->getUserDid(), eventUri, 1, {},
         [this, presence=getPresence()](ATProto::RsvpAtmo::RsvpListRecordsOutput::SharedPtr output){
             if (!presence)
                 return;
@@ -115,7 +127,9 @@ void AtmoRsvpUtils::createRsvpStatus(const QString& eventUri, const QString& eve
             setStatusIpdateInProgrss(false);
             qDebug() << "Created rsvp:" << ref->mUri;
             auto rsvpRecord = createRsvpRecord(ref, rsvp);
-            emit rsvpStatusOk(AtmoRsvpRsvp{std::move(rsvpRecord)});
+            auto* atmoRsvpRsvp = new AtmoRsvpRsvp{std::move(rsvpRecord)};
+            emit rsvpStatusOk(*atmoRsvpRsvp);
+            AtmoRsvpCache::instance().insert(rsvp->mSubject->mUri, atmoRsvpRsvp);
         },
         [this, presence=getPresence()](const QString& error, const QString& message){
             if (!presence)
@@ -147,7 +161,9 @@ void AtmoRsvpUtils::updateRsvpStatus(CommunityEnums::RsvpStatus status, const At
             setStatusIpdateInProgrss(false);
             qDebug() << "Updated rsvp:" << ref->mUri;
             auto rsvpRecord = createRsvpRecord(ref, rsvp);
-            emit rsvpStatusOk(AtmoRsvpRsvp{std::move(rsvpRecord)});
+            auto* atmoRsvpRsvp = new AtmoRsvpRsvp{std::move(rsvpRecord)};
+            emit rsvpStatusOk(AtmoRsvpRsvp{*atmoRsvpRsvp});
+            AtmoRsvpCache::instance().insert(rsvp->mSubject->mUri, atmoRsvpRsvp);
         },
         [this, presence=getPresence()](const QString& error, const QString& message){
             if (!presence)
@@ -170,13 +186,14 @@ void AtmoRsvpUtils::deleteRsvpStatus(const AtmoRsvpRsvp& currentRsvp)
     repoMaster()->deleteRecordByUri(
         mSkywalker->getUserDid(),
         ATProto::CommunityLexiconCalendar::Rsvp::TYPE, currentRsvp.getUri(),
-        [this, presence=getPresence()]{
+        [this, presence=getPresence(), currentRsvp]{
             if (!presence)
                 return;
 
             setStatusIpdateInProgrss(false);
             qDebug() << "Deleted rsvp";
             emit rsvpStatusOk(AtmoRsvpRsvp{});
+            AtmoRsvpCache::instance().insert(currentRsvp.getRsvp().getSubject().getUri(), new AtmoRsvpRsvp);
         },
         [this, presence=getPresence()](const QString& error, const QString& message){
             if (!presence)
@@ -208,6 +225,14 @@ void AtmoRsvpUtils::setStatusIpdateInProgrss(bool inProgress)
         mStatusUpateInProgress = inProgress;
         emit statusUpdateInProgressChanged();
     }
+}
+
+void AtmoRsvpUtils::setUpdatedRsvpForEventUri(const QString& uri)
+{
+    // Also emit a signal when the same uri is set. It is used to
+    // signal a change in the associated rsvp record.
+    mUpdatedRsvpForEventUri = uri;
+    emit updatedRsvpForEventUriChanged();
 }
 
 AtmoRsvpClient* AtmoRsvpUtils::atmoRsvpClient()
