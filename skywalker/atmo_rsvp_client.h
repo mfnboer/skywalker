@@ -9,17 +9,42 @@ namespace Skywalker {
 class AtmoRsvpClient : public WebServiceBase
 {
 public:
-    using EventRecordSuccessCb = std::function<void(ATProto::RsvpAtmo::GetRecordOutput::SharedPtr)>;
+    using EventRecordSuccessCb = std::function<void(ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr)>;
+    using ListRsvpRecordsSuccessCb = std::function<void(ATProto::RsvpAtmo::RsvpListRecordsOutput::SharedPtr)>;
     using ErrorCb = std::function<void(const QString& error, const QString& message)>;
 
     explicit AtmoRsvpClient();
     explicit AtmoRsvpClient(QNetworkAccessManager* network);
 
+    /**
+     * @brief getEventRecord
+     * @param uri at-uri of event
+     * @param hydrateRsvps number of DIDs to populate in going/interested/not-going lists
+     * @param successCb
+     * @param errorCb
+     */
     void getEventRecord(const QString& uri, std::optional<int> hydrateRsvps,
                         const EventRecordSuccessCb& successCb, const ErrorCb& errorCb);
 
+    /**
+     * @brief listRsvpRecords
+     * @param actor handle or did, get rsvps from this actor
+     * @param subjectUri for this event
+     * @param limit min=1 max=200 default=50
+     * @param cursor
+     */
+    void listRsvpRecords(const std::optional<QString>& actor,
+                         const std::optional<QString>& subjectUri,
+                         std::optional<int> limit,
+                         const std::optional<QString>& cursor,
+                         const ListRsvpRecordsSuccessCb& successCb,
+                         const ErrorCb& errorCb);
+
 private:
-    void continueGetEventRecord(QNetworkReply* reply, const EventRecordSuccessCb& successCb, const ErrorCb& errorCb);
+    template<class OutputType>
+    void processReply(QNetworkReply* reply,
+                      const std::function<void(typename OutputType::SharedPtr)>& successCb,
+                      const ErrorCb& errorCb);
 };
 
 }

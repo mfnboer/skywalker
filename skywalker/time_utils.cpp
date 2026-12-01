@@ -30,7 +30,7 @@ bool TimeUtils::isLocalTime(const QDateTime& dt, const QString& ianaId)
 
     QTimeZone tz(ianaId.toUtf8());
 
-    if (tz.isValid())
+    if (!tz.isValid())
         return true;
 
     QTimeZone localZone(QTimeZone::LocalTime);

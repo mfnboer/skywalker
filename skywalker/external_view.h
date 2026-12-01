@@ -31,7 +31,7 @@ public:
 
     ExternalView() = default;
     explicit ExternalView(const ATProto::AppBskyEmbed::ExternalViewExternal::SharedPtr& external,
-                          const ATProto::RsvpAtmo::GetRecordOutput::SharedPtr& atmoRsvpEventRecord = nullptr);
+                          const ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr& atmoRsvpEventRecord = nullptr);
 
     Q_INVOKABLE bool isNull() const { return mExternal == nullptr; }
     QString getUri() const;
@@ -61,7 +61,7 @@ private:
     ATProto::AppBskyEmbed::ExternalViewExternal::SharedPtr mExternal;
     QString mHtmlTitle;
     QString mHtmlDescription;
-    ATProto::RsvpAtmo::GetRecordOutput::SharedPtr mAtmoRsvpEventRecord;
+    ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr mAtmoRsvpEventRecord;
 };
 
 }

@@ -4,7 +4,7 @@
 
 namespace Skywalker {
 
-AtmoRsvpEvent::AtmoRsvpEvent(const ATProto::RsvpAtmo::GetRecordOutput::SharedPtr& output) :
+AtmoRsvpEvent::AtmoRsvpEvent(const ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr& output) :
     mOutput(output)
 {
 }
@@ -44,6 +44,11 @@ QStringList AtmoRsvpEvent::getGoingDidsToResolve() const
     }
 
     return didList;
+}
+
+AtmoRsvpRsvp::AtmoRsvpRsvp(const ATProto::RsvpAtmo::RsvpListRecordsRecord::SharedPtr& record) :
+    mRecord(record)
+{
 }
 
 }

@@ -233,6 +233,8 @@ RoundCornerMask {
             sourceComponent: AtmoEventRsvpRow {
                 width: externalColumn.width
                 userDid: card.userDid
+                eventUri: atmoRsvpEvent.uri
+                eventCid: atmoRsvpEvent.cid
                 borderColor: card.borderColor
             }
         }

@@ -7,7 +7,7 @@
 namespace Skywalker {
 
 RecordWithMediaView::RecordWithMediaView(const ATProto::AppBskyEmbed::RecordWithMediaView::SharedPtr& view,
-                                         const ATProto::RsvpAtmo::GetRecordOutput::SharedPtr atmoRsvpEventRecord) :
+                                         const ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr atmoRsvpEventRecord) :
     mView(view),
     mAtmoRsvpEventRecord(atmoRsvpEventRecord)
 {}

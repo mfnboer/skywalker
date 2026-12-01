@@ -27,7 +27,7 @@ struct HydrateRsvps
 };
 
 // rsvp.atmo.event.getRecord#output
-struct GetRecordOutput
+struct EventGetRecordOutput
 {
     QString mDid;
     QString mUri;
@@ -41,7 +41,33 @@ struct GetRecordOutput
     std::optional<int> mRsvpsInterestedCount;
     HydrateRsvps::SharedPtr mRsvps; // optional
 
-    using SharedPtr = std::shared_ptr<GetRecordOutput>;
+    using SharedPtr = std::shared_ptr<EventGetRecordOutput>;
+    static SharedPtr fromJson(const QJsonObject& json);
+};
+
+// rsvp.atmo.rsvp.listRecords#record
+struct RsvpListRecordsRecord
+{
+    QString mDid;
+    QString mUri;
+    QString mRkey;
+    std::optional<QString> mCid;
+
+    // Spec says "record", but we get "value"
+    CommunityLexiconCalendar::Rsvp::SharedPtr mValue; // optional
+
+    using SharedPtr = std::shared_ptr<RsvpListRecordsRecord>;
+    using List = std::vector<SharedPtr>;
+    static SharedPtr fromJson(const QJsonObject& json);
+};
+
+// rsvp.atmo.rsvp.listRecords#output
+struct RsvpListRecordsOutput
+{
+    std::optional<QString> mCursor;
+    RsvpListRecordsRecord::List mRecords;
+
+    using SharedPtr = std::shared_ptr<RsvpListRecordsOutput>;
     static SharedPtr fromJson(const QJsonObject& json);
 };
 

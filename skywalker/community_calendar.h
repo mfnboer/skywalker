@@ -2,6 +2,7 @@
 // License: GPLv3
 #pragma once
 #include "community_enums.h"
+#include "strong_ref.h"
 #include "lexicon/community_lexicon_calendar.h"
 #include <QtQmlIntegration>
 
@@ -63,6 +64,25 @@ public:
 
 private:
     ATProto::CommunityLexiconCalendar::Event::SharedPtr mEvent;
+};
+
+struct CalendarRsvp
+{
+    Q_GADGET
+    Q_PROPERTY(CommunityEnums::RsvpStatus status READ getStatus FINAL)
+    Q_PROPERTY(StrongRef subject READ getSubject FINAL)
+    QML_VALUE_TYPE(calendarrsvp)
+
+public:
+    CalendarRsvp() = default;
+    explicit CalendarRsvp(const ATProto::CommunityLexiconCalendar::Rsvp::SharedPtr& rsvp);
+
+    Q_INVOKABLE bool isNull() const { return mRsvp == nullptr; }
+    CommunityEnums::RsvpStatus getStatus() const { return mRsvp ? CommunityEnums::RsvpStatus((int)mRsvp->mStatus) : CommunityEnums::RSVP_STATUS_UNKNOWN; }
+    StrongRef getSubject() const { return mRsvp ? StrongRef(mRsvp->mSubject) : StrongRef{}; }
+
+private:
+    ATProto::CommunityLexiconCalendar::Rsvp::SharedPtr mRsvp;
 };
 
 }

@@ -21,9 +21,9 @@ HydrateRsvps::SharedPtr HydrateRsvps::fromJson(const QJsonObject& json)
     return rsvps;
 }
 
-GetRecordOutput::SharedPtr GetRecordOutput::fromJson(const QJsonObject& json)
+EventGetRecordOutput::SharedPtr EventGetRecordOutput::fromJson(const QJsonObject& json)
 {
-    auto output = std::make_shared<GetRecordOutput>();
+    auto output = std::make_shared<EventGetRecordOutput>();
     XJsonObject xjson(json);
     output->mDid = xjson.getRequiredString("did");
     output->mUri = xjson.getRequiredString("uri");
@@ -34,6 +34,27 @@ GetRecordOutput::SharedPtr GetRecordOutput::fromJson(const QJsonObject& json)
     output->mRsvpsGoingCount = xjson.getOptionalInt("rsvpsGoingCount");
     output->mRsvpsInterestedCount = xjson.getOptionalInt("rsvpsInterestedCount");
     output->mRsvps = xjson.getOptionalObject<HydrateRsvps>("rsvps");
+    return output;
+}
+
+RsvpListRecordsRecord::SharedPtr RsvpListRecordsRecord::fromJson(const QJsonObject& json)
+{
+    auto record = std::make_shared<RsvpListRecordsRecord>();
+    XJsonObject xjson(json);
+    record->mDid = xjson.getRequiredString("did");
+    record->mUri = xjson.getRequiredString("uri");
+    record->mRkey = xjson.getRequiredString("rkey");
+    record->mCid = xjson.getOptionalString("cid");
+    record->mValue = xjson.getOptionalObject<CommunityLexiconCalendar::Rsvp>("value");
+    return record;
+}
+
+RsvpListRecordsOutput::SharedPtr RsvpListRecordsOutput::fromJson(const QJsonObject& json)
+{
+    auto output = std::make_shared<RsvpListRecordsOutput>();
+    XJsonObject xjson(json);
+    output->mCursor = xjson.getOptionalString("cursor");
+    output->mRecords = xjson.getRequiredVector<RsvpListRecordsRecord>("records");
     return output;
 }
 

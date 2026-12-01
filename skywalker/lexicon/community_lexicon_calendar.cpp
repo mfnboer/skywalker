@@ -56,6 +56,15 @@ Event::SharedPtr Event::fromJson(const QJsonObject& json)
     return event;
 }
 
+QJsonObject Rsvp::toJson() const
+{
+    QJsonObject json(mJson);
+    json.insert("$type", TYPE);
+    json.insert("status", mStatus.toString());
+    json.insert("subject", mSubject->toJson());
+    return json;
+}
+
 Rsvp::SharedPtr Rsvp::fromJson(const QJsonObject& json)
 {
     auto rsvp = std::make_shared<Rsvp>();

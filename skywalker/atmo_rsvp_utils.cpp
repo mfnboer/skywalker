@@ -2,6 +2,7 @@
 // License: GPLv3
 #include "atmo_rsvp_utils.h"
 #include "network_holder.h"
+#include "skywalker.h"
 #include <atproto/lib/at_regex.h>
 #include <QRegularExpression>
 
@@ -54,75 +55,159 @@ bool AtmoRsvpUtils::isAtmoRsvpUrl(const QString& url)
     return atUri.isValid();
 }
 
-void AtmoRsvpUtils::getEvent(const QString& atmoRsvpUrl)
+void AtmoRsvpUtils::getRsvp(const QString& did, const QString& eventUri)
 {
-    qDebug() << "Get event:" << atmoRsvpUrl;
-    const auto atUri = fromAtmoRsvpHttpsUrl(atmoRsvpUrl);
-
-    if (!atUri.isValid())
-    {
-        qWarning() << "Invalid URL:" << atmoRsvpUrl;
-        return;
-    }
-
-    atmoRsvpClient()->getEventRecord(atUri.toString(), 5,
-        [this, presence=getPresence()](auto output){
+    qDebug() << "Get rsvp:" << did << "event:" << eventUri;
+    atmoRsvpClient()->listRsvpRecords(did, eventUri, 1, {},
+        [this, presence=getPresence()](ATProto::RsvpAtmo::RsvpListRecordsOutput::SharedPtr output){
             if (!presence)
                 return;
 
-            AtmoRsvpEvent event(output);
-            qDebug() << "Got event:" << event.getEvent().getName() << event.getEvent().getStartsAt();
-            getGoingProfiles(event);
+            if (output->mRecords.empty())
+            {
+                qDebug() << "No rsvp";
+                emit rsvpOk(AtmoRsvpRsvp{});
+                return;
+            }
+
+            // If there are multiple rsvp records then the first is the latest.
+            AtmoRsvpRsvp rsvp{output->mRecords.front()};
+            qDebug() << "Got rspvp:" << rsvp.getUri();
+            emit rsvpOk(rsvp);
         },
-        [](const QString& error, const QString& message){
-            qWarning() << "Failed to get event:" << error << " - " << message;
+        [this, presence=getPresence()](const QString& error, const QString& message){
+            if (!presence)
+                return;
+
+            qWarning() << "Failed to get rsvp:" << error << " - " << message;
+            emit rsvpFailed(message);
         });
 }
 
-void AtmoRsvpUtils::getGoingProfiles(AtmoRsvpEvent& event)
+void AtmoRsvpUtils::createRsvpStatus(const QString& eventUri, const QString& eventCid,
+                                     CommunityEnums::RsvpStatus status)
 {
-    const auto dids = event.getRsvpsGoingDids();
+    qDebug() << "Create rsvp status:" << eventUri << eventCid << "status:" << status;
 
-    if (dids.empty())
+    if (mStatusUpateInProgress)
+        return;
+
+    // TODO: empty eventCid
+    if (eventCid.isEmpty())
     {
-        qDebug() << "No going DIDs";
-        emit eventOk(event);
+        qWarning() << "Missing cid";
+        emit rsvpStatusFailed("Missing event-cid");
         return;
     }
 
-    if (!bskyClient())
-    {
-        qWarning() << "No bsky client";
-        emit eventOk(event);
-        return;
-    }
+    auto rsvp = std::make_shared<ATProto::CommunityLexiconCalendar::Rsvp>();
+    rsvp->mStatus = ATProto::CommunityLexiconCalendar::RsvpStatusEnum(status);
+    rsvp->mSubject = std::make_shared<ATProto::ComATProtoRepo::StrongRef>();
+    rsvp->mSubject->mUri = eventUri;
+    rsvp->mSubject->mCid = eventCid;
 
-    const auto goingDids = std::vector<QString>{dids.cbegin(), dids.cend()};
-
-    bskyClient()->getProfiles(goingDids,
-        [this, presence=getPresence(), event](ATProto::AppBskyActor::GetProfilesOutput::SharedPtr output){
+    setStatusIpdateInProgrss(true);
+    repoMaster()->createRecord(mSkywalker->getUserDid(), *rsvp,
+        [this, presence=getPresence(), rsvp](ATProto::ComATProtoRepo::StrongRef::SharedPtr ref){
             if (!presence)
                 return;
 
-            AtmoRsvpEvent newEvent = event;
-
-            for (const auto& profile : output->mProfiles)
-            {
-                BasicProfile basicProfile{profile};
-                newEvent.addGoingProfile(std::move(basicProfile));
-            }
-
-            emit eventOk(newEvent);
+            setStatusIpdateInProgrss(false);
+            qDebug() << "Created rsvp:" << ref->mUri;
+            auto rsvpRecord = createRsvpRecord(ref, rsvp);
+            emit rsvpStatusOk(AtmoRsvpRsvp{std::move(rsvpRecord)});
         },
-        [this, presence=getPresence(), event](const QString& error, const QString& message){
-            qWarning() << "Failed to get profiles:" << error << " - " << message;
-
+        [this, presence=getPresence()](const QString& error, const QString& message){
             if (!presence)
                 return;
 
-            // We got the event, but could not hydrate profiles. Just sent the event.
-            emit eventOk(event);
+            setStatusIpdateInProgrss(false);
+            qWarning() << "Failed to create rsvp:" << error << " - " << message;
+            emit rsvpStatusFailed(message);
         });
+}
+
+void AtmoRsvpUtils::updateRsvpStatus(CommunityEnums::RsvpStatus status, const AtmoRsvpRsvp& currentRsvp)
+{
+    qDebug() << "Update rsvp status:" << status << "current:" << currentRsvp.getUri();
+
+    if (mStatusUpateInProgress)
+        return;
+
+    auto rsvp = std::make_shared<ATProto::CommunityLexiconCalendar::Rsvp>();
+    rsvp->mStatus = ATProto::CommunityLexiconCalendar::RsvpStatusEnum(status);
+    rsvp->mSubject = currentRsvp.getRsvp().getSubject().getRef();
+
+    setStatusIpdateInProgrss(true);
+    repoMaster()->updateRecordByUri(mSkywalker->getUserDid(), currentRsvp.getUri(), *rsvp,
+        [this, presence=getPresence(), rsvp](ATProto::ComATProtoRepo::StrongRef::SharedPtr ref){
+            if (!presence)
+                return;
+
+            setStatusIpdateInProgrss(false);
+            qDebug() << "Updated rsvp:" << ref->mUri;
+            auto rsvpRecord = createRsvpRecord(ref, rsvp);
+            emit rsvpStatusOk(AtmoRsvpRsvp{std::move(rsvpRecord)});
+        },
+        [this, presence=getPresence()](const QString& error, const QString& message){
+            if (!presence)
+                return;
+
+            setStatusIpdateInProgrss(false);
+            qWarning() << "Failed to update rsvp:" << error << " - " << message;
+            emit rsvpStatusFailed(message);
+        });
+}
+
+void AtmoRsvpUtils::deleteRsvpStatus(const AtmoRsvpRsvp& currentRsvp)
+{
+    qDebug() << "Delete rsvp status:" << currentRsvp.getUri();
+
+    if (mStatusUpateInProgress)
+        return;
+
+    setStatusIpdateInProgrss(true);
+    repoMaster()->deleteRecordByUri(
+        mSkywalker->getUserDid(),
+        ATProto::CommunityLexiconCalendar::Rsvp::TYPE, currentRsvp.getUri(),
+        [this, presence=getPresence()]{
+            if (!presence)
+                return;
+
+            setStatusIpdateInProgrss(false);
+            qDebug() << "Deleted rsvp";
+            emit rsvpStatusOk(AtmoRsvpRsvp{});
+        },
+        [this, presence=getPresence()](const QString& error, const QString& message){
+            if (!presence)
+                return;
+
+            setStatusIpdateInProgrss(false);
+            qWarning() << "Failed to delete rsvp:" << error << " - " << message;
+            emit rsvpStatusFailed(message);
+        });
+}
+
+ATProto::RsvpAtmo::RsvpListRecordsRecord::SharedPtr AtmoRsvpUtils::createRsvpRecord(
+    const ATProto::ComATProtoRepo::StrongRef::SharedPtr& ref,
+    ATProto::CommunityLexiconCalendar::Rsvp::SharedPtr rsvp) const
+{
+    auto rsvpRecord = std::make_shared<ATProto::RsvpAtmo::RsvpListRecordsRecord>();
+    rsvpRecord->mDid = mSkywalker->getUserDid();
+    rsvpRecord->mUri = ref->mUri;
+    rsvpRecord->mCid = ref->mCid;
+    rsvpRecord->mRkey = ATProto::ATUri(ref->mUri).getRkey();
+    rsvpRecord->mValue = rsvp;
+    return rsvpRecord;
+}
+
+void AtmoRsvpUtils::setStatusIpdateInProgrss(bool inProgress)
+{
+    if (mStatusUpateInProgress != inProgress)
+    {
+        mStatusUpateInProgress = inProgress;
+        emit statusUpdateInProgressChanged();
+    }
 }
 
 AtmoRsvpClient* AtmoRsvpUtils::atmoRsvpClient()
@@ -131,6 +216,14 @@ AtmoRsvpClient* AtmoRsvpUtils::atmoRsvpClient()
         mAtmoRsvpClient = std::make_unique<AtmoRsvpClient>(NetworkHolder::network());
 
     return mAtmoRsvpClient.get();
+}
+
+ATProto::RepoMaster* AtmoRsvpUtils::repoMaster()
+{
+    if (!mRepoMaster)
+        mRepoMaster = std::make_unique<ATProto::RepoMaster>(*bskyClient());
+
+    return mRepoMaster.get();
 }
 
 }

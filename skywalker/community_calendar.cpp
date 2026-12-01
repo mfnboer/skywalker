@@ -135,4 +135,9 @@ bool CalendarEvent::hasVirtualLocation() const
     return false;
 }
 
+CalendarRsvp::CalendarRsvp(const ATProto::CommunityLexiconCalendar::Rsvp::SharedPtr& rsvp) :
+    mRsvp(rsvp)
+{
+}
+
 }

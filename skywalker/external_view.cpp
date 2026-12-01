@@ -11,7 +11,7 @@ namespace Skywalker
 {
 
 ExternalView::ExternalView(const ATProto::AppBskyEmbed::ExternalViewExternal::SharedPtr& external,
-                           const ATProto::RsvpAtmo::GetRecordOutput::SharedPtr& atmoRsvpEventRecord) :
+                           const ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr& atmoRsvpEventRecord) :
     mExternal(external),
     mAtmoRsvpEventRecord(atmoRsvpEventRecord)
 {}

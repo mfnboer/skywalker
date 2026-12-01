@@ -27,19 +27,42 @@ void AtmoRsvpClient::getEventRecord(const QString& uri, std::optional<int> hydra
 
     sendRequest("rsvp.atmo.event.getRecord", params,
         [this, successCb, errorCb](QNetworkReply* reply){
-            continueGetEventRecord(reply, successCb, errorCb);
+            processReply<ATProto::RsvpAtmo::EventGetRecordOutput>(reply, successCb, errorCb);
         });
 }
 
-void AtmoRsvpClient::continueGetEventRecord(QNetworkReply* reply, const EventRecordSuccessCb& successCb, const ErrorCb& errorCb)
+void AtmoRsvpClient::listRsvpRecords(const std::optional<QString>& actor,
+                                     const std::optional<QString>& subjectUri,
+                                     std::optional<int> limit,
+                                     const std::optional<QString>& cursor,
+                                     const ListRsvpRecordsSuccessCb& successCb,
+                                     const ErrorCb& errorCb)
 {
-    qDebug() << "Event record reply:" << reply->request().url() << reply->error();
+    qDebug() << "List rsvp records, actor:" << actor << "subject:" << subjectUri;
+    Params params;
+    addOptionalStringParam(params, "actor", actor);
+    addOptionalStringParam(params, "subjectUri", subjectUri);
+    addOptionalIntParam(params, "limit", limit);
+    addOptionalStringParam(params, "cursor", cursor);
+
+    sendRequest("rsvp.atmo.rsvp.listRecords", params,
+        [this, successCb, errorCb](QNetworkReply* reply){
+            processReply<ATProto::RsvpAtmo::RsvpListRecordsOutput>(reply, successCb, errorCb);
+        });
+}
+
+template<class OutputType>
+void AtmoRsvpClient::processReply(QNetworkReply* reply,
+                                  const std::function<void(typename OutputType::SharedPtr)>& successCb,
+                                  const ErrorCb& errorCb)
+{
+    qDebug() << "Process reply:" << reply->request().url() << reply->error();
     const auto data = reply->readAll();
 
     if (reply->error() != QNetworkReply::NoError)
     {
         QString msg(data);
-        qWarning() << "Get event record failed:" << reply->request().url() << "error:" << reply->error() << reply->errorString() << "msg:" << msg;
+        qWarning() << "Request failed:" << reply->request().url() << "error:" << reply->error() << reply->errorString() << "msg:" << msg;
 
         if (errorCb)
             errorCb("Error", !msg.isEmpty() ? msg : reply->errorString());
@@ -48,10 +71,10 @@ void AtmoRsvpClient::continueGetEventRecord(QNetworkReply* reply, const EventRec
     }
 
     const QJsonDocument json(QJsonDocument::fromJson(data));
-    ATProto::RsvpAtmo::GetRecordOutput::SharedPtr output;
+    typename OutputType::SharedPtr output;
 
     try {
-        output = ATProto::RsvpAtmo::GetRecordOutput::fromJson(json.object());
+        output = OutputType::fromJson(json.object());
     } catch (ATProto::InvalidJsonException& e) {
         qWarning() << e.msg();
 

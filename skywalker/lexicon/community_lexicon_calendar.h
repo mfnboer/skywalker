@@ -73,6 +73,8 @@ struct Rsvp
     ComATProtoRepo::StrongRef::SharedPtr mSubject;
     QJsonObject mJson;
 
+    QJsonObject toJson() const;
+
     using SharedPtr = std::shared_ptr<Rsvp>;
     static SharedPtr fromJson(const QJsonObject& json);
     static constexpr char const* TYPE = "community.lexicon.calendar.rsvp";

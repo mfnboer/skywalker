@@ -192,4 +192,8 @@ Column {
 
         return selected
     }
+
+    Component.onCompleted: {
+        console.debug("MICHEL:", atmoRsvpEvent.event.name, "physical:", atmoRsvpEvent.event.hasPhysicalLocation(), "virtual:", atmoRsvpEvent.event.hasVirtualLocation())
+    }
 }

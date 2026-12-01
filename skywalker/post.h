@@ -196,7 +196,7 @@ public:
     QEnums::TripleBool isThread(bool forceCheck = false) const;
     bool isThreadReply() const;
 
-    void setAtmoRsvpEventRecord(ATProto::RsvpAtmo::GetRecordOutput::SharedPtr record) { mAtmoRsvpEventRecord = record; }
+    void setAtmoRsvpEventRecord(ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr record) { mAtmoRsvpEventRecord = record; }
 
     QJsonObject toJson() const;
 
@@ -273,7 +273,7 @@ private:
     std::optional<ContentLabelList> mLabelsIncludingAuthorLabels;
 
     // Only set for external having an atmo.rsvp link
-    ATProto::RsvpAtmo::GetRecordOutput::SharedPtr mAtmoRsvpEventRecord;
+    ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr mAtmoRsvpEventRecord;
 
     static int sNextGapId;
 };
