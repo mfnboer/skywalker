@@ -33,6 +33,7 @@ void AtmoRsvpClient::getEventRecord(const QString& uri, std::optional<int> hydra
 
 void AtmoRsvpClient::listRsvpRecords(const std::optional<QString>& actor,
                                      const std::optional<QString>& subjectUri,
+                                     const std::optional<QString> status,
                                      std::optional<int> limit,
                                      const std::optional<QString>& cursor,
                                      const ListRsvpRecordsSuccessCb& successCb,
@@ -42,6 +43,7 @@ void AtmoRsvpClient::listRsvpRecords(const std::optional<QString>& actor,
     Params params;
     addOptionalStringParam(params, "actor", actor);
     addOptionalStringParam(params, "subjectUri", subjectUri);
+    addOptionalStringParam(params, "status", status);
     addOptionalIntParam(params, "limit", limit);
     addOptionalStringParam(params, "cursor", cursor);
 

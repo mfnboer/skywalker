@@ -1,6 +1,7 @@
 next
 ====
 * Germ DM button on profile
+* Rich event cards (atmo.rsvp)
 * Share search links
 * Open search links in posts inside Skywalker
 * Possiblity to intercept blacksky.community and northsky.app links

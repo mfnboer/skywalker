@@ -31,6 +31,7 @@
 
 namespace Skywalker {
 
+class AtmoRsvpUtils;
 class AuthorFeedModel;
 class Backlinks;
 class Bookmarks;
@@ -469,6 +470,7 @@ private:
     ForYou* getForYou();
     Constellation* getConstellation();
     Backlinks* getBacklinks();
+    AtmoRsvpUtils* getAtmoRsvpUtils();
 
     template<typename ModelType>
     int addModelToStore(ModelType::Ptr model, ItemStore<typename ModelType::Ptr>& store);
@@ -479,6 +481,7 @@ private:
     std::unique_ptr<ForYou> mForYou;
     std::unique_ptr<Constellation> mConstellation;
     std::unique_ptr<Backlinks> mBacklinks;
+    std::unique_ptr<AtmoRsvpUtils> mAtmoRsvpUtils;
     std::unique_ptr<VerificationUtils> mVerificationUtils;
     std::unique_ptr<OzoneInbox> mOzoneInbox;
 

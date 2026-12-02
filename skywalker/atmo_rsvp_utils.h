@@ -25,6 +25,10 @@ public:
     Q_INVOKABLE static bool isAtmoRsvpUrl(const QString& url);
 
     Q_INVOKABLE void getRsvp(const QString& eventUri);
+
+    Q_INVOKABLE void getRsvpAuthorList(const QString& eventUri, CommunityEnums::RsvpStatus status,
+                                       const QString& cursor, int modelId);
+
     Q_INVOKABLE void createRsvpStatus(const QString& eventUri, const QString& eventCid,
                                       CommunityEnums::RsvpStatus status);
     Q_INVOKABLE void updateRsvpStatus(CommunityEnums::RsvpStatus status, const AtmoRsvpRsvp& currentRsvp);

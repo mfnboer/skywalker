@@ -1,12 +1,14 @@
 // Copyright (C) 2023 Michel de Boer
 // License: GPLv3
 #include "skywalker.h"
+#include "atmo_rsvp_utils.h"
 #include "author_cache.h"
 #include "author_feed_model.h"
 #include "backlinks.h"
 #include "bookmarks.h"
 #include "bookmarks_model.h"
 #include "chat.h"
+#include "community_enums.h"
 #include "constellation.h"
 #include "content_group_list_model.h"
 #include "definitions.h"
@@ -4716,6 +4718,9 @@ void Skywalker::getAuthorList(int id, int limit, int maxPages, int minEntries, c
     case AuthorListModel::Type::AUTHOR_LIST_VERIFIED_BY:
         getBacklinks()->getVerifiedByAuthorList(atId, cursor, id);
         break;
+    case AuthorListModel::Type::AUTHOR_LIST_RSVP_GOING:
+        getAtmoRsvpUtils()->getRsvpAuthorList(atId, CommunityEnums::RSVP_STATUS_GOING, cursor, id);
+        break;
     }
 }
 
@@ -5875,6 +5880,17 @@ Backlinks* Skywalker::getBacklinks()
     return mBacklinks.get();
 }
 
+AtmoRsvpUtils* Skywalker::getAtmoRsvpUtils()
+{
+    if (!mAtmoRsvpUtils)
+    {
+        mAtmoRsvpUtils = std::make_unique<AtmoRsvpUtils>(this);
+        mAtmoRsvpUtils->setSkywalker(this);
+    }
+
+    return mAtmoRsvpUtils.get();
+}
+
 void Skywalker::signOut()
 {
     if (mUserDid.isEmpty())
@@ -5913,6 +5929,7 @@ void Skywalker::signOut()
     }
 
     mBacklinks = nullptr;
+    mAtmoRsvpUtils = nullptr;
     mPostMaster = nullptr;
 
     stopTimelineAutoUpdate();

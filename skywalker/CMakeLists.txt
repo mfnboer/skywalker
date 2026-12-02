@@ -868,6 +868,8 @@ qt_add_qml_module(libskywalker
         SOURCES post_hydrator.cpp
         SOURCES atmo_rsvp_cache.h
         SOURCES atmo_rsvp_cache.cpp
+        SOURCES
+        SOURCES
 )
 
 target_link_libraries(libskywalker

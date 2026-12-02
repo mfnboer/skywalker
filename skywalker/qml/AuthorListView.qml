@@ -31,6 +31,7 @@ SkyListView {
 
     id: authorListView
     model: skywalker.getAuthorListModel(modelId)
+    preloadNextPageFunc: () => skywalker.getAuthorListNextPage(modelId)
 
     Accessible.role: Accessible.List
 

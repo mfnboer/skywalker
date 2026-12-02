@@ -4,10 +4,13 @@
 #include "atmo_rsvp_cache.h"
 #include "network_holder.h"
 #include "skywalker.h"
+#include "utils.h"
 #include <atproto/lib/at_regex.h>
 #include <QRegularExpression>
 
 namespace Skywalker {
+
+static constexpr int RSVP_AUTHORS_PAGE_SIZE = 25;
 
 AtmoRsvpUtils::AtmoRsvpUtils(QObject* parent) :
     WrappedSkywalker(parent)
@@ -69,7 +72,7 @@ void AtmoRsvpUtils::getRsvp(const QString& eventUri)
         return;
     }
 
-    atmoRsvpClient()->listRsvpRecords(mSkywalker->getUserDid(), eventUri, 1, {},
+    atmoRsvpClient()->listRsvpRecords(mSkywalker->getUserDid(), eventUri, {}, 1, {},
         [this, presence=getPresence()](ATProto::RsvpAtmo::RsvpListRecordsOutput::SharedPtr output){
             if (!presence)
                 return;
@@ -95,6 +98,43 @@ void AtmoRsvpUtils::getRsvp(const QString& eventUri)
         });
 }
 
+void AtmoRsvpUtils::getRsvpAuthorList(const QString& eventUri, CommunityEnums::RsvpStatus status,
+                                      const QString& cursor, int modelId)
+{
+    qDebug() << "Get rsvp author list:" << eventUri << "status:" << status << "cursor:" << cursor << "modelId:" << modelId;
+    ATProto::CommunityLexiconCalendar::RsvpStatus rsvpStatus = (ATProto::CommunityLexiconCalendar::RsvpStatusEnum)status;
+
+    auto* model = mSkywalker->getAuthorListModel(modelId);
+
+    if (model)
+        model->setGetFeedInProgress(true);
+
+    atmoRsvpClient()->listRsvpRecords({}, eventUri, rsvpStatus.toString(), RSVP_AUTHORS_PAGE_SIZE, Utils::makeOptionalString(cursor),
+        [this, presence=getPresence(), modelId](ATProto::RsvpAtmo::RsvpListRecordsOutput::SharedPtr output){
+            if (!presence)
+                return;
+
+            std::vector<QString> dids;
+
+            for (const auto& record : output->mRecords)
+                dids.push_back(record->mDid);
+
+            getProfiles(dids, output->mCursor.value_or(""), modelId);
+        },
+        [this, presence=getPresence(), modelId](const QString& error, const QString& message){
+            if (!presence)
+                return;
+
+            qWarning() << "getRsvpProfiles failed:" << error << " - " << message;
+            auto* model = mSkywalker->getAuthorListModel(modelId);
+
+            if (model)
+                model->setGetFeedInProgress(false);
+
+            mSkywalker->showStatusMessage(message, QEnums::STATUS_LEVEL_ERROR);
+        });
+}
+
 void AtmoRsvpUtils::createRsvpStatus(const QString& eventUri, const QString& eventCid,
                                      CommunityEnums::RsvpStatus status)
 {
@@ -103,7 +143,8 @@ void AtmoRsvpUtils::createRsvpStatus(const QString& eventUri, const QString& eve
     if (mStatusUpateInProgress)
         return;
 
-    // TODO: empty eventCid
+    // It seems cid is always populated. If not, then we need to fetch the record first
+    // to gets its cid.
     if (eventCid.isEmpty())
     {
         qWarning() << "Missing cid";

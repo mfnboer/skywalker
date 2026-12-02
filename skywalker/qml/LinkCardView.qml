@@ -210,6 +210,8 @@ RoundCornerMask {
                         profilesToShow: atmoRsvpEvent.rsvpsGoingProfiles
                         avatarSize: guiSettings.avatarSmallWidth
                         spacing: -10
+
+                        onClicked: viewGoingAuthors()
                     }
 
                     AccessibleText {
@@ -220,6 +222,11 @@ RoundCornerMask {
                         font.pointSize: guiSettings.scaledFont(7/8)
                         text: `+${extraCount}`
                         visible: extraCount > 0
+
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: viewGoingAuthors()
+                        }
                     }
                 }
             }
@@ -333,6 +340,11 @@ RoundCornerMask {
 
             item.getBasicProfileList(didsToResolve)
         }
+    }
+
+    function viewGoingAuthors() {
+        let modelId = skywalker.createAuthorListModel(QEnums.AUTHOR_LIST_RSVP_GOING, atmoRsvpEvent.uri)
+        root.viewAuthorListByUser(userDid, modelId, qsTr("Going"))
     }
 
     function getFilter() {

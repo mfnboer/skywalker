@@ -24,7 +24,6 @@ private:
     void getMemberOf(const QString& atId, QEnums::ListPurpose purpose, int maxPages, int minEntries, const QString& cursor, int modelId);
 
     void getAuthorList(const QString& source, const QString& atId, const QString& cursor, int modelId);
-    void getProfiles(const std::vector<QString>& dids, const QString& cursor, int modelId);
 
     template<typename ModelType>
     void getListsFromListItems(const std::vector<QString>& listItemUris, QEnums::ListPurpose purpose, int maxPages, int minEntries, const QString& cursor, int modelId);

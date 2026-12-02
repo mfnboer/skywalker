@@ -35,6 +35,7 @@ public:
      */
     void listRsvpRecords(const std::optional<QString>& actor,
                          const std::optional<QString>& subjectUri,
+                         const std::optional<QString> status,
                          std::optional<int> limit,
                          const std::optional<QString>& cursor,
                          const ListRsvpRecordsSuccessCb& successCb,

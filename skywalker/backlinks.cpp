@@ -139,53 +139,6 @@ void Backlinks::getAuthorList(const QString& source, const QString& atId, const 
         });
 }
 
-void Backlinks::getProfiles(const std::vector<QString>& dids, const QString& cursor, int modelId)
-{
-    Q_ASSERT(mSkywalker);
-    if (!mSkywalker)
-        return;
-
-    if (dids.empty())
-    {
-        qDebug() << "Not profiles to get, modelId:" << modelId;
-        auto* model = mSkywalker->getAuthorListModel(modelId);
-
-        if (model)
-        {
-            model->setGetFeedInProgress(false);
-            model->setCursor(cursor);
-        }
-
-        return;
-    }
-
-    bskyClient()->getProfiles(dids,
-        [this, presence=getPresence(), cursor, modelId](auto output){
-            if (!presence)
-                return;
-
-            auto* model = mSkywalker->getAuthorListModel(modelId);
-
-            if (model)
-            {
-                model->setGetFeedInProgress(false);
-                model->addAuthors(std::move(output->mProfiles), cursor);
-            }
-        },
-        [this, presence=getPresence(), modelId](const QString& error, const QString& msg){
-            if (!presence)
-                return;
-
-            qWarning() << "getProfiles failed:" << error << "-" << msg;
-            auto* model = mSkywalker->getAuthorListModel(modelId);
-
-            if (model)
-                model->setGetFeedInProgress(false);
-
-            mSkywalker->showStatusMessage(msg, QEnums::STATUS_LEVEL_ERROR);
-        });
-}
-
 template<typename ModelType>
 void Backlinks::getListsFromListItems(const std::vector<QString>& listItemUris, QEnums::ListPurpose purpose, int maxPages, int minEntries, const QString& cursor, int modelId)
 {

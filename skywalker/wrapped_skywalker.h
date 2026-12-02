@@ -1,6 +1,7 @@
 // Copyright (C) 2023 Michel de Boer
 // License: GPLv3
 #pragma once
+#include "presence.h"
 #include <atproto/lib/client.h>
 #include <atproto/lib/plc_directory_client.h>
 #include <QObject>
@@ -32,6 +33,8 @@ signals:
     void nonActiveUserSessionExpired();
 
 protected:
+    void getProfiles(const std::vector<QString>& dids, const QString& cursor, int modelId);
+
     ATProto::Client* bskyClient();
     ATProto::PlcDirectoryClient& plcDirectory();
     Skywalker* mSkywalker = nullptr;
@@ -40,6 +43,7 @@ protected:
     // will be used, otherwise the active user session is used.
     QString mNonActiveUserDid;
     ATProto::Client::SharedPtr mNonActiveUserBsky;
+    std::unique_ptr<Presence> mPresence;
 };
 
 }

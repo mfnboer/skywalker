@@ -6,7 +6,8 @@
 namespace Skywalker {
 
 WrappedSkywalker::WrappedSkywalker(QObject* parent) :
-    QObject(parent)
+    QObject(parent),
+    mPresence(std::make_unique<Presence>())
 {
 }
 
@@ -17,6 +18,7 @@ void WrappedSkywalker::setSkywalker(Skywalker* skywalker)
     if (skywalker != mSkywalker)
     {
         mSkywalker = skywalker;
+        mPresence = std::make_unique<Presence>();
         emit skywalkerChanged();
     }
 }
@@ -42,6 +44,53 @@ void WrappedSkywalker::setNonActiveUserDid(const QString& did)
             emit nonActiveUserSessionExpired();
         }
     }
+}
+
+void WrappedSkywalker::getProfiles(const std::vector<QString>& dids, const QString& cursor, int modelId)
+{
+    Q_ASSERT(mSkywalker);
+    if (!mSkywalker)
+        return;
+
+    if (dids.empty())
+    {
+        qDebug() << "No profiles to get, modelId:" << modelId;
+        auto* model = mSkywalker->getAuthorListModel(modelId);
+
+        if (model)
+        {
+            model->setGetFeedInProgress(false);
+            model->setCursor(cursor);
+        }
+
+        return;
+    }
+
+    bskyClient()->getProfiles(dids,
+        [this, presence=*mPresence, cursor, modelId](auto output){
+            if (!presence)
+                return;
+
+            auto* model = mSkywalker->getAuthorListModel(modelId);
+
+            if (model)
+            {
+                model->setGetFeedInProgress(false);
+                model->addAuthors(std::move(output->mProfiles), cursor);
+            }
+        },
+        [this, presence=*mPresence, modelId](const QString& error, const QString& msg){
+            if (!presence)
+                return;
+
+            qWarning() << "getProfiles failed:" << error << "-" << msg;
+            auto* model = mSkywalker->getAuthorListModel(modelId);
+
+            if (model)
+                model->setGetFeedInProgress(false);
+
+            mSkywalker->showStatusMessage(msg, QEnums::STATUS_LEVEL_ERROR);
+        });
 }
 
 // The client for the active user gets never destroyed. It will be
