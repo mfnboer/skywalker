@@ -36,6 +36,8 @@ const QStringList SCOPE = {
     "repo:app.bsky.notification.declaration",
     "repo:chat.bsky.actor.declaration",
 
+    "repo:community.lexicon.calendar.rsvp",
+
     "blob:image/*",
     "blob:video/*",
 
@@ -190,7 +192,7 @@ QStringList OAuthController::getScope()
 std::optional<ATProto::OAuth::ScopeCheck> OAuthController::getScopeToCheckOnResume()
 {
     return {{
-        "rpc:tools.ozone.inbox.getUnreadCount?aud=*",
+        "repo:community.lexicon.calendar.rsvp",
         "Please login again to get the latest features."
     }};
 }

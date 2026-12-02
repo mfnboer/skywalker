@@ -13,7 +13,8 @@ class RecordWordIndex : public NormalizedWordIndex
 public:
     using Ptr = std::unique_ptr<RecordWordIndex>;
 
-    explicit RecordWordIndex(const ATProto::AppBskyEmbed::RecordViewRecord::SharedPtr& record);
+    explicit RecordWordIndex(const ATProto::AppBskyEmbed::RecordViewRecord::SharedPtr& record,
+                             const ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr atmoRsvpEventRecord = nullptr);
 
     QString getText() const override;
     BasicProfile getAuthor() const override;
@@ -34,6 +35,7 @@ private:
     ATProto::AppBskyEmbed::EmbedViewUnion* getEmbedView() const;
 
     ATProto::AppBskyEmbed::RecordViewRecord::SharedPtr mRecord;
+    ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr mAtmoRsvpEventRecord;
     QList<ImageView> mImages;
     ExternalView mExternal;
     VideoView mVideo;

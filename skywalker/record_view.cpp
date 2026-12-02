@@ -27,7 +27,8 @@ RecordView::SharedPtr RecordView::makeDetachedRecord(const QString postUri)
     return record;
 }
 
-RecordView::RecordView(const ATProto::AppBskyEmbed::RecordView& view)
+RecordView::RecordView(const ATProto::AppBskyEmbed::RecordView& view,
+                       const ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr atmoRsvpEventRecord)
 {
     if (ATProto::holdsNonNull<ATProto::AppBskyEmbed::RecordViewNotFound::SharedPtr>(view.mRecord))
     {
@@ -51,7 +52,7 @@ RecordView::RecordView(const ATProto::AppBskyEmbed::RecordView& view)
     else if (ATProto::holdsNonNull<ATProto::AppBskyEmbed::RecordViewRecord::SharedPtr>(view.mRecord))
     {
         mPrivate->mRecord = std::get<ATProto::AppBskyEmbed::RecordViewRecord::SharedPtr>(view.mRecord);
-        mPrivate->mRecordWordIndex = std::make_unique<RecordWordIndex>(mPrivate->mRecord);
+        mPrivate->mRecordWordIndex = std::make_unique<RecordWordIndex>(mPrivate->mRecord, atmoRsvpEventRecord);
     }
     else if (ATProto::holdsNonNull<ATProto::AppBskyFeed::GeneratorView::SharedPtr>(view.mRecord))
     {

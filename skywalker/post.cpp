@@ -786,7 +786,7 @@ RecordView::Ptr Post::getRecordView() const
         return {};
 
     const auto& recordView = std::get<ATProto::AppBskyEmbed::RecordView::SharedPtr>(*mPost->mEmbed);
-    return std::make_unique<RecordView>(*recordView);
+    return std::make_unique<RecordView>(*recordView, mAtmoRsvpEventRecord);
 }
 
 RecordWithMediaView::Ptr Post::getRecordWithMediaView() const

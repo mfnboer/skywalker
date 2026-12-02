@@ -61,12 +61,18 @@ void PostHydrator::hydratePosts(const DoneCb& doneCb)
 
         if (!externalView)
         {
-            RecordWithMediaView::Ptr recordWithMediaView = post.getRecordWithMediaView();
+            RecordView::Ptr recordView = post.getRecordView();
 
-            if (!recordWithMediaView)
-                continue;
+            if (recordView)
+                externalView = recordView->getExternalView();
 
-            externalView = recordWithMediaView->getExternalView();
+            if (!externalView)
+            {
+                RecordWithMediaView::Ptr recordWithMediaView = post.getRecordWithMediaView();
+
+                if (recordWithMediaView)
+                    externalView = recordWithMediaView->getExternalView();
+            }
 
             if (!externalView)
                 continue;

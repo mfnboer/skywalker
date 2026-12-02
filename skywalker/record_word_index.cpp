@@ -6,8 +6,10 @@
 
 namespace Skywalker {
 
-RecordWordIndex::RecordWordIndex(const ATProto::AppBskyEmbed::RecordViewRecord::SharedPtr& record) :
-    mRecord(record)
+RecordWordIndex::RecordWordIndex(const ATProto::AppBskyEmbed::RecordViewRecord::SharedPtr& record,
+                                 const ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr atmoRsvpEventRecord) :
+    mRecord(record),
+    mAtmoRsvpEventRecord(atmoRsvpEventRecord)
 {
 }
 
@@ -141,7 +143,7 @@ ExternalView::Ptr RecordWordIndex::getExternalView() const
     if (embed)
     {
         const auto& external = std::get<ATProto::AppBskyEmbed::ExternalView::SharedPtr>(*embed)->mExternal;
-        return std::make_unique<ExternalView>(external);
+        return std::make_unique<ExternalView>(external, mAtmoRsvpEventRecord);
     }
 
     embed = getEmbedView<ATProto::AppBskyEmbed::RecordWithMediaView::SharedPtr>();
@@ -155,7 +157,7 @@ ExternalView::Ptr RecordWordIndex::getExternalView() const
         return {};
 
     const auto& external = std::get<ATProto::AppBskyEmbed::ExternalView::SharedPtr>(recordWithMediaView->mMedia)->mExternal;
-    return std::make_unique<ExternalView>(external);
+    return std::make_unique<ExternalView>(external, mAtmoRsvpEventRecord);
 }
 
 std::vector<QString> RecordWordIndex::getHashtags() const

@@ -67,7 +67,8 @@ public:
     static SharedPtr makeDetachedRecord(const QString postUri);
 
     RecordView() = default;
-    explicit RecordView(const ATProto::AppBskyEmbed::RecordView& view);
+    explicit RecordView(const ATProto::AppBskyEmbed::RecordView& view,
+                        const ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr atmoRsvpEventRecord = nullptr);
 
     Q_INVOKABLE bool isNull() const { return !mValid; }
     QString getUri() const;
