@@ -476,7 +476,7 @@ void PostEditUtils::getPostThread(const QString& uri,
             auto model = mSkywalker->getPostThreadModel(modelId);
             Q_ASSERT(model);
 
-            if (model)
+            if (!model)
                 return;
 
             model->setPostThread(thread, [this, modelId, successCb, errorCb](int postEntryIndex){
