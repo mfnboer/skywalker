@@ -82,8 +82,8 @@ Item {
         id: atmoRsvpUtils
         skywalker: root.getSkywalker(userDid)
 
-        onUpdatedRsvpForEventUriChanged: {
-            if (updatedRsvpForEventUri === eventUri)
+        onUpdatedRsvpForEventUri: (eventUri) => {
+            if (eventUri === rsvpRow.eventUri)
                 getRsvp(eventUri)
         }
 

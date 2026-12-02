@@ -13,8 +13,7 @@ AtmoRsvpUtils::AtmoRsvpUtils(QObject* parent) :
     WrappedSkywalker(parent)
 {
     auto& cache = AtmoRsvpCache::instance();
-    connect(&cache, &AtmoRsvpCache::rsvpInserted, this,
-            [this](const QString& eventUri){ setUpdatedRsvpForEventUri(eventUri); });
+    connect(&cache, &AtmoRsvpCache::rsvpInserted, this, &AtmoRsvpUtils::updatedRsvpForEventUri);
 }
 
 ATProto::ATUri AtmoRsvpUtils::fromAtmoRsvpHttpsUrl(const QString& url)
@@ -61,7 +60,7 @@ bool AtmoRsvpUtils::isAtmoRsvpUrl(const QString& url)
 void AtmoRsvpUtils::getRsvp(const QString& eventUri)
 {
     qDebug() << "Get rsvp:" << eventUri;
-    const auto* rsvp = AtmoRsvpCache::instance().object(eventUri);
+    const auto* rsvp = AtmoRsvpCache::instance().object(mSkywalker->getUserDid(), eventUri);
 
     if (rsvp)
     {
@@ -129,7 +128,7 @@ void AtmoRsvpUtils::createRsvpStatus(const QString& eventUri, const QString& eve
             auto rsvpRecord = createRsvpRecord(ref, rsvp);
             auto* atmoRsvpRsvp = new AtmoRsvpRsvp{std::move(rsvpRecord)};
             emit rsvpStatusOk(*atmoRsvpRsvp);
-            AtmoRsvpCache::instance().insert(rsvp->mSubject->mUri, atmoRsvpRsvp);
+            AtmoRsvpCache::instance().insert(mSkywalker->getUserDid(), rsvp->mSubject->mUri, atmoRsvpRsvp);
         },
         [this, presence=getPresence()](const QString& error, const QString& message){
             if (!presence)
@@ -163,7 +162,7 @@ void AtmoRsvpUtils::updateRsvpStatus(CommunityEnums::RsvpStatus status, const At
             auto rsvpRecord = createRsvpRecord(ref, rsvp);
             auto* atmoRsvpRsvp = new AtmoRsvpRsvp{std::move(rsvpRecord)};
             emit rsvpStatusOk(AtmoRsvpRsvp{*atmoRsvpRsvp});
-            AtmoRsvpCache::instance().insert(rsvp->mSubject->mUri, atmoRsvpRsvp);
+            AtmoRsvpCache::instance().insert(mSkywalker->getUserDid(), rsvp->mSubject->mUri, atmoRsvpRsvp);
         },
         [this, presence=getPresence()](const QString& error, const QString& message){
             if (!presence)
@@ -193,7 +192,8 @@ void AtmoRsvpUtils::deleteRsvpStatus(const AtmoRsvpRsvp& currentRsvp)
             setStatusIpdateInProgrss(false);
             qDebug() << "Deleted rsvp";
             emit rsvpStatusOk(AtmoRsvpRsvp{});
-            AtmoRsvpCache::instance().insert(currentRsvp.getRsvp().getSubject().getUri(), new AtmoRsvpRsvp);
+            const QString eventUri = currentRsvp.getRsvp().getSubject().getUri();
+            AtmoRsvpCache::instance().insert(mSkywalker->getUserDid(), eventUri, new AtmoRsvpRsvp);
         },
         [this, presence=getPresence()](const QString& error, const QString& message){
             if (!presence)
@@ -225,14 +225,6 @@ void AtmoRsvpUtils::setStatusIpdateInProgrss(bool inProgress)
         mStatusUpateInProgress = inProgress;
         emit statusUpdateInProgressChanged();
     }
-}
-
-void AtmoRsvpUtils::setUpdatedRsvpForEventUri(const QString& uri)
-{
-    // Also emit a signal when the same uri is set. It is used to
-    // signal a change in the associated rsvp record.
-    mUpdatedRsvpForEventUri = uri;
-    emit updatedRsvpForEventUriChanged();
 }
 
 AtmoRsvpClient* AtmoRsvpUtils::atmoRsvpClient()

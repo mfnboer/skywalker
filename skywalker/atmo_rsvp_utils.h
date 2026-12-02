@@ -16,7 +16,6 @@ class AtmoRsvpUtils : public WrappedSkywalker, public Presence
 {
     Q_OBJECT
     Q_PROPERTY(bool statusUpdateInProgress READ getStatusUpdateInProgress NOTIFY statusUpdateInProgressChanged FINAL)
-    Q_PROPERTY(QString updatedRsvpForEventUri READ getUpdatedRsvpForEventUri NOTIFY updatedRsvpForEventUriChanged FINAL)
     QML_ELEMENT
 
 public:
@@ -34,9 +33,6 @@ public:
     bool getStatusUpdateInProgress() const { return mStatusUpateInProgress; }
     void setStatusIpdateInProgrss(bool inProgress);
 
-    const QString& getUpdatedRsvpForEventUri() const { return mUpdatedRsvpForEventUri; }
-    void setUpdatedRsvpForEventUri(const QString& uri);
-
 signals:
     // clazy:excludeall=fully-qualified-moc-types
     void rsvpOk(AtmoRsvpRsvp rsvp);
@@ -44,7 +40,7 @@ signals:
     void rsvpStatusOk(AtmoRsvpRsvp rsvp);
     void rsvpStatusFailed(QString error);
     void statusUpdateInProgressChanged();
-    void updatedRsvpForEventUriChanged();
+    void updatedRsvpForEventUri(const QString& eventUri);
 
 private:
     ATProto::RsvpAtmo::RsvpListRecordsRecord::SharedPtr createRsvpRecord(
@@ -57,7 +53,6 @@ private:
     std::unique_ptr<AtmoRsvpClient> mAtmoRsvpClient;
     std::unique_ptr<ATProto::RepoMaster> mRepoMaster;
     bool mStatusUpateInProgress = false;
-    QString mUpdatedRsvpForEventUri;
 };
 
 }
