@@ -31,7 +31,7 @@ public:
     Q_INVOKABLE QString toHttpsLink(const QString& atUri);
     Q_INVOKABLE static QString createSearchLink(const QString& searchText, const SearchOptions& searchOptions, const QString& meHandle);
     Q_INVOKABLE void openLink(const QString& link, const QString& containingText = {}, const QString& warning = {});
-    Q_INVOKABLE void openInAppBrowser(const QString& link);
+    Q_INVOKABLE bool openInAppBrowser(const QString& link);
 
 signals:
     void webLink(QString uri, QString containingText, bool hostInContainingText, QString warning);

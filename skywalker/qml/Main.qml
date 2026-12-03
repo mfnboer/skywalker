@@ -2722,7 +2722,12 @@ ApplicationWindow {
             case QEnums.TRANSLATE_APP_GOOGLE:
                 break
             case QEnums.TRANSLATE_APP_DEEPL:
-                skywalker.showStatusMessage(qsTr("Cannot open DeepL. Did you install it?"), QEnums.STATUS_LEVEL_ERROR)
+                //skywalker.showStatusMessage(qsTr("Cannot open DeepL. Did you install it?"), QEnums.STATUS_LEVEL_ERROR)
+                guiSettings.notice(root,
+                                   qsTr(`Cannot open DeepL. Did you <a href="https://www.deepl.com/en/mobile-apps" style="color: ${guiSettings.linkColor}">install</a> it?`),
+                                   "",
+                                   () => {},
+                                   (link) => root.openLink(link))
                 return
             default:
                 skywalker.showStatusMessage(qsTr("Cannot open translation app."), QEnums.STATUS_LEVEL_ERROR)

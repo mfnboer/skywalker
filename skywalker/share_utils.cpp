@@ -112,24 +112,27 @@ void ShareUtils::copyAuthorLinkToClipboard(const BasicProfile& author)
     copyToClipboard(shareUri);
 }
 
-void ShareUtils::openLinkInApp(const QString& link)
+bool ShareUtils::openLinkInApp(const QString& link)
 {
 #ifdef Q_OS_ANDROID
     if (!QNativeInterface::QAndroidApplication::isActivityContext())
     {
         qWarning() << "Cannot find Android activity";
-        return;
+        return false;
     }
 
     QJniObject activity = QNativeInterface::QAndroidApplication::context();
     QJniObject jLink = QJniObject::fromString(link);
 
-    activity.callMethod<void>(
+    const auto opened = activity.callMethod<jboolean>(
         "openLinkInApp",
-        "(Ljava/lang/String;)V",
+        "(Ljava/lang/String;)Z",
         jLink.object<jstring>());
+
+    return (bool)opened;
 #else
     qWarning() << "Cannot open link in app:" << link;
+    return false;
 #endif
 }
 

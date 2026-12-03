@@ -135,56 +135,71 @@ QString LinkUtils::createSearchLink(const QString& searchText, const SearchOptio
     return url.toString();
 }
 
+// HACK: mu.social webtiles use a post-like link in an external embed, e.g.
+// https://tiles.mu.social/profile/sherif.mu.social/post/3n3mk6dkhis2k
+// By its structure it would be intercepted as a link to a post:
+// at://sherif.mu.social/app.bsk.feed.post
+// Note that the host is tiles.mu.social, not mu.social. We do not want to
+// intercept these.
+static bool neverIntercept(const QString& link)
+{
+    QUrl url(link);
+    return url.host() == "tiles.mu.social";
+}
+
 void LinkUtils::openLink(const QString& link, const QString& containingText, const QString& warning)
 {
-    const auto atUri = getPostUri(link);
-
     qDebug() << "LinkUtils is opening: " << link << " with text " << containingText << "warning:" << warning;
 
-    if (atUri.isValid())
+    if (!neverIntercept(link))
     {
-        openPostLink(atUri);
-        return;
-    }
+        const auto atUri = getPostUri(link);
 
-    const auto feedAtUri = getFeedUri(link);
+        if (atUri.isValid())
+        {
+            openPostLink(atUri);
+            return;
+        }
 
-    if (feedAtUri.isValid())
-    {
-        openFeedLink(feedAtUri);
-        return;
-    }
+        const auto feedAtUri = getFeedUri(link);
 
-    const auto listAtUri = getListUri(link);
+        if (feedAtUri.isValid())
+        {
+            openFeedLink(feedAtUri);
+            return;
+        }
 
-    if (listAtUri.isValid())
-    {
-        openListLink(listAtUri);
-        return;
-    }
+        const auto listAtUri = getListUri(link);
 
-    const auto starterPackAtUri = getStarterPackUri(link);
+        if (listAtUri.isValid())
+        {
+            openListLink(listAtUri);
+            return;
+        }
 
-    if (starterPackAtUri.isValid())
-    {
-        openStarterPackLink(starterPackAtUri);
-        return;
-    }
+        const auto starterPackAtUri = getStarterPackUri(link);
 
-    const auto handleOrDid = isAuthorLink(link);
+        if (starterPackAtUri.isValid())
+        {
+            openStarterPackLink(starterPackAtUri);
+            return;
+        }
 
-    if (!handleOrDid.isEmpty())
-    {
-        emit authorLink(handleOrDid);
-        return;
-    }
+        const auto handleOrDid = isAuthorLink(link);
 
-    const SearchFeed searchFeed = isSearchLink(link);
+        if (!handleOrDid.isEmpty())
+        {
+            emit authorLink(handleOrDid);
+            return;
+        }
 
-    if (!searchFeed.isNull())
-    {
-        emit searchLink(searchFeed);
-        return;
+        const SearchFeed searchFeed = isSearchLink(link);
+
+        if (!searchFeed.isNull())
+        {
+            emit searchLink(searchFeed);
+            return;
+        }
     }
 
     const QUrl url(link);
@@ -198,11 +213,11 @@ void LinkUtils::openLink(const QString& link, const QString& containingText, con
     emit webLink(link, containingText, hostPresent, warning);
 }
 
-void LinkUtils::openInAppBrowser(const QString& link)
+bool LinkUtils::openInAppBrowser(const QString& link)
 {
     Q_ASSERT(mSkywalker);
     ShareUtils* shareUtils = mSkywalker->getShareUtils();
-    shareUtils->openLinkInApp(link);
+    return shareUtils->openLinkInApp(link);
 }
 
 void LinkUtils::openLink(const ATProto::ATUri& atUri, const std::function<void(const QString& uri)>& openFun)

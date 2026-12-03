@@ -288,7 +288,7 @@ Item {
         let message = component.createObject(parent, { emoji: emoji, standardButtons: Dialog.Ok })
         message.onAccepted.connect(() => { message.close(); onOkCb() })
         message.onRejected.connect(() => message.close())
-        message.onLinkActivated.connect((link) => { onLinkCb(link) })
+        message.onLinkActivated.connect((link) => { message.close(); onLinkCb(link) })
         message.show(msg)
     }
 

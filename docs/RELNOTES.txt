@@ -5,6 +5,7 @@ next
 * Share search links
 * Open search links in posts inside Skywalker
 * Possiblity to intercept blacksky.community and northsky.app links
+* Open mu.social webtiles in browser
 * Bug fixes
 
 4.49.1

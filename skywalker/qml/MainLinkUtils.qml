@@ -9,8 +9,8 @@ LinkUtils {
             const userSettings = skywalker.getUserSettings()
 
             if (userSettings.inAppBrowserEnabled) {
-                openInAppBrowser(link)
-                return
+                if (openInAppBrowser(link))
+                    return
             }
         }
 

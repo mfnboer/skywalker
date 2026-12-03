@@ -139,7 +139,6 @@ Rectangle {
                 onClicked: follow(author)
 
                 onPressAndHold: {
-                    console.debug("MICHEL")
                     if (root.isActiveUser(userDid))
                         root.followByNonActiveUser(null, followButton, authorRect.ListView.view, author.did)
                 }
@@ -155,7 +154,6 @@ Rectangle {
                 onClicked: unfollow(author.did, followingUri)
 
                 onPressAndHold: {
-                    console.debug("MICHEL")
                     if (root.isActiveUser(userDid))
                         root.followByNonActiveUser(null, unfollowButton, authorRect.ListView.view, author.did)
                 }

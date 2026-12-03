@@ -24,7 +24,7 @@ public:
     Q_INVOKABLE void shareAuthor(const BasicProfile& author);
     Q_INVOKABLE void shareConvo(const ConvoView& convo);
     Q_INVOKABLE void shareSearch(const QString& searchText, const SearchOptions& searchOptions);
-    void openLinkInApp(const QString& link);
+    bool openLinkInApp(const QString& link);
     Q_INVOKABLE void copyPostTextToClipboard(const QString& text);
     Q_INVOKABLE void copyToClipboard(const QString& text);
     Q_INVOKABLE void copyUriToClipboard(const QString& uri);

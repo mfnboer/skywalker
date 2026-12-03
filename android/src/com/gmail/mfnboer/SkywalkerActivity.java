@@ -18,6 +18,7 @@ import java.lang.String;
 import java.util.ArrayList;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Intent;
 import android.net.Uri;
@@ -27,6 +28,7 @@ import android.util.Log;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.View;
 
+import androidx.browser.customtabs.CustomTabsClient;
 import androidx.browser.customtabs.CustomTabsIntent;
 
 // For EdgeToEdge
@@ -354,13 +356,32 @@ public class SkywalkerActivity extends QtActivity {
         startActivity(Intent.createChooser(intent, title));
     }
 
-    public void openLinkInApp(String uriString)
-    {
+    public boolean openLinkInApp(String uriString) {
         Log.d(LOGTAG, "Open in-app: " + uriString);
         Uri uri = Uri.parse(uriString);
         CustomTabsIntent.Builder builder = new CustomTabsIntent.Builder();
         CustomTabsIntent customTabsIntent = builder.build();
-        customTabsIntent.launchUrl(this, uri);
+
+        // Pick a browser that supports Custom Tabs (Chrome, Firefox, Samsung, ...)
+        // This will force the browser to open the link and not trigger intent-filters
+        // of Skywalker.
+        String packageName = CustomTabsClient.getPackageName(this, null);
+
+        if (packageName != null) {
+            Log.d(LOGTAG, "Package name: " + packageName);
+            customTabsIntent.intent.setPackage(packageName);
+        } else {
+            Log.d(LOGTAG, "No package name found");
+        }
+
+        try {
+            customTabsIntent.launchUrl(this, uri);
+        } catch (ActivityNotFoundException e) {
+            Log.w(LOGTAG, "No Custom Tabs browser available: " + e);
+            return false;
+        }
+
+        return true;
     }
 
 }

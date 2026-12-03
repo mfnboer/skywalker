@@ -81,3 +81,13 @@ struct Rsvp
 };
 
 }
+
+namespace ATProto {
+
+template<>
+std::unordered_map<QString, CommunityLexiconCalendar::EventModeEnum> CommunityLexiconCalendar::EventMode::sStringToEnumMap;
+
+template<>
+std::unordered_map<QString, CommunityLexiconCalendar::RsvpStatusEnum> CommunityLexiconCalendar::RsvpStatus::sStringToEnumMap;
+
+}
