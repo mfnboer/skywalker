@@ -138,7 +138,7 @@ QString LinkUtils::createSearchLink(const QString& searchText, const SearchOptio
 // HACK: mu.social webtiles use a post-like link in an external embed, e.g.
 // https://tiles.mu.social/profile/sherif.mu.social/post/3n3mk6dkhis2k
 // By its structure it would be intercepted as a link to a post:
-// at://sherif.mu.social/app.bsk.feed.post
+// at://sherif.mu.social/app.bsky.feed.post/3n3mk6dkhis2k
 // Note that the host is tiles.mu.social, not mu.social. We do not want to
 // intercept these.
 static bool neverIntercept(const QString& link)
