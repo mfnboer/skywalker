@@ -2,6 +2,7 @@
 // License: GPLv3
 #include "html_utils.h"
 #include <QSize>
+#include <algorithm>
 
 namespace Skywalker {
 
@@ -114,7 +115,7 @@ QString HtmlUtils::toElement(const QString& name, const Attrs& attrs)
 // Mastodon)
 QString HtmlUtils::scaleHtmlImgTags(const QString& text, int width)
 {
-    qDebug() << "Scale img tag to width:" << width << "text:" << text.chopped(std::min(text.size(), 40LL));
+    qDebug() << "Scale img tag to width:" << width << "text:" << text.chopped(std::min((int)text.size(), 40));
     QString newText = text;
     const auto imgElems = extractImgElements(text.toUtf8());
     auto imgAttrs = getAttributes(imgElems);
