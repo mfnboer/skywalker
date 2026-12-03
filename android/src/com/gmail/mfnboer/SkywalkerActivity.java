@@ -356,8 +356,8 @@ public class SkywalkerActivity extends QtActivity {
         startActivity(Intent.createChooser(intent, title));
     }
 
-    public boolean openLinkInApp(String uriString) {
-        Log.d(LOGTAG, "Open in-app: " + uriString);
+    public boolean openLinkInApp(String uriString, boolean forceBrowser) {
+        Log.d(LOGTAG, "Open in-app: " + uriString + " forceBrowser: " + forceBrowser);
         Uri uri = Uri.parse(uriString);
         CustomTabsIntent.Builder builder = new CustomTabsIntent.Builder();
         CustomTabsIntent customTabsIntent = builder.build();
@@ -365,13 +365,15 @@ public class SkywalkerActivity extends QtActivity {
         // Pick a browser that supports Custom Tabs (Chrome, Firefox, Samsung, ...)
         // This will force the browser to open the link and not trigger intent-filters
         // of Skywalker.
-        String packageName = CustomTabsClient.getPackageName(this, null);
+        if (forceBrowser) {
+            String packageName = CustomTabsClient.getPackageName(this, null);
 
-        if (packageName != null) {
-            Log.d(LOGTAG, "Package name: " + packageName);
-            customTabsIntent.intent.setPackage(packageName);
-        } else {
-            Log.d(LOGTAG, "No package name found");
+            if (packageName != null) {
+                Log.d(LOGTAG, "Package name: " + packageName);
+                customTabsIntent.intent.setPackage(packageName);
+            } else {
+                Log.d(LOGTAG, "No package name found");
+            }
         }
 
         try {

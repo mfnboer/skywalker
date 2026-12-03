@@ -150,8 +150,9 @@ static bool neverIntercept(const QString& link)
 void LinkUtils::openLink(const QString& link, const QString& containingText, const QString& warning)
 {
     qDebug() << "LinkUtils is opening: " << link << " with text " << containingText << "warning:" << warning;
+    const bool forceBrowser = neverIntercept(link);
 
-    if (!neverIntercept(link))
+    if (!forceBrowser)
     {
         const auto atUri = getPostUri(link);
 
@@ -210,14 +211,14 @@ void LinkUtils::openLink(const QString& link, const QString& containingText, con
 
     bool hostPresent = url.isValid() && containingText.contains(host, Qt::CaseInsensitive);
     qDebug() << "LinkUtils is emitting webLink with hostPresent: " << hostPresent;
-    emit webLink(link, containingText, hostPresent, warning);
+    emit webLink(link, containingText, hostPresent, warning, forceBrowser);
 }
 
-bool LinkUtils::openInAppBrowser(const QString& link)
+bool LinkUtils::openInAppBrowser(const QString& link, bool forceBrowser)
 {
     Q_ASSERT(mSkywalker);
     ShareUtils* shareUtils = mSkywalker->getShareUtils();
-    return shareUtils->openLinkInApp(link);
+    return shareUtils->openLinkInApp(link, forceBrowser);
 }
 
 void LinkUtils::openLink(const ATProto::ATUri& atUri, const std::function<void(const QString& uri)>& openFun)

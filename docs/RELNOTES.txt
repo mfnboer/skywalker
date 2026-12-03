@@ -1,10 +1,10 @@
-next
+4.50
 ====
 * Germ DM button on profile
 * Rich event cards (atmo.rsvp)
 * Share search links
 * Open search links in posts inside Skywalker
-* Possiblity to intercept blacksky.community and northsky.app links
+* Possiblity to open blacksky.community and northsky.app links
 * Open mu.social webtiles in browser
 * Bug fixes
 

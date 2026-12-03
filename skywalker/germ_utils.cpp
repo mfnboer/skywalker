@@ -41,7 +41,7 @@ bool GermUtils::mustShowButton(const BasicProfile& profile) const
             return false;
         }
 
-        return false;
+        return true;
     }
 
     qWarning() << "Unexpected value:" << germ.getShowButtonTo();

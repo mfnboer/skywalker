@@ -4,12 +4,12 @@ import skywalker
 LinkUtils {
     id: linkUtils
 
-    function openInBrowser(link) {
+    function openInBrowser(link, forceBrowser = false) {
         if (Qt.platform.os === "android") {
             const userSettings = skywalker.getUserSettings()
 
             if (userSettings.inAppBrowserEnabled) {
-                if (openInAppBrowser(link))
+                if (openInAppBrowser(link, forceBrowser))
                     return
             }
         }
@@ -17,9 +17,9 @@ LinkUtils {
         Qt.openUrlExternally(link)
     }
 
-    onWebLink: (link, containingText, hostPresent, warning) => {
+    onWebLink: (link, containingText, hostPresent, warning, forceBrowser) => {
         if ((!containingText || hostPresent) && !warning) {
-            openInBrowser(link)
+            openInBrowser(link, forceBrowser)
             return
         }
 
@@ -28,9 +28,9 @@ LinkUtils {
 
         guiSettings.noticeOkCancel(rootContent,
             qsTr("This link will open the following website:") + "<br><br>" + linkText + warnText,
-            () => openInBrowser(link),
+            () => openInBrowser(link, forceBrowser),
             () => {},
-            (l) => openInBrowser(link))
+            (l) => openInBrowser(link, forceBrowser))
     }
 
     onPostLink: (atUri) => skywalker.getPostThread(atUri)

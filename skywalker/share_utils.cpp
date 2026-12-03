@@ -112,7 +112,7 @@ void ShareUtils::copyAuthorLinkToClipboard(const BasicProfile& author)
     copyToClipboard(shareUri);
 }
 
-bool ShareUtils::openLinkInApp(const QString& link)
+bool ShareUtils::openLinkInApp(const QString& link, bool forceBrowser)
 {
 #ifdef Q_OS_ANDROID
     if (!QNativeInterface::QAndroidApplication::isActivityContext())
@@ -126,12 +126,13 @@ bool ShareUtils::openLinkInApp(const QString& link)
 
     const auto opened = activity.callMethod<jboolean>(
         "openLinkInApp",
-        "(Ljava/lang/String;)Z",
-        jLink.object<jstring>());
+        "(Ljava/lang/String;Z)Z",
+        jLink.object<jstring>(),
+        (jboolean)forceBrowser);
 
     return (bool)opened;
 #else
-    qWarning() << "Cannot open link in app:" << link;
+    qWarning() << "Cannot open link in app:" << link << "force:" << forceBrowser;
     return false;
 #endif
 }
