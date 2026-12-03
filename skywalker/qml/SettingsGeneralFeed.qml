@@ -126,8 +126,8 @@ ColumnLayout {
                     for (let i = 1; i < 5; ++i) {
                         append({ "value": i * 2, "text": `${i * 2}` })
                     }
-                    for (i = 1; i < 11; ++i) {
-                        append({ "value": i * 10, "text": `${i * 10}` })
+                    for (let j = 1; j < 11; ++j) {
+                        append({ "value": j * 10, "text": `${j * 10}` })
                     }
                 }
             }
@@ -139,7 +139,7 @@ ColumnLayout {
             Layout.preferredWidth: 34
             Layout.preferredHeight: Layout.preferredWidth
             svg: SvgOutline.close
-            accessibleName: qsTr("reset nax rewind pages to default")
+            accessibleName: qsTr("reset max rewind pages to default")
             visible: rewindComboBox.currentValue !== 20
             onClicked: rewindComboBox.currentValue = 20
         }
