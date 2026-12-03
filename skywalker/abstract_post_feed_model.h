@@ -149,6 +149,7 @@ public:
                           const IContentFilter& contentFilter,
                           const IMatchWords& mutedWords, const FocusHashtags& focusHashtags,
                           HashtagIndex& hashtags,
+                          UserSettings* userSettings,
                           QObject* parent = nullptr);
 
     virtual ~AbstractPostFeedModel() = default;
@@ -320,6 +321,7 @@ protected:
     const IMatchWords& mMutedWords;
     const FocusHashtags& mFocusHashtags;
     HashtagIndex& mHashtags;
+    UserSettings* mUserSettings = nullptr;
     ContentFilterStats mContentFilterStats{mFeedHide};
     const ContentFilterStats::PostHideInfoMap* mPostHideInfoMap = nullptr;
     int mModelId = -1;

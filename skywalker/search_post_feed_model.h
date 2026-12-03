@@ -27,6 +27,7 @@ public:
                         const ContentFilter& contentFilter,
                         const MutedWords& mutedWords, const FocusHashtags& focusHashtags,
                         HashtagIndex& hashtags,
+                        UserSettings* userSettings,
                         QObject* parent = nullptr);
 
     void setReverseFeed(bool reverse) override;

@@ -3,8 +3,14 @@
 #include "post_hydrator.h"
 #include "atmo_rsvp_utils.h"
 #include "network_holder.h"
+#include "user_settings.h"
 
 namespace Skywalker {
+
+PostHydrator::PostHydrator(UserSettings* userSettings) :
+    mUserSettings(userSettings)
+{
+}
 
 void PostHydrator::clear()
 {
@@ -50,11 +56,29 @@ void PostHydrator::setPosts(std::deque<Post> posts)
         mPosts.emplace_back(std::move(post));
 }
 
+// Only atmo.rsvp data is hydrated. In the future we may
+// refactor this if there is a need for more hydration.
 void PostHydrator::hydratePosts(const DoneCb& doneCb)
 {
     qDebug() << "Hydrate posts:" << mPosts.size();
     mDoneCb = doneCb;
 
+    if (!mUserSettings || mUserSettings->getAtmoRsvpEnabled())
+        hydratePosts();
+
+    if (mProgressCount == 0)
+    {
+        qDebug() << "No posts to hydrate";
+
+        if (mDoneCb)
+            mDoneCb(std::move(mPosts));
+
+        clear();
+    }
+}
+
+void PostHydrator::hydratePosts()
+{
     for (auto & post : mPosts)
     {
         ExternalView::Ptr externalView = post.getExternalView();
@@ -92,16 +116,6 @@ void PostHydrator::hydratePosts(const DoneCb& doneCb)
 
         ++mProgressCount;
         hydratePost(atUri, post);
-    }
-
-    if (mProgressCount == 0)
-    {
-        qDebug() << "No posts to hydrate";
-
-        if (mDoneCb)
-            mDoneCb(std::move(mPosts));
-
-        clear();
     }
 }
 

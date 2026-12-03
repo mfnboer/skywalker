@@ -23,7 +23,7 @@ private slots:
 
         mPostFeedModel = std::make_unique<FilteredPostFeedModel>(
             std::move(filter), nullptr, mUserDid, mContentFilter,
-            mMutedWords, mFocusHashtags, mHashtags);
+            mMutedWords, mFocusHashtags, mHashtags, &mUserSettings);
     }
 
     void cleanup()

@@ -14,6 +14,11 @@ ColumnLayout {
         text: qsTr("External content")
     }
     AccessibleCheckBox {
+        text: qsTr("Rich event cards (atmo.rsvp)")
+        checked: userSettings.getAtmoRsvpEnabled()
+        onCheckedChanged: userSettings.setAtmoRsvpEnabled(checked)
+    }
+    AccessibleCheckBox {
         text: qsTr("Songlink (streaming platforms lookup)")
         checked: userSettings.songlinkEnabled
         onCheckedChanged: userSettings.songlinkEnabled = checked

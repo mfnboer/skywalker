@@ -14,9 +14,10 @@ PostThreadModel::PostThreadModel(const QString& threadEntryUri, QEnums::PostThre
                                  const ContentFilter& contentFilter,
                                  const MutedWords& mutedWords, const FocusHashtags& focusHashtags,
                                  HashtagIndex& hashtags,
+                                 UserSettings* userSettings,
                                  QObject* parent) :
     AbstractPostFeedModel(userDid, ListStore::NULL_STORE,
-                          contentFilter, mutedWords, focusHashtags, hashtags,
+                          contentFilter, mutedWords, focusHashtags, hashtags, userSettings,
                           parent),
     mThreadEntryUri(threadEntryUri),
     mUnrollThread(postThreadType == QEnums::POST_THREAD_UNROLLED),

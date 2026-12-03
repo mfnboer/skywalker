@@ -21,6 +21,7 @@ public:
                     const IContentFilter& contentFilter,
                     const IMatchWords& mutedWords, const FocusHashtags& focusHashtags,
                     HashtagIndex& hashtags,
+                    UserSettings* userSettings,
                     QObject* parent = nullptr);
 
     void setDraftPosts(DraftPosts* draftPosts);

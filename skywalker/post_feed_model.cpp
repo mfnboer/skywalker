@@ -25,9 +25,9 @@ PostFeedModel::PostFeedModel(const QString& feedName, const FeedVariant* feedVar
                              FollowsActivityStore& followsActivityStore,
                              ATProto::Client::SharedPtr bsky,
                              QObject* parent) :
-    AbstractPostFeedModel(userDid, feedHide, contentFilter, mutedWords, focusHashtags, hashtags, parent),
+    AbstractPostFeedModel(userDid, feedHide, contentFilter, mutedWords, focusHashtags,
+                            hashtags, &userSettings, parent),
     mUserPreferences(userPrefs),
-    mUserSettings(userSettings),
     mFollowsActivityStore(followsActivityStore),
     mFeedName(feedName)
 {
@@ -36,21 +36,21 @@ PostFeedModel::PostFeedModel(const QString& feedName, const FeedVariant* feedVar
 
     createInteractionSender(bsky);
 
-    connect(&mUserSettings, &UserSettings::contentLanguageFilterChanged, this,
+    connect(mUserSettings, &UserSettings::contentLanguageFilterChanged, this,
             [this]{ emit languageFilterConfiguredChanged(); });
 
-    connect(&mUserSettings, &UserSettings::feedHideRepliesChanged, this,
+    connect(mUserSettings, &UserSettings::feedHideRepliesChanged, this,
             [this](QString did, QString feedUri)
             {
                 if (did == mUserDid && feedUri == getFeedUri())
-                    mFeedHideReplies = mUserSettings.getFeedHideReplies(did, feedUri);
+                    mFeedHideReplies = mUserSettings->getFeedHideReplies(did, feedUri);
             });
 
-    connect(&mUserSettings, &UserSettings::feedHideFollowingChanged, this,
+    connect(mUserSettings, &UserSettings::feedHideFollowingChanged, this,
             [this](QString did, QString feedUri)
             {
                 if (did == mUserDid && feedUri == getFeedUri())
-                    mFeedHideFollowing = mUserSettings.getFeedHideFollowing(did, feedUri);
+                    mFeedHideFollowing = mUserSettings->getFeedHideFollowing(did, feedUri);
             });
 }
 
@@ -136,8 +136,8 @@ QString PostFeedModel::getPreferencesFeedKey() const
 
 bool PostFeedModel::isLanguageFilterConfigured() const
 {
-    return !mUserSettings.getShowUnknownContentLanguage(mUserDid) ||
-           !mUserSettings.getContentLanguages(mUserDid).empty();
+    return !mUserSettings->getShowUnknownContentLanguage(mUserDid) ||
+           !mUserSettings->getContentLanguages(mUserDid).empty();
 }
 
 void PostFeedModel::enableLanguageFilter(bool enabled)
@@ -151,13 +151,13 @@ void PostFeedModel::enableLanguageFilter(bool enabled)
 
 LanguageList PostFeedModel::getFilterdLanguages() const
 {
-    const QStringList langs = mUserSettings.getContentLanguages(mUserDid);
+    const QStringList langs = mUserSettings->getContentLanguages(mUserDid);
     return LanguageUtils::getLanguages(langs);
 }
 
 bool PostFeedModel::showPostWithMissingLanguage() const
 {
-    return mUserSettings.getShowUnknownContentLanguage(mUserDid);
+    return mUserSettings->getShowUnknownContentLanguage(mUserDid);
 }
 
 void PostFeedModel::setFeed(const std::deque<Post>& filteredPosts,
@@ -894,7 +894,7 @@ FilteredPostFeedModel* PostFeedModel::addFilteredPostFeedModel(IPostFilter::Ptr 
     qDebug() << "Add filtered post feed model:" << postFilter->getName();
     auto model = std::make_unique<FilteredPostFeedModel>(
             std::move(postFilter), this, mUserDid, mContentFilter,
-            mMutedWords, mFocusHashtags, mHashtags, this);
+            mMutedWords, mFocusHashtags, mHashtags, mUserSettings, this);
 
     model->setRowSize(rowSize);
     model->setModelId(mModelId);
@@ -911,7 +911,7 @@ FilteredPostFeedModel* PostFeedModel::addFilteredPostFeedModel(IPostFilter::Ptr 
     emit filteredPostFeedModelAdded(retval);
 
     if (isHomeFeed())
-        mUserSettings.setTimelineViews(mUserDid, filteredPostFeedModelsToJson());
+        mUserSettings->setTimelineViews(mUserDid, filteredPostFeedModelsToJson());
 
     return retval;
 }
@@ -927,7 +927,7 @@ void PostFeedModel::addFilteredPostFeedModel(FilteredPostFeedModel::Ptr model)
     emit filteredPostFeedModelAdded(retval);
 
     if (isHomeFeed())
-        mUserSettings.setTimelineViews(mUserDid, filteredPostFeedModelsToJson());
+        mUserSettings->setTimelineViews(mUserDid, filteredPostFeedModelsToJson());
 }
 
 int PostFeedModel::findFilteredPostFeedModel(FilteredPostFeedModel* postFeedModel) const
@@ -968,7 +968,7 @@ FilteredPostFeedModel::Ptr PostFeedModel::removeFilteredPostFeedModel(FilteredPo
     emit filteredPostFeedModelDeleted(index);
 
     if (isHomeFeed())
-        mUserSettings.setTimelineViews(mUserDid, filteredPostFeedModelsToJson());
+        mUserSettings->setTimelineViews(mUserDid, filteredPostFeedModelsToJson());
 
     return deletedModel;
 }
@@ -1051,7 +1051,7 @@ AbstractPostFeedModel& PostFeedModel::getViewModel(QEnums::ContentMode contentMo
 
 void PostFeedModel::addFilteredPostFeedModelsFromSettings()
 {
-    const auto json = mUserSettings.getTimelineViews(mUserDid);
+    const auto json = mUserSettings->getTimelineViews(mUserDid);
     addFilteredPostFeedModelsFromJson(json);
 }
 
@@ -1248,7 +1248,7 @@ bool PostFeedModel::Page::tryAddToExistingThread(const Post& post, const PostRep
 bool PostFeedModel::getFeedHideReplies() const
 {
     if (!mFeedHideReplies)
-        mFeedHideReplies = mUserSettings.getFeedHideReplies(mUserDid, getPreferencesFeedKey());
+        mFeedHideReplies = mUserSettings->getFeedHideReplies(mUserDid, getPreferencesFeedKey());
 
     return *mFeedHideReplies;
 }
@@ -1256,7 +1256,7 @@ bool PostFeedModel::getFeedHideReplies() const
 bool PostFeedModel::getFeedHideFollowing() const
 {
     if (!mFeedHideFollowing)
-        mFeedHideFollowing = mUserSettings.getFeedHideFollowing(mUserDid, getPreferencesFeedKey());
+        mFeedHideFollowing = mUserSettings->getFeedHideFollowing(mUserDid, getPreferencesFeedKey());
 
     return *mFeedHideFollowing;
 }
@@ -1292,10 +1292,10 @@ std::pair<QEnums::HideReasonType, ContentFilterStats::Details> PostFeedModel::mu
 
         if (repostedBy->getDid() == post.getAuthorDid())
         {
-            if (!mUserSettings.getShowSelfReposts(mUserDid))
+            if (!mUserSettings->getShowSelfReposts(mUserDid))
                 return { QEnums::HIDE_REASON_SELF_REPOST, nullptr };
         }
-        else if (!mUserSettings.getShowFollowedReposts(mUserDid))
+        else if (!mUserSettings->getShowFollowedReposts(mUserDid))
         {
             if (post.getAuthor().getViewer().isFollowing())
                 return { QEnums::HIDE_REASON_FOLLOWING_REPOST, nullptr };
@@ -1333,14 +1333,14 @@ bool PostFeedModel::passLanguageFilter(const Post& post) const
 
     if (postLangs.empty())
     {
-        if (mUserSettings.getShowUnknownContentLanguage(mUserDid))
+        if (mUserSettings->getShowUnknownContentLanguage(mUserDid))
             return true;
 
         qDebug() << "Unknown language:" << post.getText();
         return false;
     }
 
-    const QStringList sortedContentLangs = mUserSettings.getContentLanguages(mUserDid);
+    const QStringList sortedContentLangs = mUserSettings->getContentLanguages(mUserDid);
 
     if (sortedContentLangs.empty())
         return true;
@@ -1369,7 +1369,7 @@ QEnums::HideReasonType PostFeedModel::mustHideReply(const Post& post, const std:
     if (post.getAuthor().getDid() == mUserDid)
         return QEnums::HIDE_REASON_NONE;
 
-    if (mUserSettings.getHideRepliesInThreadFromUnfollowed(mUserDid) && mIsHomeFeed)
+    if (mUserSettings->getHideRepliesInThreadFromUnfollowed(mUserDid) && mIsHomeFeed)
     {
         // In case of blocked posts there is no reply ref.
         // Surely someone that blocks you is not a friend of yours.
@@ -1431,7 +1431,7 @@ QEnums::HideReasonType PostFeedModel::mustHideQuotePost(const Post& post) const
     if (feedViewPref.mHideQuotePosts)
         return QEnums::HIDE_REASON_QUOTE;
 
-    if (!mUserSettings.getShowQuotesWithBlockedPost(mUserDid))
+    if (!mUserSettings->getShowQuotesWithBlockedPost(mUserDid))
     {
         const auto& record = post.getRecordViewFromRecordOrRecordWithMedia();
 
@@ -1555,7 +1555,7 @@ void PostFeedModel::Page::reversePosts(int startIndex, int endIndex)
 
 void PostFeedModel::createPage(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed, const PageCreatedCb& pageCreatedCb)
 {
-    const bool assembleThreads = mUserSettings.getAssembleThreads(mUserDid);
+    const bool assembleThreads = mUserSettings->getAssembleThreads(mUserDid);
     auto page = std::make_shared<Page>();
 
     for (size_t i = 0; i < feed->mFeed.size(); ++i)

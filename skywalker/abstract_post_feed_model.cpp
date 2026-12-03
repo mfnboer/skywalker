@@ -28,7 +28,8 @@ AbstractPostFeedModel::AbstractPostFeedModel(QObject* parent) :
     mContentFilter(NULL_CONTENT_FILTER),
     mMutedWords(NULL_MATCH_WORDS),
     mFocusHashtags(NULL_FOCUS_HASHTAGS),
-    mHashtags(NULL_HASHTAG_INDEX)
+    mHashtags(NULL_HASHTAG_INDEX),
+    mPostHydrator(nullptr)
 {
 }
 
@@ -37,14 +38,19 @@ AbstractPostFeedModel::AbstractPostFeedModel(const QString& userDid,
                                              const IContentFilter& contentFilter,
                                              const IMatchWords& mutedWords, const FocusHashtags& focusHashtags,
                                              HashtagIndex& hashtags,
+                                             UserSettings* userSettings,
                                              QObject* parent) :
     BaseType(userDid, parent),
     mFeedHide(feedHide),
     mContentFilter(contentFilter),
     mMutedWords(mutedWords),
     mFocusHashtags(focusHashtags),
-    mHashtags(hashtags)
+    mHashtags(hashtags),
+    mUserSettings(userSettings),
+    mPostHydrator(userSettings)
 {
+    Q_ASSERT(mUserSettings);
+
     connect(&AuthorCache::instance(), &AuthorCache::profileAdded, this,
             [this](const QString& did) {
                 authorAdded(did);

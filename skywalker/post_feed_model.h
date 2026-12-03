@@ -244,7 +244,6 @@ private:
 
     bool mIsHomeFeed = false;
     const ATProto::UserPreferences& mUserPreferences;
-    UserSettings& mUserSettings;
     FollowsActivityStore& mFollowsActivityStore;
     bool mLanguageFilterEnabled = false;
 

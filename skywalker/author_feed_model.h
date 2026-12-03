@@ -24,6 +24,7 @@ public:
                     const ContentFilter& contentFilter,
                     const MutedWords& mutedWords, const FocusHashtags& focusHashtags,
                     HashtagIndex& hashtags,
+                    UserSettings* userSettings,
                     QObject* parent = nullptr);
 
     Q_INVOKABLE bool isFilterModel() const { return false; }

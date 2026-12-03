@@ -24,6 +24,7 @@ public:
                                          const IMatchWords& mutedWords,
                                          const FocusHashtags& focusHashtags,
                                          HashtagIndex& hashtags,
+                                         UserSettings* userSettings,
                                          QObject* parent = nullptr);
 
     Q_INVOKABLE QVariant getUnderlyingModel();

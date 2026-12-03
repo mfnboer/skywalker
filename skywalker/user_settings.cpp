@@ -1858,6 +1858,16 @@ bool UserSettings::getGiantEmojis() const
     return mSettings.value("giantEmojis", true).toBool();
 }
 
+void UserSettings::setAtmoRsvpEnabled(bool enabled)
+{
+    mSettings.setValue("atmoRsvpEnabled", enabled);
+}
+
+bool UserSettings::getAtmoRsvpEnabled() const
+{
+    return mSettings.value("atmoRsvpEnabled", true).toBool();
+}
+
 void UserSettings::setSonglinkEnabled(bool enabled)
 {
     if (enabled == getSonglinkEnabled())

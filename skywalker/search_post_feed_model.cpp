@@ -11,9 +11,10 @@ SearchPostFeedModel::SearchPostFeedModel(const QString& searchKey, const QString
                                          const ContentFilter& contentFilter,
                                          const MutedWords& mutedWords, const FocusHashtags& focusHashtags,
                                          HashtagIndex& hashtags,
+                                         UserSettings* userSettings,
                                          QObject* parent) :
     AbstractPostFeedModel(userDid, ListStore::NULL_STORE,
-                          contentFilter, mutedWords, focusHashtags, hashtags,
+                          contentFilter, mutedWords, focusHashtags, hashtags, userSettings,
                           parent),
     mSearchKey(searchKey),
     mFeedName(feedName)
@@ -374,7 +375,7 @@ FilteredSearchPostFeedModel* SearchPostFeedModel::addFilteredPostFeedModel(IPost
     qDebug() << "Add filtered post feed model:" << postFilter->getName();
     auto model = std::make_unique<FilteredSearchPostFeedModel>(
         std::move(postFilter), this, mUserDid, mContentFilter,
-        mMutedWords, mFocusHashtags, mHashtags, this);
+        mMutedWords, mFocusHashtags, mHashtags, mUserSettings, this);
 
     model->setRowSize(rowSize);
     model->setModelId(mModelId);

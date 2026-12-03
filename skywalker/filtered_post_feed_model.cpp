@@ -13,9 +13,10 @@ FilteredPostFeedModel::FilteredPostFeedModel(IPostFilter::Ptr postFilter,
                                              const IMatchWords& mutedWords,
                                              const FocusHashtags& focusHashtags,
                                              HashtagIndex& hashtags,
+                                             UserSettings* userSettings,
                                              QObject* parent) :
     FilteredPostBaseModel(std::move(postFilter), userDid,
-                          contentFilter, mutedWords, focusHashtags, hashtags,
+                          contentFilter, mutedWords, focusHashtags, hashtags, userSettings,
                           parent),
     mUnderlyingModel(underlyingModel)
 {

@@ -27,6 +27,7 @@ public:
                              const ContentFilter& contentFilter,
                              const MutedWords& mutedWords, const FocusHashtags& focusHashtags,
                              HashtagIndex& hashtags,
+                             UserSettings* userSettings,
                              QObject* parent = nullptr);
 
     QString getFeedName() const override { return "Post thread"; }

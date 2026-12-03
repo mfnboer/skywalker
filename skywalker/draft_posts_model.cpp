@@ -12,9 +12,10 @@ DraftPostsModel::DraftPostsModel(const QString& userDid,
                                  const IContentFilter& contentFilter,
                                  const IMatchWords& mutedWords, const FocusHashtags& focusHashtags,
                                  HashtagIndex& hashtags,
+                                 UserSettings* userSettings,
                                  QObject* parent) :
     AbstractPostFeedModel(userDid, ListStore::NULL_STORE,
-                          contentFilter, mutedWords, focusHashtags, hashtags,
+                          contentFilter, mutedWords, focusHashtags, hashtags, userSettings,
                           parent)
 {
 }

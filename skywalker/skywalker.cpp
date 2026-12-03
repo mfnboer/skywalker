@@ -2837,7 +2837,8 @@ void Skywalker::getPostThread(const QString& uri, QEnums::PostThreadType postThr
                 mUserSettings.getReplyOrder(mUserDid),
                 mUserSettings.getReplyOrderThreadFirst(mUserDid),
                 mUserDid, mContentFilter,
-                mMutedWords, *mFocusHashtags, mSeenHashtags, this);
+                mMutedWords, *mFocusHashtags, mSeenHashtags,
+                &mUserSettings, this);
 
             auto* m = model.get();
             const int id = addModelToStore<PostThreadModel>(std::move(model), mPostThreadModels);
@@ -3010,7 +3011,8 @@ int Skywalker::createPostThreadModel(const QString& uri, QEnums::PostThreadType 
         uri, type, mUserSettings.getReplyOrder(mUserDid),
         mUserSettings.getReplyOrderThreadFirst(mUserDid),
         mUserDid, mContentFilter,
-        mMutedWords, *mFocusHashtags, mSeenHashtags, this);
+        mMutedWords, *mFocusHashtags, mSeenHashtags,
+        &mUserSettings, this);
     const int id = addModelToStore<PostThreadModel>(std::move(model), mPostThreadModels);
     return id;
 }
@@ -3644,8 +3646,8 @@ void Skywalker::removeNotificationListModel(int id)
 int Skywalker::createAuthorFeedModel(const DetailedProfile& author, QEnums::AuthorFeedFilter filter)
 {
     auto model = std::make_unique<AuthorFeedModel>(
-        author, mUserDid, mContentFilter,
-        mMutedWords, *mFocusHashtags, mSeenHashtags, this);
+        author, mUserDid, mContentFilter, mMutedWords, *mFocusHashtags,
+        mSeenHashtags, &mUserSettings, this);
     model->setFilter(filter);
     const int id = addModelToStore<AuthorFeedModel>(std::move(model), mAuthorFeedModels);
     return id;
@@ -3668,8 +3670,8 @@ int Skywalker::createSearchPostFeedModel(const QString& searchKey, const QString
 {
     qDebug() << "Create search post feed model:" << searchKey << "name:" << feedName;
     auto model = std::make_unique<SearchPostFeedModel>(
-        searchKey, feedName, mUserDid, mContentFilter,
-        mMutedWords, *mFocusHashtags, mSeenHashtags, this);
+        searchKey, feedName, mUserDid, mContentFilter, mMutedWords,
+        *mFocusHashtags, mSeenHashtags, &mUserSettings, this);
     model->setContentFilterStatsEnabled(mUserSettings.getContentFilterStatsEnabled());
 
     if (!ignoreReverseSetting)
@@ -5328,8 +5330,8 @@ void Skywalker::saveAutomatedAccount()
 BookmarksModel* Skywalker::createBookmarksModel()
 {
     mBookmarksModel = std::make_unique<BookmarksModel>(
-        mUserDid, mContentFilter,
-        mMutedWords, *mFocusHashtags, mSeenHashtags, this);
+        mUserDid, mContentFilter, mMutedWords, *mFocusHashtags, mSeenHashtags,
+        &mUserSettings, this);
 
     return mBookmarksModel.get();
 }
@@ -5347,8 +5349,8 @@ void Skywalker::deleteBookmarksModel()
 DraftPostsModel::Ptr Skywalker::createDraftPostsModel()
 {
     return std::make_unique<DraftPostsModel>(
-        mUserDid, mContentFilterShowAll,
-        mMutedWordsNoMutes, *mFocusHashtags, mSeenHashtags, this);
+        mUserDid, mContentFilterShowAll, mMutedWordsNoMutes, *mFocusHashtags,
+        mSeenHashtags, &mUserSettings, this);
 }
 
 

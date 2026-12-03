@@ -413,6 +413,9 @@ public:
     void setGiantEmojis(bool giantEmojis);
     bool getGiantEmojis() const;
 
+    Q_INVOKABLE void setAtmoRsvpEnabled(bool enabled);
+    Q_INVOKABLE bool getAtmoRsvpEnabled() const;
+
     void setSonglinkEnabled(bool enabled);
     bool getSonglinkEnabled() const;
 

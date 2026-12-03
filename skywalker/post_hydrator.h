@@ -9,11 +9,14 @@
 namespace Skywalker {
 
 class AtmoRsvpClient;
+class UserSettings;
 
 class PostHydrator : public Presence
 {
 public:
     using DoneCb = std::function<void(std::vector<Post>)>;
+
+    explicit PostHydrator(UserSettings* userSettings);
 
     void clear();
     void addPost(Post post);
@@ -22,9 +25,11 @@ public:
     void hydratePosts(const DoneCb& doneCb);
 
 private:
+    void hydratePosts();
     void hydratePost(const ATProto::ATUri& atUri, Post& post);
     AtmoRsvpClient* atmoRsvpClient();
 
+    UserSettings* mUserSettings = nullptr;
     std::unique_ptr<AtmoRsvpClient> mAtmoRsvpClient;
     std::vector<Post> mPosts;
     int mProgressCount = 0;
