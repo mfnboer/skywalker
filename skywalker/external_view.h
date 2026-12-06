@@ -3,6 +3,7 @@
 #pragma once
 #include "content_label.h"
 #include "external_source.h"
+#include "strong_ref.h"
 #include "lexicon/rsvp_atmo.h"
 #include <atproto/lib/lexicon/app_bsky_embed.h>
 #include <QtQmlIntegration>
@@ -24,6 +25,7 @@ class ExternalView
     Q_PROPERTY(ExternalSource source READ getSource FINAL)
     Q_PROPERTY(QVariant associatedProfiles READ getAssociatedProfiles FINAL)
     Q_PROPERTY(QVariant atmoRsvpEvent READ getAtmoRsvpEvent FINAL)
+    Q_PROPERTY(StrongRef webTileRef READ getWebTileRef FINAL)
     QML_VALUE_TYPE(externalview)
 
 public:
@@ -31,7 +33,8 @@ public:
 
     ExternalView() = default;
     explicit ExternalView(const ATProto::AppBskyEmbed::ExternalViewExternal::SharedPtr& external,
-                          const ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr& atmoRsvpEventRecord = nullptr);
+                          const ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr& atmoRsvpEventRecord = nullptr,
+                          const ATProto::ComATProtoRepo::StrongRef::SharedPtr& webTileRef = nullptr);
 
     Q_INVOKABLE bool isNull() const { return mExternal == nullptr; }
     QString getUri() const;
@@ -49,6 +52,8 @@ public:
     QVariant getAssociatedProfiles() const;
     QVariant getAtmoRsvpEvent() const;
 
+    StrongRef getWebTileRef() const { return StrongRef{mWebTileRef}; }
+
     Q_INVOKABLE bool hasHtmlTitle() const { return !mHtmlTitle.isEmpty(); }
     void setHtmlTitle(const QString& htmlTitle) { mHtmlTitle = htmlTitle; }
 
@@ -62,6 +67,7 @@ private:
     QString mHtmlTitle;
     QString mHtmlDescription;
     ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr mAtmoRsvpEventRecord;
+    ATProto::ComATProtoRepo::StrongRef::SharedPtr mWebTileRef;
 };
 
 }

@@ -768,8 +768,21 @@ ExternalView::Ptr Post::getExternalView() const
     if (!mPost->mEmbed || !ATProto::holdsNonNull<ATProto::AppBskyEmbed::ExternalView::SharedPtr>(*mPost->mEmbed))
         return {};
 
+    ATProto::ComATProtoRepo::StrongRef::SharedPtr tileRef;
+
+    if (ATProto::holdsNonNull<ATProto::AppBskyFeed::Record::Post::SharedPtr>(mPost->mRecord))
+    {
+        const auto& record = std::get<ATProto::AppBskyFeed::Record::Post::SharedPtr>(mPost->mRecord);
+
+        if (record->mEmbed && ATProto::holdsNonNull<ATProto::AppBskyEmbed::External::SharedPtr>(*record->mEmbed))
+        {
+            const auto& externalEmbed = std::get<ATProto::AppBskyEmbed::External::SharedPtr>(*record->mEmbed);
+            tileRef = externalEmbed->mExternal->mTile;
+        }
+    }
+
     const auto& external = std::get<ATProto::AppBskyEmbed::ExternalView::SharedPtr>(*mPost->mEmbed)->mExternal;
-    return std::make_unique<ExternalView>(external, mAtmoRsvpEventRecord);
+    return std::make_unique<ExternalView>(external, mAtmoRsvpEventRecord, tileRef);
 }
 
 bool Post::hasExternal() const

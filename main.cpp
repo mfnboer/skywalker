@@ -12,6 +12,7 @@
 #include <QImageReader>
 #include <QImageWriter>
 #include <QQmlApplicationEngine>
+#include <QtWebView>
 
 using namespace Qt::Literals::StringLiterals;
 
@@ -42,6 +43,7 @@ extern "C" {
 int main(int argc, char *argv[])
 {
     qSetMessagePattern("%{time HH:mm:ss.zzz} %{type} %{function}'%{line} %{message}");
+    QtWebView::initialize();
 
 #ifdef DEBUG
     qputenv("QSG_INFO", "1");

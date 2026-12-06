@@ -166,7 +166,10 @@ Item {
     }
 
     function openExternalLink() {
-        root.openLink(postExternal.uri, "", userDid)
+        if (postExternal.webTileRef)
+            root.viewFullWebTile(postExternal.webTileRef)
+        else
+            root.openLink(postExternal.uri, "", userDid)
     }
 
     function getSpeech() {
