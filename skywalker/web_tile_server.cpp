@@ -113,7 +113,7 @@ void WebTileServer::addTile(const StrongRef& tileRef)
     }
 
     // TODO: check cid
-    repoMaster()->getRecord<ATProto::IngDaslMasl::Masl>(tileUri.getAuthority(), tileUri.getRkey(), tileRef.getCid(),
+    repoMaster()->getRecord<ATProto::IngDaslMasl::Masl>(tileUri.getAuthority(), tileUri.getRkey(), {}/*tileRef.getCid()*/,
         [this, presence=getPresence(), tileRef](auto record){
             if (!presence)
                 return;

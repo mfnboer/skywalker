@@ -50,9 +50,10 @@ SkyPage {
 
         id: webView
         anchors.top: pageHeader.bottom
-        anchors.horizontalCenter: page.horizontalCenter
+        anchors.horizontalCenter: parent.horizontalCenter
         width: viewSize.width
         height: viewSize.height
+        visible: !tileView.isNull()
     }
 
     Flickable {
@@ -63,7 +64,7 @@ SkyPage {
         anchors.top: webView.bottom
         anchors.topMargin: 10
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: altText.bottomMargin
+        anchors.bottomMargin: guiSettings.footerMargin
         clip: true
         contentHeight: descriptionText.height
         flickableDirection: Flickable.VerticalFlick
@@ -99,7 +100,12 @@ SkyPage {
             }
         }
 
-        onAddTileFailed: (error) => skywalker.showStatusMessage(error, QEnums.STATUS_LEVEL_ERROR)
+        onAddTileFailed: (tileRef, error) => {
+            if (tileRef.uri === page.tileRef.uri && tileRef.cid === page.tileRef.cid) {
+                skywalker.showStatusMessage(error, QEnums.STATUS_LEVEL_ERROR)
+                page.closed()
+            }
+        }
     }
 
     function getViewSize() {
