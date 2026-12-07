@@ -18,6 +18,8 @@ RoundCornerMask {
     property externalsource externalSource
     property list<basicprofile> associatedProfiles: []
     property atmorsvpevent atmoRsvpEvent
+    property strongref webTileRef
+    property basicprofile webTileOwner
     required property int contentVisibility // QEnums::ContentVisibility
     required property string contentWarning
     property basicprofile contentLabeler
@@ -111,7 +113,7 @@ RoundCornerMask {
             bottomPadding: 5
             plainText: card.description ? card.description : card.uri
             wrapMode: Text.Wrap
-            maximumLineCount: atmoRsvpEvent.isNull() ? 8 : 3
+            maximumLineCount: atmoRsvpEvent.isNull() && webTileRef.isNull() ? 8 : 3
             textFormat: descriptionIsHtml ? Text.RichText : Text.PlainText
             elide: descriptionIsHtml ? Text.ElideNone : Text.ElideRight
         }
@@ -187,7 +189,7 @@ RoundCornerMask {
         }
 
         RowLayout {
-            width: parent.width - 10
+            width: parent.width
 
             AccessibleText {
                 id: linkText
@@ -197,7 +199,28 @@ RoundCornerMask {
                 bottomPadding: 5
                 text: card.uri ? new URL(card.uri).hostname : ""
                 color: guiSettings.linkColor
-                visible: externalSource.isNull()
+                visible: externalSource.isNull() && webTileRef.isNull()
+            }
+
+            // Web tile owner
+            Loader {
+                Layout.fillWidth: true
+                active: !webTileRef.isNull()
+                sourceComponent: RowLayout {
+                    PostHeaderWithAvatar {
+                        id: ownerItem
+                        Layout.fillWidth: true
+                        leftPadding: 5
+                        userDid: card.userDid
+                        author: webTileOwner
+                    }
+                    Image {
+                        Layout.preferredWidth: 34 * (sourceSize.width / sourceSize.height)
+                        Layout.preferredHeight: 34
+                        source: "/images/webtiles-logo.svg"
+                        asynchronous: true
+                    }
+                }
             }
 
             // atmo.rsvp going
@@ -227,6 +250,11 @@ RoundCornerMask {
                             anchors.fill: parent
                             onClicked: viewGoingAuthors()
                         }
+                    }
+
+                    Item {
+                        height: 1
+                        width: 5
                     }
                 }
             }
@@ -335,10 +363,21 @@ RoundCornerMask {
         }
 
         onStatusChanged: {
-            if (status != Loader.Ready)
-                return
+            if (status == Loader.Ready)
+                item.getBasicProfileList(didsToResolve)
+        }
+    }
 
-            item.getBasicProfileList(didsToResolve)
+    Loader {
+        active: !webTileRef.isNull()
+        sourceComponent: ProfileUtils {
+            skywalker: root.getSkywalker(userDid)
+            onBasicProfileOk: (profile) => webTileOwner = profile
+        }
+
+        onStatusChanged: {
+            if (status == Loader.Ready)
+                item.getBasicProfile(webTileRef.getAuthority())
         }
     }
 

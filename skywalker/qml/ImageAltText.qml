@@ -9,7 +9,7 @@ SkyCleanedText {
     readonly property int maxHeight: 6 * 21
 
     leftPadding: 10
-    width: parent.width - 15
+    width: parent.width - 5
     wrapMode: Text.Wrap
     color: "white"
     plainText: alt

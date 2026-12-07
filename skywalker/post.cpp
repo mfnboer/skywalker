@@ -773,12 +773,10 @@ ExternalView::Ptr Post::getExternalView() const
     if (ATProto::holdsNonNull<ATProto::AppBskyFeed::Record::Post::SharedPtr>(mPost->mRecord))
     {
         const auto& record = std::get<ATProto::AppBskyFeed::Record::Post::SharedPtr>(mPost->mRecord);
+        const auto external = getPostExternal(*record);
 
-        if (record->mEmbed && ATProto::holdsNonNull<ATProto::AppBskyEmbed::External::SharedPtr>(*record->mEmbed))
-        {
-            const auto& externalEmbed = std::get<ATProto::AppBskyEmbed::External::SharedPtr>(*record->mEmbed);
-            tileRef = externalEmbed->mExternal->mTile;
-        }
+        if (external)
+            tileRef = external->mExternal->mTile;
     }
 
     const auto& external = std::get<ATProto::AppBskyEmbed::ExternalView::SharedPtr>(*mPost->mEmbed)->mExternal;

@@ -18,6 +18,11 @@ SkyPage {
     height: parent.height
     background: Rectangle { color: guiSettings.fullScreenColor }
 
+    footer: Item {
+        width: parent.width
+        height: 0
+    }
+
     Row {
         id: pageHeader
         anchors.left: parent.left
@@ -46,6 +51,7 @@ SkyPage {
     }
 
     WebView {
+        property bool show: false
         readonly property size viewSize: getViewSize()
 
         id: webView
@@ -53,16 +59,37 @@ SkyPage {
         anchors.horizontalCenter: parent.horizontalCenter
         width: viewSize.width
         height: viewSize.height
-        visible: !tileView.isNull()
+        visible: show && altFlick.minimized
+
+        onLoadingChanged: (req) => {
+            if (req.url !== tileServer.hostUrl(page.tileId)) {
+                const expectedUrl = tileServer.hostUrl(page.tileId)
+                console.warn("Unexpected url:", req.url, "expected:", expectedUrl)
+                skywalker.showStatusMessage(`Unexpected url: ${req.url}`, QEnums.STATUS_LEVEL_ERROR)
+                page.closed()
+                return
+            }
+
+            if (!loading)
+                show = true
+        }
+    }
+
+    BusyIndicator {
+        anchors.centerIn: parent
+        running: webView.loading
     }
 
     Flickable {
+        property bool minimized: true
+
+        id: altFlick
         anchors.left: parent.left
         anchors.leftMargin: guiSettings.leftMargin
         anchors.right: parent.right
         anchors.rightMargin: guiSettings.rightMargin
-        anchors.top: webView.bottom
-        anchors.topMargin: 10
+        anchors.top: minimized ? webView.bottom : pageHeader.bottom
+        anchors.topMargin: minimized ? 10 : 0
         anchors.bottom: parent.bottom
         anchors.bottomMargin: guiSettings.footerMargin
         clip: true
@@ -77,14 +104,24 @@ SkyPage {
         function setScrollBarPolicy() {
             altScrollBar.policy = contentHeight > height ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
             altScrollBar.contentItem.color = "#1d3030"
+            altScrollBar.width = 4
         }
 
         AccessibleText {
             id: descriptionText
             width: parent.width
+            leftPadding: 10
+            rightPadding: 10
             wrapMode: Text.Wrap
             color: "white"
             text: tileView.description
+
+            MouseArea {
+                width: parent.width
+                height: page.height - pageHeader.height - guiSettings.headerHeight - guiSettings.footerHeight
+                enabled: altFlick.contentHeight > altFlick.height || !altFlick.minimized
+                onClicked: altFlick.minimized = !altFlick.minimized
+            }
         }
     }
 
@@ -115,8 +152,12 @@ SkyPage {
         let w = tileView.sizing.width
         let h = tileView.sizing.height
 
-        if (w <= 0 || h <= 0)
-            return Qt.size(parent.width, parent.height)
+        if (w <= 0 || h <= 0) {
+            if (parent.width <= parent.height)
+                return Qt.size(parent.width, parent.height - 100)
+            else
+                return Qt.size(parent.width - 100, parent.height)
+        }
 
         const ratio = h / w
 
@@ -149,9 +190,11 @@ SkyPage {
     Component.onCompleted: {
         setSystemBarsColor()
 
-        if (tileServer.start())
+        if (tileServer.start()) {
             tileServer.addTile(tileRef)
-        else
+        } else {
             skywalker.showStatusMessage(qsTr("Could not start web tile server"), QEnums.STATUS_LEVEL_ERROR)
+            page.closed()
+        }
     }
 }

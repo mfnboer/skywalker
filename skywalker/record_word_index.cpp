@@ -138,12 +138,14 @@ ExternalView::Ptr RecordWordIndex::getExternalView() const
     if (!mExternal.isNull())
         return std::make_unique<ExternalView>(mExternal);
 
+    const auto postExternal = getExternal();
+    const ATProto::ComATProtoRepo::StrongRef::SharedPtr tileRef = postExternal ? postExternal->mExternal->mTile : nullptr;
     auto* embed = getEmbedView<ATProto::AppBskyEmbed::ExternalView::SharedPtr>();
 
     if (embed)
     {
         const auto& external = std::get<ATProto::AppBskyEmbed::ExternalView::SharedPtr>(*embed)->mExternal;
-        return std::make_unique<ExternalView>(external, mAtmoRsvpEventRecord);
+        return std::make_unique<ExternalView>(external, mAtmoRsvpEventRecord, tileRef);
     }
 
     embed = getEmbedView<ATProto::AppBskyEmbed::RecordWithMediaView::SharedPtr>();
@@ -157,7 +159,7 @@ ExternalView::Ptr RecordWordIndex::getExternalView() const
         return {};
 
     const auto& external = std::get<ATProto::AppBskyEmbed::ExternalView::SharedPtr>(recordWithMediaView->mMedia)->mExternal;
-    return std::make_unique<ExternalView>(external, mAtmoRsvpEventRecord);
+    return std::make_unique<ExternalView>(external, mAtmoRsvpEventRecord, tileRef);
 }
 
 std::vector<QString> RecordWordIndex::getHashtags() const
@@ -254,6 +256,20 @@ ATProto::AppBskyEmbed::EmbedViewUnion* RecordWordIndex::getEmbedView() const
         return nullptr;
 
     return &embed;
+}
+
+ATProto::AppBskyEmbed::External::SharedPtr RecordWordIndex::getExternal() const
+{
+    if (!mRecord)
+        return nullptr;
+
+    if (ATProto::holdsNonNull<ATProto::AppBskyFeed::Record::Post::SharedPtr>(mRecord->mValue))
+    {
+        const auto& record = std::get<ATProto::AppBskyFeed::Record::Post::SharedPtr>(mRecord->mValue);
+        return getPostExternal(*record);
+    }
+
+    return nullptr;
 }
 
 }

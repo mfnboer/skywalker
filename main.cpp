@@ -55,11 +55,13 @@ int main(int argc, char *argv[])
     QLoggingCategory::setFilterRules("qml*.debug=false");
 #endif
 
-#ifdef DEBUG
-    Skywalker::SkyApplication app(argc, argv);
-#else
+// Skywalker::SkyApplication caused a crash in FullWebTile.qml
+// #ifdef DEBUG
+//     Skywalker::SkyApplication app(argc, argv);
+// #else
+//     QGuiApplication app(argc, argv);
+// #endif
     QGuiApplication app(argc, argv);
-#endif
     app.setOrganizationName(Skywalker::Skywalker::APP_NAME);
     app.setApplicationName(Skywalker::Skywalker::APP_NAME);
 

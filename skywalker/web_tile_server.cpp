@@ -43,7 +43,10 @@ ByteRange parseRange(QByteArrayView header, qint64 size)
     {
         // suffix: last n bytes
         const qint64 n = b.toLongLong(&okB);
-        if (!okB || n <= 0) return r;
+
+        if (!okB || n <= 0)
+            return r;
+
         r.start = qMax<qint64>(0, size - n);
         r.end = size - 1;
     }
@@ -65,9 +68,12 @@ ByteRange parseRange(QByteArrayView header, qint64 size)
 WebTileServer::WebTileServer(QObject* parent) :
     WrappedSkywalker(parent)
 {
-    // No routes: everything lands in the missing handler, where we dispatch on Host + path.
+    // No routes: everything lands in the missing handler, where we dispatch on host + path.
     mServer.setMissingHandler(this,
-        [this](const QHttpServerRequest& req, QHttpServerResponder& resp){ handle(req, resp); });
+        [this, presence=getPresence()](const QHttpServerRequest& req, QHttpServerResponder& resp){
+            if (presence)
+                handle(req, resp);
+        });
 }
 
 bool WebTileServer::start()
@@ -112,8 +118,8 @@ void WebTileServer::addTile(const StrongRef& tileRef)
         return;
     }
 
-    // TODO: check cid
-    repoMaster()->getRecord<ATProto::IngDaslMasl::Masl>(tileUri.getAuthority(), tileUri.getRkey(), {}/*tileRef.getCid()*/,
+    // NOTE: We do not pass the CID of the tile. This allows for updated tiles.
+    repoMaster()->getRecord<ATProto::IngDaslMasl::Masl>(tileUri.getAuthority(), tileUri.getRkey(), {},
         [this, presence=getPresence(), tileRef](auto record){
             if (!presence)
                 return;
@@ -164,22 +170,48 @@ QByteArray WebTileServer::tileOrigin(const QString& id) const
     return "http://tile-" + id.toLatin1() + ".localhost:" + QByteArray::number(mPort);
 }
 
+QHttpHeaders WebTileServer::tileHeaders(const QString& id) const
+{
+    QHttpHeaders h;
+    h.append("connection-allow-list:", "(response-origin)");
+    h.append("content-security-policy", tileCsp(id));
+    h.append("referrer-policy", "no-referrer");
+    h.append("x-content-type-options", "nosniff");
+    h.append("x-dns-prefetch-control", "off");
+    h.append("cross-origin-opener-policy", "same-origin");
+    h.append("origin-agent-cluster", "?1");
+    h.append("permissions-policy", "interest-cohort=(), browsing-topics=()");
+    h.append("cache-control", "no-store");
+
+    return h;
+}
+
 QByteArray WebTileServer::tileCsp(const QString& id) const
 {
     // The spec's policy, plus frame-ancestors so only our framing page can embed the tile.
-    return "default-src 'self' blob: data:; "
-           "script-src 'self' blob: data: 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'; "
-           "style-src 'self' blob: data: 'unsafe-inline'; "
-           "connect-src 'self' blob: data:; frame-src 'self' blob: data:; "
-           "form-action 'self'; manifest-src 'none'; object-src 'none'; base-uri 'self'; "
-           "sandbox allow-downloads allow-forms allow-modals allow-same-origin allow-scripts; "
-           "frame-ancestors " + hostOrigin(id);
+    QByteArray csp =
+        "default-src 'self' blob: data:; "
+        "script-src 'self' blob: data: 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'; "
+        "style-src 'self' blob: data: 'unsafe-inline'; "
+        "connect-src 'self' blob: data:; "
+        "frame-src 'self' blob: data:; "
+        "form-action 'self'; "
+        "manifest-src 'none'; "
+        "object-src 'none'; "
+        "base-uri 'self'; "
+        "sandbox allow-downloads allow-forms allow-modals allow-same-origin allow-scripts";
+
+    if (!id.isEmpty())
+        csp.append("; frame-ancestors " + hostOrigin(id));
+
+    return csp;
 }
 
 void WebTileServer::handle(const QHttpServerRequest& request, QHttpServerResponder& responder)
 {
+    qDebug() << request;
     if (request.method() != QHttpServerRequest::Method::Get)
-        return responder.write(Status::MethodNotAllowed);
+        return responder.write(tileHeaders({}), Status::MethodNotAllowed);
 
     // "host-<id>.localhost:port" or "tile-<id>.localhost:port"
     const QString host = QString::fromLatin1(request.headers().value(Header::Host)).section(':', 0, 0).toLower();
@@ -187,7 +219,7 @@ void WebTileServer::handle(const QHttpServerRequest& request, QHttpServerRespond
     const QString id = label.section('-', 1);
 
     if (!host.endsWith(".localhost") || !mWebTiles.contains(id))
-        return responder.write(Status::NotFound);
+        return responder.write(tileHeaders({}), Status::NotFound);
 
     if (label.startsWith("host-"))
         return serveHostPage(id, responder);
@@ -195,7 +227,7 @@ void WebTileServer::handle(const QHttpServerRequest& request, QHttpServerRespond
     if (label.startsWith("tile-"))
         return serveTileResource(id, request.url().path(), request, responder);
 
-    responder.write(Status::NotFound);
+    responder.write(tileHeaders({}), Status::NotFound);
 }
 
 void WebTileServer::serveHostPage(const QString& id, QHttpServerResponder& responder)
@@ -208,17 +240,17 @@ void WebTileServer::serveHostPage(const QString& id, QHttpServerResponder& respo
         "sandbox='allow-downloads allow-forms allow-modals allow-same-origin allow-scripts'></iframe>";
 
     QHttpHeaders h;
-    h.append("Content-Type", "text/html; charset=utf-8");
-    h.append("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; frame-src " + origin);
-    h.append("Referrer-Policy", "no-referrer");
-    h.append("Cache-Control", "no-store");
+    h.append("content-type", "text/html; charset=utf-8");
+    h.append("content-security-policy", "default-src 'none'; style-src 'unsafe-inline'; frame-src " + origin);
+    h.append("referrer-policy", "no-referrer");
+    h.append("cache-control", "no-store");
     responder.write(html, h, Status::Ok);
 }
 
 void WebTileServer::serveTileResource(const QString& id, const QString& path,
                                    const QHttpServerRequest& request, QHttpServerResponder& rspdr)
 {
-    auto* responder = new QHttpServerResponder(std::move(rspdr));
+    auto responder = std::make_shared<QHttpServerResponder>(std::move(rspdr));
 
     getTileSource(id, path,
         [this, presence=getPresence(), id, request, responder](QByteArray source, QString contentType){
@@ -228,45 +260,37 @@ void WebTileServer::serveTileResource(const QString& id, const QString& path,
             const qint64 size = source.size();
             qDebug() << "Got tile:" << id << "sourceSize:" << size << "contentType:" << contentType;
 
-            QHttpHeaders h;
-            h.append("Content-Type", contentType);
-            h.append("Content-Security-Policy", tileCsp(id));  // a manifest CSP would be a second header
-            h.append("Referrer-Policy", "no-referrer");
-            h.append("X-Content-Type-Options", "nosniff");
-            h.append("X-DNS-Prefetch-Control", "off");
-            h.append("Cross-Origin-Opener-Policy", "same-origin");
-            h.append("Origin-Agent-Cluster", "?1");
-            h.append("Permissions-Policy", "interest-cohort=(), browsing-topics=()");
-            h.append("Cache-Control", "no-store");
-            h.append("Accept-Ranges", "bytes");
+            QHttpHeaders h = tileHeaders(id);
+            h.append("content-type", contentType);
+            h.append("accept-ranges", "bytes");
 
             const ByteRange range = parseRange(request.headers().value(Header::Range), size);
 
             if (range.present && !range.valid)
             {
-                h.append("Content-Range", "bytes */" + QByteArray::number(size));
+                h.append("content-range", "bytes */" + QByteArray::number(size));
                 responder->write(h, Status::RequestRangeNotSatisfiable);
-                delete responder;
                 return;
             }
 
             if (range.valid)
             {
-                h.append("Content-Range", "bytes " + QByteArray::number(range.start) + "-" +
+                h.append("content-range", "bytes " + QByteArray::number(range.start) + "-" +
                          QByteArray::number(range.end) + "/" + QByteArray::number(size));
                 responder->write(source.mid(range.start, range.end - range.start + 1), h,
-                                Status::PartialContent);
-                delete responder;
+                                 Status::PartialContent);
                 return;
             }
 
             responder->write(source, h, Status::Ok);
-            delete responder;
         },
-        [id, path, responder](const QString& error, const QString& msg){
+        [this, presence=getPresence(), id, path, responder](const QString& error, const QString& msg){
+            if (!presence)
+                return;
+
             qWarning() << "Failed to serve tile:" << id << "path:" << path << "error:" << error << "-" << msg;
-            responder->write(Status::NotFound);
-            delete responder;
+            QHttpHeaders h = tileHeaders(id);
+            responder->write(h, Status::NotFound);
         });
 }
 
@@ -296,15 +320,27 @@ void WebTileServer::getTileSource(const QString& tileId,const QString& path,
         return;
     }
 
-    qDebug() << "Resource:" << resource->mSrc->mRefLink << "contentType:" << resource->mContentType;
+    qDebug() << "Resource:" << resource->mSrc->mRefLink << "contentType:" << resource->mContentType << "size:" << resource->mSrc->mSize;
     ATProto::ATUri tileUri{webTile->mTileRef.getUri()};
 
     bskyClient()->getBlob(tileUri.getAuthority(), resource->mSrc->mRefLink,
-        [tileId, path, resourceContentType=resource->mContentType, successCb, errorCb](QByteArray blob, QString contentType){
+        [tileId, path, resource, successCb, errorCb](QByteArray blob, QString contentType){
             qDebug() << "Got tile:" << path << "size:" << blob.size() << "contentType:" << contentType;
 
+            // NOTE: the content-type in the resource is the real type.
+            // The blob always has content-type "application/octet-stream"
+            if (blob.size() != resource->mSrc->mSize)
+            {
+                qWarning() << "Content size mismatch:" << tileId << path << "expected:" << resource->mSrc->mSize << "got:" << blob.size();
+
+                if (errorCb)
+                    errorCb(ATProto::ATProtoErrorMsg::INVALID_REQUEST, QString("Content size mismatch for: %1").arg(path));
+
+                return;
+            }
+
             if (successCb)
-                successCb(std::move(blob), resourceContentType);
+                successCb(std::move(blob), resource->mContentType);
         },
         errorCb);
 }

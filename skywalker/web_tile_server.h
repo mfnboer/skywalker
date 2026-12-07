@@ -33,7 +33,7 @@ public:
 
     Q_INVOKABLE bool start();
     Q_INVOKABLE void addTile(const StrongRef& tileRef);
-    void removeTile(const QString& id);
+    Q_INVOKABLE void removeTile(const QString& id);
     Q_INVOKABLE WebTileView getWebTileView(const QString& id) const;
     Q_INVOKABLE QUrl hostUrl(const QString& id) const;
 
@@ -55,6 +55,7 @@ private:
                            const QHttpServerRequest& request, QHttpServerResponder& responder);
     QByteArray tileOrigin(const QString& id) const;
     QByteArray hostOrigin(const QString& id) const;
+    QHttpHeaders tileHeaders(const QString& id) const;
     QByteArray tileCsp(const QString& id) const;
     ATProto::RepoMaster* repoMaster();
 

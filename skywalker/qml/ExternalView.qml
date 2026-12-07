@@ -47,6 +47,7 @@ Item {
             externalSource: postExternal.source
             associatedProfiles: postExternal.associatedProfiles ? postExternal.associatedProfiles : []
             atmoRsvpEvent: postExternal.atmoRsvpEvent
+            webTileRef: postExternal.webTileRef
             contentVisibility: view.contentVisibility
             contentWarning: view.contentWarning
             contentLabeler: view.contentLabeler
@@ -179,5 +180,10 @@ Item {
 
         const hostname = new URL(postExternal.uri).hostname
         return qsTr("link card: ") + postExternal.title + "\n\nfrom: " + hostname + "\n\n" + postExternal.description
+    }
+
+    Component.onCompleted: {
+        if (!postExternal.webTileRef.isNull())
+            console.debug("Web tile:", postExternal.webTileRef.uri)
     }
 }

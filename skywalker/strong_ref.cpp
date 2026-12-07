@@ -1,6 +1,7 @@
 // Copyright (C) 2026 Michel de Boer
 // License: GPLv3
 #include "strong_ref.h"
+#include <atproto/lib/at_uri.h>
 
 namespace Skywalker {
 
@@ -24,6 +25,11 @@ StrongRef::List StrongRef::makeList(const ATProto::ComATProtoRepo::StrongRef::Li
         refList.push_back(StrongRef(ref));
 
     return refList;
+}
+
+StrongRef StrongRef::makeStrongRef(const QString& uri, const QString& cid)
+{
+    return StrongRef{uri, cid};
 }
 
 ATProto::ComATProtoRepo::StrongRef::List StrongRef::toATProtoList(const List& strongRefs)
@@ -61,6 +67,19 @@ ATProto::ComATProtoRepo::StrongRef::SharedPtr StrongRef::getRef() const
     }
 
     return nullptr;
+}
+
+QString StrongRef::getAuthority() const
+{
+    if (!mRef)
+        return {};
+
+    const ATProto::ATUri atUri(mRef->mUri);
+
+    if (!atUri.isValid())
+        return {};
+
+    return atUri.getAuthority();
 }
 
 }
