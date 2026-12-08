@@ -173,7 +173,7 @@ QByteArray WebTileServer::tileOrigin(const QString& id) const
 QHttpHeaders WebTileServer::tileHeaders(const QString& id) const
 {
     QHttpHeaders h;
-    h.append("connection-allow-list:", "(response-origin)");
+    h.append("connection-allow-list", "(response-origin)");
     h.append("content-security-policy", tileCsp(id));
     h.append("referrer-policy", "no-referrer");
     h.append("x-content-type-options", "nosniff");

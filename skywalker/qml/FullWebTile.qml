@@ -9,7 +9,11 @@ SkyPage {
     property webtileview tileView
     property string tileId
     readonly property bool noSideBar: true
-    readonly property int closeTransition: StackView.Immediate
+    readonly property bool portrait: width < height
+    readonly property int reservedWidth: portrait ? 0 : pageHeader.width
+    readonly property int usableWidth: width - reservedWidth - guiSettings.horizontalMargin
+    readonly property int reservedHeight: (portrait ? pageHeader.height : 0) + ((tileView.description && portrait) ? guiSettings.appFontHeight * 3 + 10 : 0)
+    readonly property int usableHeight: height - reservedHeight - guiSettings.verticalMargin
 
     signal closed
 
@@ -18,17 +22,10 @@ SkyPage {
     height: parent.height
     background: Rectangle { color: guiSettings.fullScreenColor }
 
-    footer: Item {
-        width: parent.width
-        height: 0
-    }
-
     Row {
         id: pageHeader
-        anchors.left: parent.left
-        anchors.leftMargin: guiSettings.leftMargin
-        anchors.right: parent.right
-        anchors.rightMargin: guiSettings.rightMargin
+        x: guiSettings.leftMargin
+        width: portrait ? (parent.width - guiSettings.horizontalMargin) : Math.min((parent.width - guiSettings.horizontalMargin) / 3, 300)
         anchors.top: parent.top
         anchors.topMargin: guiSettings.headerMargin
 
@@ -43,6 +40,7 @@ SkyPage {
 
         AccessibleText {
             anchors.verticalCenter: backButton.verticalCenter
+            width: parent.width - backButton.width
             font.bold: true
             font.pointSize: guiSettings.scaledFont(10/8)
             color: "white"
@@ -55,8 +53,8 @@ SkyPage {
         readonly property size viewSize: getViewSize()
 
         id: webView
-        anchors.top: pageHeader.bottom
-        anchors.horizontalCenter: parent.horizontalCenter
+        x: portrait ? (parent.width - width) / 2 : pageHeader.x + pageHeader.width
+        y: portrait ? pageHeader.y + pageHeader.height : guiSettings.headerMargin
         width: viewSize.width
         height: viewSize.height
         visible: show
@@ -76,20 +74,16 @@ SkyPage {
     }
 
     BusyIndicator {
-        anchors.centerIn: parent
+        anchors.centerIn: webView
         running: webView.loading
     }
 
     Flickable {
         id: altFlick
-        anchors.left: parent.left
-        anchors.leftMargin: guiSettings.leftMargin
-        anchors.right: parent.right
-        anchors.rightMargin: guiSettings.rightMargin
-        anchors.top: webView.bottom
-        anchors.topMargin: 10
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: guiSettings.footerMargin
+        x: guiSettings.leftMargin
+        y: portrait ? webView.y + webView.height + 10 : pageHeader.y + pageHeader.height + 10
+        width: pageHeader.width
+        height: portrait ? usableHeight + reservedHeight - webView.height - 10 : usableHeight - pageHeader.height
         clip: true
         contentHeight: descriptionText.height
         flickableDirection: Flickable.VerticalFlick
@@ -144,24 +138,37 @@ SkyPage {
 
         let w = tileView.sizing.width
         let h = tileView.sizing.height
+        console.debug("Tile size start:", Qt.size(w, h), "Usable size:", Qt.size(usableWidth, usableHeight), "portrait:", portrait)
 
         if (w <= 0 || h <= 0) {
-            if (parent.width <= parent.height)
-                return Qt.size(parent.width, parent.height - 100)
-            else
-                return Qt.size(parent.width - 100, parent.height)
+            return Qt.size(usableWidth, usableHeight)
         }
 
         const ratio = h / w
+        const maxWidth = tileView.sizing.maxWidth > 0 ? tileView.sizing.maxWidth : usableWidth
+        const maxHeight = tileView.sizing.maxHeight > 0 ? tileView.sizing.maxHeight : usableHeight
 
-        if (parent.width <= parent.height) {
-            w = Math.min(w, parent.width)
-            h = w * ratio
+        if (usableWidth <= usableHeight) {
+            w = Math.min(maxWidth, usableWidth)
+            h = Math.ceil(w * ratio)
         } else {
-            h = Math.min(h, parent.height)
-            w = h / ratio
+            h = Math.min(maxHeight, usableHeight)
+            w = Math.ceil(h / ratio)
         }
 
+        if (h > usableHeight) {
+            const hfactor = usableHeight / h
+            h = usableHeight
+            w = w * hfactor
+        }
+
+        if (w > usableWidth) {
+            const wfactor = usableWidth / w
+            w = usableWidth
+            h = h * wfactor
+        }
+
+        console.debug("Tile size end:", Qt.size(w, h), "Usable size:", Qt.size(usableWidth, usableHeight), "portrait:", portrait)
         return Qt.size(w, h)
     }
 
