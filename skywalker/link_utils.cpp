@@ -4,6 +4,7 @@
 #include "at_regex.h"
 #include "share_utils.h"
 #include "skywalker.h"
+#include "lexicon/ing_dasl_masl.h"
 #include <atproto/lib/at_regex.h>
 #include <atproto/lib/tlds.h>
 #include <QRegularExpression>
@@ -201,6 +202,14 @@ void LinkUtils::openLink(const QString& link, const QString& containingText, con
             emit searchLink(searchFeed);
             return;
         }
+
+        const auto tileAtUri = isWebTileLink(link);
+
+        if (tileAtUri.isValid())
+        {
+            openWebTileLink(tileAtUri);
+            return;
+        }
     }
 
     const QUrl url(link);
@@ -266,6 +275,11 @@ void LinkUtils::openListLink(const ATProto::ATUri& atUri)
 void LinkUtils::openStarterPackLink(const ATProto::ATUri& atUri)
 {
     openLink(atUri, [this](const QString& uri){ emit starterPackLink(uri); });
+}
+
+void LinkUtils::openWebTileLink(const ATProto::ATUri& atUri)
+{
+    openLink(atUri, [this](const QString& uri){ emit webTileLink(StrongRef{uri, {}}); });
 }
 
 static bool isWebAppDomain(const QString& domain)
@@ -341,6 +355,34 @@ SearchFeed LinkUtils::isSearchLink(const QString& link)
     }
 
     return SearchFeed(q, options);
+}
+
+ATProto::ATUri LinkUtils::isWebTileLink(const QString& link)
+{
+    static const QRegularExpression tileHandleRE(
+        QString(R"(^https:\/\/mu.social\/(?<handle>%1)\/app\/(?<rkey>%2)$)").arg(
+            ATProto::ATRegex::HANDLE.pattern(),
+            ATProto::ATRegex::RKEY.pattern()));
+    static const QRegularExpression tileDidRE(
+        QString(R"(^https:\/\/mu.social\/(?<did>%1)\/app\/(?<rkey>%2)$)").arg(
+            ATProto::ATRegex::DID.pattern(),
+            ATProto::ATRegex::RKEY.pattern()));
+
+    auto match = tileHandleRE.match(link);
+
+    if (match.hasMatch())
+    {
+        ATProto::ATUri atUri{match.captured("handle"), ATProto::IngDaslMasl::Masl::TYPE, match.captured("rkey")};
+        atUri.setAuthorityIsHandle(true);
+        return atUri;
+    }
+
+    match = tileDidRE.match(link);
+
+    if (match.hasMatch())
+        return ATProto::ATUri{match.captured("did"), ATProto::IngDaslMasl::Masl::TYPE, match.captured("rkey")};
+
+    return {};
 }
 
 ATProto::ATUri LinkUtils::getPostUri(const QString& link)

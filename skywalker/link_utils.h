@@ -4,6 +4,7 @@
 #include "presence.h"
 #include "enums.h"
 #include "search_feed.h"
+#include "strong_ref.h"
 #include "wrapped_skywalker.h"
 #include <atproto/lib/at_uri.h>
 
@@ -41,6 +42,7 @@ signals:
     void feedLink(QString atUri);
     void listLink(QString atUri);
     void starterPackLink(QString atUri);
+    void webTileLink(StrongRef tileRef);
 
 private:
     void openLink(const ATProto::ATUri& atUri, const std::function<void(const QString& uri)>& openFun);
@@ -48,8 +50,10 @@ private:
     void openFeedLink(const ATProto::ATUri& atUri);
     void openListLink(const ATProto::ATUri& atUri);
     void openStarterPackLink(const ATProto::ATUri& atUri);
+    void openWebTileLink(const ATProto::ATUri& atUri);
     static QString isAuthorLink(const QString& link);
     static SearchFeed isSearchLink(const QString& link);
+    static ATProto::ATUri isWebTileLink(const QString& link);
     static ATProto::ATUri getPostUri(const QString& link);
     static ATProto::ATUri getFeedUri(const QString& link);
     static ATProto::ATUri getListUri(const QString& link);
