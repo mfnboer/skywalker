@@ -188,12 +188,13 @@ RoundCornerMask {
             }
         }
 
-        RowLayout {
+        Row {
+            id: cardFooter
             width: parent.width
 
             AccessibleText {
                 id: linkText
-                Layout.fillWidth: true
+                width: visible ? (parent.width - (rsvpGoingLoader.item ? rsvpGoingLoader.item.width : 0)) : 0
                 leftPadding: 5
                 rightPadding: 5
                 bottomPadding: 5
@@ -204,27 +205,44 @@ RoundCornerMask {
 
             // Web tile owner
             Loader {
-                Layout.fillWidth: true
+                id: webTileOwnerLoader
                 active: !webTileRef.isNull()
-                sourceComponent: RowLayout {
+
+                sourceComponent: Row {
+                    width: cardFooter.width
+
+                    Item {
+                        width: 5
+                        height: ownerItem.height + 5
+                    }
                     PostHeaderWithAvatar {
                         id: ownerItem
-                        Layout.fillWidth: true
-                        leftPadding: 5
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width - 34 - 15
                         userDid: card.userDid
                         author: webTileOwner
                     }
+                    Item {
+                        width: 5
+                        height: ownerItem.height + 5
+                    }
                     Image {
-                        Layout.preferredWidth: 34 * (sourceSize.width / sourceSize.height)
-                        Layout.preferredHeight: 34
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 34 * (sourceSize.width / sourceSize.height)
+                        height: 34
                         source: "/images/webtiles-logo.svg"
                         asynchronous: true
+                    }
+                    Item {
+                        width: 5
+                        height: ownerItem.height + 5
                     }
                 }
             }
 
             // atmo.rsvp going
             Loader {
+                id: rsvpGoingLoader
                 active: atmoRsvpEvent.rsvpsGoingDids.length > 0
                 sourceComponent: Row {
                     StackedAvatarRow {
