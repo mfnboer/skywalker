@@ -4,7 +4,6 @@
 #include "font_downloader.h"
 #include "http1_network_access_manager.h"
 #include "shared_image_provider.h"
-#include "sky_application.h"
 #include "skywalker.h"
 #include "temp_file_holder.h"
 #include <QFont>
@@ -13,6 +12,10 @@
 #include <QImageWriter>
 #include <QQmlApplicationEngine>
 #include <QtWebView>
+
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+#include <QQuickWebEngineProfile>
+#endif
 
 using namespace Qt::Literals::StringLiterals;
 
@@ -64,6 +67,13 @@ int main(int argc, char *argv[])
     QGuiApplication app(argc, argv);
     app.setOrganizationName(Skywalker::Skywalker::APP_NAME);
     app.setApplicationName(Skywalker::Skywalker::APP_NAME);
+
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+    // Make web tile storage non-persistent, so all data created by a tile
+    // is cleanup when the tile gets destroyed.
+    auto* profile = QQuickWebEngineProfile::defaultProfile();
+    profile->setOffTheRecord(true);
+#endif
 
     Skywalker::TempFileHolder::init();
     Skywalker::FontDownloader::initAppFonts();

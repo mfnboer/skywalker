@@ -64,6 +64,11 @@ void Utils::dismissEmojiPicker()
     }
 }
 
+void Utils::clearAllWebViewData()
+{
+    AndroidUtils::clearAllWebViewData();
+}
+
 void Utils::handleEmojiPicked(const QString& emoji)
 {
     sEmojiPickerShown = false;

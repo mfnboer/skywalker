@@ -16,6 +16,10 @@ include(FetchContent)
 find_package(Qt6 REQUIRED COMPONENTS Core Quick QuickControls2 Multimedia WebView)
 message(STATUS "QT version: ${Qt6Core_VERSION}")
 
+if (NOT ANDROID)
+    find_package(Qt6 REQUIRED COMPONENTS WebEngineQuick)
+endif()
+
 qt_standard_project_setup()
 
 add_compile_definitions(APP_VERSION="${APP_VERSION}")
@@ -127,6 +131,7 @@ qt_add_qml_module(appskywalker
         RESOURCES android/src/com/gmail/mfnboer/Translate.java
         RESOURCES android/src/com/gmail/mfnboer/EmojiPickerDialog.java
         RESOURCES android/src/com/gmail/mfnboer/SplashActivity.java
+        RESOURCES android/src/com/gmail/mfnboer/WebUtils.java
 )
 
 if (ANDROID)
@@ -187,6 +192,12 @@ target_link_libraries(appskywalker
     PRIVATE Qt6::Multimedia
     PRIVATE Qt6::WebView
 )
+
+if (NOT ANDROID)
+    target_link_libraries(appskywalker
+        PRIVATE Qt6::WebEngineQuick
+    )
+endif()
 
 include(GNUInstallDirs)
 install(TARGETS appskywalker

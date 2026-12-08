@@ -2098,8 +2098,13 @@ ApplicationWindow {
     function viewFullWebTile(tileRef) {
         let component = guiSettings.createComponent("FullWebTile.qml")
         let view = component.createObject(root, { tileRef: tileRef })
-        view.onClosed.connect(() => popStack(null, StackView.Immediate))
-        pushStack(view, StackView.Immediate)
+        view.onClosed.connect(() => {
+            popStack()
+
+            // NOTE: this assumes we only have 1 WebView instance at a time.
+            utils.clearAllWebViewData()
+        })
+        pushStack(view)
     }
 
     function viewFullImage(imageList, currentIndex, previewImage, closeCb) {

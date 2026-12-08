@@ -30,6 +30,8 @@ public:
     static void showEmojiPicker(QEnums::DisplayMode displayMode);
     static void dismissEmojiPicker();
 
+    static void clearAllWebViewData();
+
 private:
     static void setKeepScreenOn(bool keepOn);
 

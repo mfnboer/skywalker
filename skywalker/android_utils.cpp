@@ -215,4 +215,12 @@ void AndroidUtils::dismissEmojiPicker()
 #endif
 }
 
+void AndroidUtils::clearAllWebViewData()
+{
+    qDebug() << "Cleear all WebView data";
+#if defined(Q_OS_ANDROID)
+    QJniObject::callStaticMethod<void>("com/gmail/mfnboer/WebUtils", "clearAllWebViewData", "()V");
+#endif
+}
+
 }

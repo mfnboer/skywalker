@@ -59,7 +59,7 @@ SkyPage {
         anchors.horizontalCenter: parent.horizontalCenter
         width: viewSize.width
         height: viewSize.height
-        visible: show && altFlick.minimized
+        visible: show
 
         onLoadingChanged: (req) => {
             if (req.url !== tileServer.hostUrl(page.tileId)) {
@@ -81,15 +81,13 @@ SkyPage {
     }
 
     Flickable {
-        property bool minimized: true
-
         id: altFlick
         anchors.left: parent.left
         anchors.leftMargin: guiSettings.leftMargin
         anchors.right: parent.right
         anchors.rightMargin: guiSettings.rightMargin
-        anchors.top: minimized ? webView.bottom : pageHeader.bottom
-        anchors.topMargin: minimized ? 10 : 0
+        anchors.top: webView.bottom
+        anchors.topMargin: 10
         anchors.bottom: parent.bottom
         anchors.bottomMargin: guiSettings.footerMargin
         clip: true
@@ -107,6 +105,8 @@ SkyPage {
             altScrollBar.width = 4
         }
 
+        // Option to expand by clicking removed as it was very annoying when playing a game.
+        // You misclick and the text got expanded.
         AccessibleText {
             id: descriptionText
             width: parent.width
@@ -115,13 +115,6 @@ SkyPage {
             wrapMode: Text.Wrap
             color: "white"
             text: tileView.description
-
-            MouseArea {
-                width: parent.width
-                height: page.height - pageHeader.height - guiSettings.headerHeight - guiSettings.footerHeight
-                enabled: altFlick.contentHeight > altFlick.height || !altFlick.minimized
-                onClicked: altFlick.minimized = !altFlick.minimized
-            }
         }
     }
 
@@ -170,6 +163,11 @@ SkyPage {
         }
 
         return Qt.size(w, h)
+    }
+
+    // Catch the Android back button to propery close
+    function cancel() {
+        closed()
     }
 
     function setSystemBarsColor() {
