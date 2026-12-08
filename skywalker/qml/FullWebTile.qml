@@ -12,7 +12,8 @@ SkyPage {
     readonly property bool portrait: width < height
     readonly property int reservedWidth: portrait ? 0 : pageHeader.width
     readonly property int usableWidth: width - reservedWidth - guiSettings.horizontalMargin
-    readonly property int reservedHeight: (portrait ? pageHeader.height : 0) + ((tileView.description && portrait) ? guiSettings.appFontHeight * 3 + 10 : 0)
+    readonly property int reservedDescriptionHeight: guiSettings.appFontHeight * 3
+    readonly property int reservedHeight: (portrait ? pageHeader.height : 0) + ((tileView.description && portrait) ? reservedDescriptionHeight + 10 : 0)
     readonly property int usableHeight: height - reservedHeight - guiSettings.verticalMargin
 
     signal closed
@@ -25,9 +26,8 @@ SkyPage {
     Row {
         id: pageHeader
         x: guiSettings.leftMargin
+        y: guiSettings.headerMargin
         width: portrait ? (parent.width - guiSettings.horizontalMargin) : Math.min((parent.width - guiSettings.horizontalMargin) / 3, 300)
-        anchors.top: parent.top
-        anchors.topMargin: guiSettings.headerMargin
 
         SvgButton {
             id: backButton
@@ -83,7 +83,7 @@ SkyPage {
         x: guiSettings.leftMargin
         y: portrait ? webView.y + webView.height + 10 : pageHeader.y + pageHeader.height + 10
         width: pageHeader.width
-        height: portrait ? usableHeight + reservedHeight - webView.height - 10 : usableHeight - pageHeader.height
+        height: portrait ? usableHeight + reservedDescriptionHeight - webView.height - 10 : usableHeight - pageHeader.height - 10
         clip: true
         contentHeight: descriptionText.height
         flickableDirection: Flickable.VerticalFlick
@@ -138,15 +138,16 @@ SkyPage {
 
         let w = tileView.sizing.width
         let h = tileView.sizing.height
-        console.debug("Tile size start:", Qt.size(w, h), "Usable size:", Qt.size(usableWidth, usableHeight), "portrait:", portrait)
+        const maxWidth = tileView.sizing.maxWidth > 0 ? tileView.sizing.maxWidth : usableWidth
+        const maxHeight = tileView.sizing.maxHeight > 0 ? tileView.sizing.maxHeight : usableHeight
 
-        if (w <= 0 || h <= 0) {
-            return Qt.size(usableWidth, usableHeight)
+        if (w <= 0 || h <= 0 || [WebTileSizing.FIT_HEIGHT, WebTileSizing.FIT_WIDTH].includes(tileView.sizing.fit)) {
+            w = Math.min(maxWidth, usableWidth)
+            h = Math.min(maxHeight, usableHeight)
+            return Qt.size(w, h)
         }
 
         const ratio = h / w
-        const maxWidth = tileView.sizing.maxWidth > 0 ? tileView.sizing.maxWidth : usableWidth
-        const maxHeight = tileView.sizing.maxHeight > 0 ? tileView.sizing.maxHeight : usableHeight
 
         if (usableWidth <= usableHeight) {
             w = Math.min(maxWidth, usableWidth)
@@ -168,7 +169,6 @@ SkyPage {
             h = h * wfactor
         }
 
-        console.debug("Tile size end:", Qt.size(w, h), "Usable size:", Qt.size(usableWidth, usableHeight), "portrait:", portrait)
         return Qt.size(w, h)
     }
 

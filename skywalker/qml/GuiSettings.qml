@@ -15,8 +15,8 @@ Item {
     property int headerMargin: root.SafeArea.margins.top
     property int leftMargin: root.SafeArea.margins.left
     property int rightMargin: root.SafeArea.margins.right
-    property bool verticalMargin: footerMargin + headerMargin
-    property bool horizontalMargin: leftMargin + rightMargin
+    property int verticalMargin: footerMargin + headerMargin
+    property int horizontalMargin: leftMargin + rightMargin
 
     // Geometry
     readonly property int avatarSmallWidth: 24

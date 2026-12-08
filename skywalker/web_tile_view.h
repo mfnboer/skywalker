@@ -10,15 +10,35 @@ class WebTileSizing
     Q_GADGET
     Q_PROPERTY(int width READ getWidth FINAL)
     Q_PROPERTY(int height READ getHeight FINAL)
+    Q_PROPERTY(int minWidth READ getMinWidth FINAL)
+    Q_PROPERTY(int minHeight READ getMinHeight FINAL)
+    Q_PROPERTY(int maxWidth READ getMaxWidth FINAL)
+    Q_PROPERTY(int maxHeight READ getMaxHeight FINAL)
+    Q_PROPERTY(Fit fit READ getFit FINAL)
     QML_VALUE_TYPE(webtilesizing)
 
 public:
+    enum Fit
+    {
+        FIT_NONE = (int)ATProto::IngDaslMasl::SizingFitEnum::NONE,
+        FIT_WIDTH = (int)ATProto::IngDaslMasl::SizingFitEnum::WIDTH,
+        FIT_HEIGHT = (int)ATProto::IngDaslMasl::SizingFitEnum::HEIGHT,
+        FIT_BOTH = (int)ATProto::IngDaslMasl::SizingFitEnum::BOTH,
+        FIT_UNKNOWN = (int)ATProto::IngDaslMasl::SizingFitEnum::UNKNOWN
+    };
+    Q_ENUM(Fit)
+
     WebTileSizing() = default;
     explicit WebTileSizing(const ATProto::IngDaslMasl::Sizing::SharedPtr& sizing);
 
     Q_INVOKABLE bool isNull() const { return mSizing == nullptr; }
     int getWidth() const { return (mSizing && mSizing->mWidth) ? *mSizing->mWidth : -1; }
     int getHeight() const { return (mSizing && mSizing->mHeight) ? *mSizing->mHeight : -1; }
+    int getMinWidth() const { return (mSizing && mSizing->mMinWidth) ? *mSizing->mMinWidth : -1; }
+    int getMinHeight() const { return (mSizing && mSizing->mMinHeight) ? *mSizing->mMinHeight : -1; }
+    int getMaxWidth() const { return (mSizing && mSizing->mMaxWidth) ? *mSizing->mMaxWidth : -1; }
+    int getMaxHeight() const { return (mSizing && mSizing->mMaxHeight) ? *mSizing->mMaxHeight : -1; }
+    Fit getFit() const { return (mSizing && mSizing->mFit) ? (Fit)mSizing->mFit->value() : Fit::FIT_NONE; }
 
 private:
     ATProto::IngDaslMasl::Sizing::SharedPtr mSizing;
@@ -46,5 +66,12 @@ public:
 private:
     ATProto::IngDaslMasl::Tile::SharedPtr mTile;
 };
+
+namespace WebTileSizingForeign
+{
+    Q_NAMESPACE
+    QML_FOREIGN_NAMESPACE(WebTileSizing)
+    QML_NAMED_ELEMENT(WebTileSizing)
+}
 
 }
