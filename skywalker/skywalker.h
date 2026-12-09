@@ -3,6 +3,11 @@
 #pragma once
 #include "anniversary.h"
 #include "author_list_model.h"
+
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+#include "desktop_notifier.h"
+#endif
+
 #include "draft_posts_model.h"
 #include "edit_user_preferences.h"
 #include "favorite_feeds.h"
@@ -499,6 +504,11 @@ private:
     std::unique_ptr<EditUserPreferences> mEditUserPreferences;
     UserSettings mUserSettings;
     SessionManager mSessionManager;
+
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+    DesktopNotifier mDesktopNotifier;
+#endif
+
     ListStore mContentFilterPolicies;
     ContentFilter mContentFilter;
     ContentFilterShowAll mContentFilterShowAll;

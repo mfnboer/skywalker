@@ -5,6 +5,11 @@ set(CMAKE_AUTORCC ON)
 include(FetchContent)
 find_package(Qt6 REQUIRED COMPONENTS Core Quick QuickControls2 Svg HttpServer)
 
+if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    find_package(Qt6Keychain REQUIRED)
+    find_package(Qt6 REQUIRED COMPONENTS DBus)
+endif()
+
 if (ANDROID AND Qt6Core_VERSION VERSION_GREATER_EQUAL 6.9.0)
     find_package(Qt6 REQUIRED COMPONENTS CorePrivate)
 endif()
@@ -883,6 +888,18 @@ target_link_libraries(libskywalker
     PRIVATE Qt6::Svg
     PRIVATE Qt6::HttpServer
 )
+
+if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    target_link_libraries(libskywalker
+        PRIVATE Qt6Keychain::Qt6Keychain
+        PRIVATE Qt6::DBus
+    )
+
+    target_sources(libskywalker PRIVATE
+        desktop_notifier.h
+        desktop_notifier.cpp
+    )
+endif()
 
 if (NOT ANDROID)
     if (ENABLE_TEST_COVERAGE)
