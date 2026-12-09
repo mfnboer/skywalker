@@ -59,7 +59,8 @@ int main(int argc, char *argv[])
 #else
     QGuiApplication app(argc, argv);
 #endif
-#ifdef Q_OS_LINUX
+
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     // The Qt default of 3 lines per wheel notch is slow. SKYWALKER_WHEEL_LINES overrides it.
     app.styleHints()->setWheelScrollLines(qEnvironmentVariableIntValue("SKYWALKER_WHEEL_LINES", nullptr) > 0 ?
         qEnvironmentVariableIntValue("SKYWALKER_WHEEL_LINES") : 3);

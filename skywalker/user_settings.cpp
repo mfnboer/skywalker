@@ -11,7 +11,7 @@
 #include <atproto/lib/client.h>
 #include <QUuid>
 
-#ifdef Q_OS_LINUX
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 #include <qt6keychain/keychain.h>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -26,17 +26,19 @@ namespace Skywalker {
 
 using namespace std::chrono_literals;
 
-#ifndef Q_OS_LINUX
+#if defined(Q_OS_ANDROID)
 static constexpr char const* KEY_ALIAS_PASSWORD = "SkywalkerPass";
-#endif
+#else
 static constexpr char const* KEYCHAIN_SERVICE = "Skywalker";
+#endif
 
-#ifdef Q_OS_LINUX
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 static QString tokensKeychainKey(const QString& did)
 {
     return did + "/tokens";
 }
 #endif
+
 static constexpr double DEFAULT_FONT_SCALE = 1.0;
 
 static constexpr char const* VALUE_TYPE_NULL = "Null";
@@ -66,7 +68,7 @@ UserSettings::UserSettings(QObject* parent) :
 {
     qDebug() << "Settings:" << mSettings.fileName();
     mSettings.setObjectName("UserSettings");
-#ifndef Q_OS_LINUX
+#if defined(Q_OS_ANDROID)
     mEncryption.init(KEY_ALIAS_PASSWORD);
 #endif
     cleanup();
@@ -78,7 +80,7 @@ UserSettings::UserSettings(const QString& fileName, QObject* parent) :
 {
     qDebug() << "Settings:" << mSettings.fileName();
     mSettings.setObjectName("UserSettings");
-#ifndef Q_OS_LINUX
+#if defined(Q_OS_ANDROID)
     mEncryption.init(KEY_ALIAS_PASSWORD);
 #endif
     cleanup();
@@ -87,7 +89,7 @@ UserSettings::UserSettings(const QString& fileName, QObject* parent) :
 std::function<void(const QString& access, const QString& refresh)> UserSettings::getTokenSetter(const QString& did)
 {
     return [this, did](const QString& access, const QString& refresh) {
-#ifdef Q_OS_LINUX
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
         // Called from the network thread. The keyring jobs and token cache must be used
         // from the thread that owns this object.
         QMetaObject::invokeMethod(this, [this, did, access, refresh]{ saveTokens(did, access, refresh); });
@@ -506,7 +508,7 @@ void UserSettings::setRememberPassword(const QString& did, bool enable)
     if (!enable)
     {
         mSettings.remove(key(did, "password"));
-#ifdef Q_OS_LINUX
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
         deletePassword(did);
 #endif
     }
@@ -527,7 +529,7 @@ void UserSettings::savePassword(const QString& did, const QString& password)
         return;
     }
 
-#ifdef Q_OS_LINUX
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     mSettings.remove(key(did, "password"));
     auto* job = new QKeychain::WritePasswordJob(KEYCHAIN_SERVICE, this);
     job->setKey(did);
@@ -561,7 +563,7 @@ void UserSettings::getPasswordAsync(const QString& did, PasswordCallback callbac
         return;
     }
 
-#ifdef Q_OS_LINUX
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     readPassword(did, std::move(callback));
 #else
     const QByteArray encryptedPassword = mSettings.value(key(did, "password")).toByteArray();
@@ -585,7 +587,7 @@ void UserSettings::requestPassword(const QString& did)
 
 void UserSettings::deletePassword(const QString& did)
 {
-#ifdef Q_OS_LINUX
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     auto* job = new QKeychain::DeletePasswordJob(KEYCHAIN_SERVICE, this);
     job->setKey(did);
     connect(job, &QKeychain::Job::finished, this, [this, did](QKeychain::Job* finishedJob) {
@@ -606,7 +608,7 @@ void UserSettings::deletePassword(const QString& did)
 
 void UserSettings::readPassword(const QString& did, PasswordCallback callback)
 {
-#ifdef Q_OS_LINUX
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     mSettings.remove(key(did, "password"));
     auto* job = new QKeychain::ReadPasswordJob(KEYCHAIN_SERVICE, this);
     job->setKey(did);
@@ -855,7 +857,7 @@ QString UserSettings::getDefaultServiceModeration() const
 
 UserSettings::Tokens UserSettings::getTokens(const QString& did) const
 {
-#ifdef Q_OS_LINUX
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     // Loading may migrate tokens, which modifies the settings.
     return const_cast<UserSettings*>(this)->loadTokens(did);
 #else
@@ -866,7 +868,7 @@ UserSettings::Tokens UserSettings::getTokens(const QString& did) const
 
 void UserSettings::setTokens(const QString& did, const QString& access, const QString& refresh)
 {
-#ifdef Q_OS_LINUX
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     mTokenCache[did] = { access, refresh };
 
     if (mKeyringTokensUnavailable)
@@ -890,7 +892,7 @@ void UserSettings::removeTokens(const QString& did)
     mSettings.remove(key(did, "access"));
     mSettings.remove(key(did, "refresh"));
 
-#ifdef Q_OS_LINUX
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     mTokenCache[did] = {};
     mTokenWritesDirty.erase(did);
 
@@ -908,7 +910,7 @@ void UserSettings::removeTokens(const QString& did)
 #endif
 }
 
-#ifdef Q_OS_LINUX
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 UserSettings::Tokens UserSettings::loadTokens(const QString& did)
 {
     if (const auto it = mTokenCache.find(did); it != mTokenCache.end())
@@ -1038,7 +1040,7 @@ void UserSettings::flushTokenWrites()
 
 UserSettings::~UserSettings()
 {
-#ifdef Q_OS_LINUX
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     flushTokenWrites();
 #endif
 }

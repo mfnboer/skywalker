@@ -1,15 +1,17 @@
 // Copyright (C) 2026 Michel de Boer
 // License: GPLv3
 #include "oauth_controller.h"
+
 #ifdef Q_OS_ANDROID
 #include "jni_callback.h"
 #else
 #include "file_utils.h"
 #endif
+
 #include <atproto/lib/oauth.h>
 #include <QTcpServer>
 
-#ifdef Q_OS_LINUX
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 #include <QEventLoop>
 #include <QRandomGenerator>
 #include <qt6keychain/keychain.h>
@@ -223,7 +225,7 @@ QString OAuthController::getKeyStorageFilename(const QString& did)
 
 static constexpr char const* LEGACY_PASS_PHRASE = "Rage! Rage! Against the dying of the light.";
 
-#ifdef Q_OS_LINUX
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 static constexpr char const* KEYCHAIN_SERVICE = "Skywalker";
 static constexpr char const* DPOP_PASS_PHRASE_KEY = "dpop-key-passphrase";
 
@@ -258,7 +260,7 @@ static QString createDpopKeyPassPhrase()
 
 QString OAuthController::getDpopKeyPassPhrase()
 {
-#ifdef Q_OS_LINUX
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     static QString passPhrase;
     static bool keyringUnavailable = false;
 

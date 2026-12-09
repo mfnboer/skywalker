@@ -66,7 +66,7 @@ public:
 signals:
     void activeSessionExpired(const QString& msg);
     void totalUnreadNotificationCountChanged(int count);
-#ifdef Q_OS_LINUX
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     void newNotificationsReceived(const QString& did, int count);
 #endif
     void activeUserUnreadNotificationCountChanged();
@@ -88,7 +88,7 @@ private:
 
         int mUnreadNotificationCount = 0;
         int mUnreadExtraCount = 0;
-#ifdef Q_OS_LINUX
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
         bool mHasUnreadCount = false;
 #endif
         QTimer mRefreshNotificationInitialDelayTimer;

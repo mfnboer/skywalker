@@ -531,12 +531,13 @@ void SessionManager::setUnreadNotificationCount(const QString& did, int unread)
     if (!session)
         return;
 
-#ifdef Q_OS_LINUX
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     // Do not notify for notifications that were already there when starting.
     const int previousUnread = session->mUnreadNotificationCount - session->mUnreadExtraCount;
     const bool notify = session->mHasUnreadCount && unread > previousUnread;
     session->mHasUnreadCount = true;
 #endif
+
     session->mUnreadNotificationCount = unread + session->mUnreadExtraCount;
 
     if (session->mNonActiveUser)
@@ -547,7 +548,7 @@ void SessionManager::setUnreadNotificationCount(const QString& did, int unread)
     const int totalUnread = getTotalUnreadNotificationCount();
     emit totalUnreadNotificationCountChanged(totalUnread);
 
-#ifdef Q_OS_LINUX
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     if (notify)
         emit newNotificationsReceived(did, unread - previousUnread);
 #endif

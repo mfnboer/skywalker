@@ -709,7 +709,7 @@ private:
     QSettings mSettings;
     PasswordEncryption mEncryption;
 
-#ifdef Q_OS_LINUX
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     Tokens loadTokens(const QString& did);
     void writeTokensToKeyring(const QString& did);
     void moveTokensToSettings(const QString& did);

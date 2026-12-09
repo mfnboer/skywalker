@@ -112,7 +112,8 @@ Skywalker::Skywalker(QObject* parent) :
         });
     connect(&mSessionManager, &SessionManager::totalUnreadNotificationCountChanged, this,
         [this](int unread){ setUnreadNotificationCount(unread); });
-#ifdef Q_OS_LINUX
+
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     connect(&mSessionManager, &SessionManager::newNotificationsReceived, this,
         [this](const QString& did, int count){
             mDesktopNotifier.notifyNew(
