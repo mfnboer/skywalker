@@ -354,6 +354,12 @@ public:
     };
     Q_ENUM(StarterPackType)
 
+    enum WebTileType
+    {
+        WEB_TILE_TYPE_INSTALLED
+    };
+    Q_ENUM(WebTileType)
+
     enum TripleBool
     {
         TRIPLE_BOOL_UNKNOWN,

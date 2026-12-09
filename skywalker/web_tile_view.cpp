@@ -41,4 +41,10 @@ ATProto::IngDaslMasl::Resource::SharedPtr WebTileView::getResource(const QString
     return mTile->mResources.at(path);
 }
 
+WebTileRootView::WebTileRootView(const QString& uri, const ATProto::IngDaslMasl::Masl::SharedPtr& root) :
+    mUri(uri),
+    mRoot(root)
+{
+}
+
 }

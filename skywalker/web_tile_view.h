@@ -92,6 +92,30 @@ private:
     ATProto::IngDaslMasl::Tile::SharedPtr mTile;
 };
 
+class WebTileRootView
+{
+    Q_GADGET
+    Q_PROPERTY(QString uri READ getUri FINAL)
+    Q_PROPERTY(QString cid READ getCid FINAL)
+    Q_PROPERTY(WebTileView tile READ getTile FINAL)
+    Q_PROPERTY(QDateTime createdAt READ getCreatedAt FINAL)
+    QML_VALUE_TYPE(webtileview)
+
+public:
+    WebTileRootView() = default;
+    WebTileRootView(const QString& uri, const ATProto::IngDaslMasl::Masl::SharedPtr& root);
+
+    Q_INVOKABLE bool isNull() const { return mRoot == nullptr; }
+    QString getUri() const { return mUri; }
+    QString getCid() const { return mRoot ? mRoot->mCid : ""; }
+    WebTileView getTile() const { return mRoot ? WebTileView{mRoot->mTile} : WebTileView{}; }
+    QDateTime getCreatedAt() const { return mRoot ? mRoot->mCreatedAt : QDateTime{}; }
+
+private:
+    QString mUri;
+    ATProto::IngDaslMasl::Masl::SharedPtr mRoot;
+};
+
 namespace WebTileSizingForeign
 {
     Q_NAMESPACE

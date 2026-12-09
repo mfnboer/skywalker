@@ -697,10 +697,10 @@ void LinkCardReader::getWebTileLinkCard(const QUrl& url, const ATProto::ATUri& t
     if (!bskyClient())
         return;
 
-    mWebTileServer = std::make_unique<WebTileServer>(this);
-    mWebTileServer->setSkywalker(mSkywalker);
+    mWebTileUtils = std::make_unique<WebTileUtils>(this);
+    mWebTileUtils->setSkywalker(mSkywalker);
 
-    mWebTileServer->getTileRecord(tileAtUri.toString(),
+    mWebTileUtils->getTileRecord(tileAtUri.toString(),
         [this, presence=getPresence(), url](const ATProto::ATUri& atUri, ATProto::IngDaslMasl::Masl::SharedPtr tileRecord){
             if (!presence)
                 return;
@@ -748,9 +748,7 @@ void LinkCardReader::getWebTileLinkCard(const QUrl& url, const ATProto::ATUri& t
                 return;
 
             auto imgUrl = QString("%1/xrpc/com.atproto.sync.getBlob?did=%2&cid=%3")
-                              .arg(pds)
-                              .arg(tileAtUri.getAuthority())
-                              .arg(resource->mSrc->mRefLink);
+                              .arg(pds, tileAtUri.getAuthority(), resource->mSrc->mRefLink);
             qDebug() << "Web tile card image:" << imgUrl;
             auto* card = makeLinkCard(url.toString(), tileView.getName(), tileView.getDescription(), imgUrl);
             emit linkCard(card);

@@ -101,4 +101,13 @@ Masl::SharedPtr Masl::fromJson(const QJsonObject& json)
     return masl;
 }
 
+Install::SharedPtr Install::fromJson(const QJsonObject& json)
+{
+    auto install = std::make_shared<Install>();
+    XJsonObject xjson(json);
+    install->mCreatedAt = xjson.getRequiredDateTime("createdAt");
+    install->mSubject = xjson.getRequiredObject<ComATProtoRepo::StrongRef>("subject");
+    return install;
+}
+
 }

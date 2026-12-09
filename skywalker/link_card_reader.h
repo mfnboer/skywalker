@@ -6,7 +6,8 @@
 #include "presence.h"
 #include "profile.h"
 #include "tenor_gif.h"
-#include "web_tile_server.h"
+#include "web_tile_utils.h"
+#include "web_tile_view.h"
 #include "wrapped_skywalker.h"
 
 #include <QCache>
@@ -77,7 +78,7 @@ private:
     bool mCookieSaveControl = false;
     GifUtils mGifUtils;
     QString mAcceptLanguage;
-    std::unique_ptr<WebTileServer> mWebTileServer;
+    std::unique_ptr<WebTileUtils> mWebTileUtils;
 };
 
 }

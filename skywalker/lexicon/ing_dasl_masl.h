@@ -2,6 +2,7 @@
 // License: GPLv3
 #pragma once
 #include <atproto/lib/string_enum.h>
+#include <atproto/lib/lexicon/com_atproto_repo.h>
 #include <atproto/lib/lexicon/lexicon.h>
 #include <QDateTime>
 #include <QJsonDocument>
@@ -91,8 +92,21 @@ struct Masl
     QDateTime mCreatedAt;
 
     using SharedPtr = std::shared_ptr<Masl>;
+    using List = std::vector<SharedPtr>;
     static SharedPtr fromJson(const QJsonObject& json);
     static constexpr char const* TYPE = "ing.dasl.masl";
+};
+
+// ing.dasl.install
+struct Install
+{
+    QDateTime mCreatedAt;
+    ComATProtoRepo::StrongRef::SharedPtr mSubject;
+
+    using SharedPtr = std::shared_ptr<Install>;
+    using List = std::vector<SharedPtr>;
+    static SharedPtr fromJson(const QJsonObject& json);
+    static constexpr char const* TYPE = "ing.dasl.install";
 };
 
 }

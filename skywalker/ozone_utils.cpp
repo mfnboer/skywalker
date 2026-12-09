@@ -453,7 +453,6 @@ void OzoneUtils::getReportList(int modelId, int limit, int maxPages, int minEntr
 
             auto* model = mSkywalker->getOzoneReportListModel(modelId);
 
-
             if (!model)
                 return; // user has closed the view
 

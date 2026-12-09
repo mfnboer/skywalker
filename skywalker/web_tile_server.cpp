@@ -105,54 +105,10 @@ bool WebTileServer::start()
     return true;
 }
 
-void WebTileServer::getTileRecord(const QString& tileUri, const TileRecordCb& successCb, const ErrorCb& errorCb)
-{
-    qDebug() << "Get tile record:" << tileUri;
-    ATProto::ATUri tileAtUri{tileUri};
-
-    if (!tileAtUri.isValid())
-    {
-        qWarning() << "Invalid tile uri:" << tileUri;
-        emit addTileFailed(tileUri, QString("Invalid tile uri: %1").arg(tileUri));
-        return;
-    }
-
-    if (!tileAtUri.authorityIsHandle())
-    {
-        getTileRecordContinue(tileUri, tileAtUri, successCb, errorCb);
-        return;
-    }
-
-    bskyClient()->resolveHandle(tileAtUri.getAuthority(),
-        [this, presence=getPresence(), tileUri, tileAtUri, successCb, errorCb](auto output){
-            if (!presence)
-                return;
-
-            auto newAtUri = tileAtUri;
-            newAtUri.setAuthority(output->mDid);
-            newAtUri.setAuthorityIsHandle(false);
-            getTileRecordContinue(tileUri, newAtUri, successCb, errorCb);
-        },
-        errorCb);
-}
-
-void WebTileServer::getTileRecordContinue(const QString& tileUri, const ATProto::ATUri& tileAtUri, const TileRecordCb& successCb, const ErrorCb& errorCb)
-{
-    // NOTE: We do not pass the CID of the tile. This allows for updated tiles.
-    repoMaster()->getRecord<ATProto::IngDaslMasl::Masl>(tileAtUri.getAuthority(), tileAtUri.getRkey(), {},
-        [tileUri, tileAtUri, successCb](auto record){
-            qDebug() << "Got tile record:" << tileUri << "name:" << record->mEntity->mTile->mName;
-
-            if (successCb)
-                successCb(tileAtUri, record->mEntity);
-        },
-        errorCb);
-}
-
 void WebTileServer::addTile(const QString& tileUri)
 {
     qDebug() << "Add tile:" << tileUri;
-    getTileRecord(tileUri,
+    webTileUtils()->getTileRecord(tileUri,
         [this, presence=getPresence(), tileUri](const ATProto::ATUri& tileAtUri, ATProto::IngDaslMasl::Masl::SharedPtr tileRecord){
             if (!presence)
                 return;
@@ -408,12 +364,15 @@ ATProto::IngDaslMasl::Resource::SharedPtr WebTileServer::getResource(const WebTi
     return resource;
 }
 
-ATProto::RepoMaster* WebTileServer::repoMaster()
+WebTileUtils* WebTileServer::webTileUtils()
 {
-    if (!mRepoMaster)
-        mRepoMaster = std::make_unique<ATProto::RepoMaster>(*bskyClient());
+    if (!mWebTileUtils)
+    {
+        mWebTileUtils = std::make_unique<WebTileUtils>(this);
+        mWebTileUtils->setSkywalker(mSkywalker);
+    }
 
-    return mRepoMaster.get();
+    return mWebTileUtils.get();
 }
 
 }
