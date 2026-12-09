@@ -20,6 +20,9 @@ class WebTileServer : public WrappedSkywalker, public Presence
     QML_ELEMENT
 
 public:
+    // tileAtUri has a DID as authority
+    using TileRecordCb = std::function<void(const ATProto::ATUri& tileAtUri, ATProto::IngDaslMasl::Masl::SharedPtr)>;
+
     using ErrorCb = std::function<void(const QString& error, const QString& msg)>;
 
     struct WebTile
@@ -36,6 +39,8 @@ public:
     Q_INVOKABLE WebTileView getWebTileView(const QString& id) const;
     Q_INVOKABLE QUrl hostUrl(const QString& id) const;
 
+    void getTileRecord(const QString& tileUri, const TileRecordCb& successCb, const ErrorCb& errorCb);
+
 signals:
     // clazy:excludeall=fully-qualified-moc-types
     void addTileOk(QString tileUri, QString id);
@@ -45,7 +50,8 @@ private:
     using TileSourceCb = std::function<void(QByteArray source, QString contentType)>;
 
     // tileAtUri has a DID, whereas tileUri may have a handle as authority
-    void addTileContinue(const QString& tileUri, const ATProto::ATUri& tileAtUri);
+    void getTileRecordContinue(const QString& tileUri, const ATProto::ATUri& tileAtUri, const TileRecordCb& successCb, const ErrorCb& errorCb);
+
     void getTileSource(const QString& tileId, const QString& path,
                        const TileSourceCb& successCb, const ErrorCb& errorCb);
     const WebTile* getWebTile(const QString& tileId) const;

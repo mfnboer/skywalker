@@ -44,6 +44,27 @@ private:
     ATProto::IngDaslMasl::Sizing::SharedPtr mSizing;
 };
 
+class WebTileScreenShot
+{
+    Q_GADGET
+    QML_VALUE_TYPE(webtilescreenshot)
+
+public:
+    using List = QList<WebTileScreenShot>;
+    static List makeList(const ATProto::IngDaslMasl::ScreenShot::List& list);
+
+    WebTileScreenShot() = default;
+    explicit WebTileScreenShot(const ATProto::IngDaslMasl::ScreenShot::SharedPtr& screenshot);
+
+    Q_INVOKABLE bool isNull() const { return mScreenShot == nullptr; }
+    QString getSource() const { return mScreenShot ? mScreenShot->mSrc : ""; }
+    QString getSizes() const { return (mScreenShot && mScreenShot->mSizes) ? *mScreenShot->mSizes : ""; }
+    QString getLabel() const { return (mScreenShot && mScreenShot->mLabel) ? *mScreenShot->mLabel : ""; }
+
+private:
+    ATProto::IngDaslMasl::ScreenShot::SharedPtr mScreenShot;
+};
+
 class WebTileView
 {
     Q_GADGET
@@ -51,6 +72,7 @@ class WebTileView
     Q_PROPERTY(QString description READ getDescription FINAL)
     Q_PROPERTY(QString backgroundColor READ getBackgroundColor FINAL)
     Q_PROPERTY(WebTileSizing sizing READ getSizing FINAL)
+    Q_PROPERTY(WebTileScreenShot::List screenShots READ getScreenShots FINAL)
     QML_VALUE_TYPE(webtileview)
 
 public:
@@ -62,6 +84,9 @@ public:
     QString getDescription() const { return (mTile && mTile->mDescription) ? *mTile->mDescription : ""; }
     QString getBackgroundColor() const { return (mTile && mTile->mBackgroundColor) ? *mTile->mBackgroundColor : ""; }
     WebTileSizing getSizing() const { return mTile ? WebTileSizing{mTile->mSizing} : WebTileSizing{}; }
+    WebTileScreenShot::List getScreenShots() const { return mTile ? WebTileScreenShot::makeList(mTile->mScreenShots) : WebTileScreenShot::List{}; }
+
+    ATProto::IngDaslMasl::Resource::SharedPtr getResource(const QString& path) const;
 
 private:
     ATProto::IngDaslMasl::Tile::SharedPtr mTile;

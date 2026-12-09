@@ -9,9 +9,36 @@ WebTileSizing::WebTileSizing(const ATProto::IngDaslMasl::Sizing::SharedPtr& sizi
 {
 }
 
+WebTileScreenShot::WebTileScreenShot(const ATProto::IngDaslMasl::ScreenShot::SharedPtr& screenshot) :
+    mScreenShot(screenshot)
+{
+}
+
+WebTileScreenShot::List WebTileScreenShot::makeList(const ATProto::IngDaslMasl::ScreenShot::List& list)
+{
+    WebTileScreenShot::List result;
+    result.reserve(list.size());
+
+    for (const auto& screenShot : list)
+        result.push_back(WebTileScreenShot{screenShot});
+
+    return result;
+}
+
 WebTileView::WebTileView(const ATProto::IngDaslMasl::Tile::SharedPtr& tile) :
     mTile(tile)
 {
+}
+
+ATProto::IngDaslMasl::Resource::SharedPtr WebTileView::getResource(const QString& path) const
+{
+    if (!mTile)
+        return nullptr;
+
+    if (!mTile->mResources.contains(path))
+        return nullptr;
+
+    return mTile->mResources.at(path);
 }
 
 }

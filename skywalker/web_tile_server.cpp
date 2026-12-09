@@ -105,10 +105,9 @@ bool WebTileServer::start()
     return true;
 }
 
-void WebTileServer::addTile(const QString& tileUri)
+void WebTileServer::getTileRecord(const QString& tileUri, const TileRecordCb& successCb, const ErrorCb& errorCb)
 {
-    qDebug() << "Add tile:" << tileUri;
-
+    qDebug() << "Get tile record:" << tileUri;
     ATProto::ATUri tileAtUri{tileUri};
 
     if (!tileAtUri.isValid())
@@ -120,34 +119,41 @@ void WebTileServer::addTile(const QString& tileUri)
 
     if (!tileAtUri.authorityIsHandle())
     {
-        addTileContinue(tileUri, tileAtUri);
+        getTileRecordContinue(tileUri, tileAtUri, successCb, errorCb);
         return;
     }
 
     bskyClient()->resolveHandle(tileAtUri.getAuthority(),
-        [this, presence=getPresence(), tileUri, tileAtUri](auto output){
+        [this, presence=getPresence(), tileUri, tileAtUri, successCb, errorCb](auto output){
             if (!presence)
                 return;
 
             auto newAtUri = tileAtUri;
             newAtUri.setAuthority(output->mDid);
             newAtUri.setAuthorityIsHandle(false);
-            addTileContinue(tileUri, newAtUri);
+            getTileRecordContinue(tileUri, newAtUri, successCb, errorCb);
         },
-        [this, presence=getPresence(), tileUri](const QString& error, const QString& msg){
-            if (!presence)
-                return;
-
-            qWarning() << "Failed to resolve handle:" << tileUri << "error:" << error << "-" << msg;
-            emit addTileFailed(tileUri, msg);
-        });
+        errorCb);
 }
 
-void WebTileServer::addTileContinue(const QString& tileUri, const ATProto::ATUri& tileAtUri)
+void WebTileServer::getTileRecordContinue(const QString& tileUri, const ATProto::ATUri& tileAtUri, const TileRecordCb& successCb, const ErrorCb& errorCb)
 {
     // NOTE: We do not pass the CID of the tile. This allows for updated tiles.
     repoMaster()->getRecord<ATProto::IngDaslMasl::Masl>(tileAtUri.getAuthority(), tileAtUri.getRkey(), {},
-        [this, presence=getPresence(), tileUri, tileAtUri](auto record){
+        [tileUri, tileAtUri, successCb](auto record){
+            qDebug() << "Got tile record:" << tileUri << "name:" << record->mEntity->mTile->mName;
+
+            if (successCb)
+                successCb(tileAtUri, record->mEntity);
+        },
+        errorCb);
+}
+
+void WebTileServer::addTile(const QString& tileUri)
+{
+    qDebug() << "Add tile:" << tileUri;
+    getTileRecord(tileUri,
+        [this, presence=getPresence(), tileUri](const ATProto::ATUri& tileAtUri, ATProto::IngDaslMasl::Masl::SharedPtr tileRecord){
             if (!presence)
                 return;
 
@@ -155,8 +161,8 @@ void WebTileServer::addTileContinue(const QString& tileUri, const ATProto::ATUri
             QRandomGenerator::system()->fillRange(reinterpret_cast<quint32*>(rnd.data()), 4);
             const QString id = QString::fromLatin1(rnd.toHex());
 
-            mWebTiles.insert({id, WebTile{record->mEntity->mTile, tileAtUri.toString()}});
-            qDebug() << "Added tile:" << tileUri << "name:" << record->mEntity->mTile->mName << "id:" << id;
+            mWebTiles.insert({id, WebTile{tileRecord->mTile, tileAtUri.toString()}});
+            qDebug() << "Added tile:" << tileUri << "name:" << tileRecord->mTile->mName << "id:" << id;
             emit addTileOk(tileUri, id);
         },
         [this, presence=getPresence(), tileUri](const QString& error, const QString& msg){
