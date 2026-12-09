@@ -1,6 +1,7 @@
 // Copyright (C) 2023 Michel de Boer
 // License: GPLv3
 #include "external_view.h"
+#include "link_utils.h"
 #include "record_with_media_view.h"
 #include "video_view.h"
 
@@ -169,7 +170,8 @@ ExternalView::Ptr RecordWithMediaView::getExternalView() const
     }
 
     const auto& external = std::get<ATProto::AppBskyEmbed::ExternalView::SharedPtr>(mView->mMedia)->mExternal;
-    return std::make_unique<ExternalView>(external, mAtmoRsvpEventRecord, tileRef);
+    const QString tileUri = tileRef ? tileRef->mUri : LinkUtils::isWebTileLink(external->mUri).toString();
+    return std::make_unique<ExternalView>(external, mAtmoRsvpEventRecord, tileUri);
 }
 
 }

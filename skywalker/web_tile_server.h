@@ -2,7 +2,6 @@
 // License: GPLv3
 #pragma once
 #include "presence.h"
-#include "strong_ref.h"
 #include "web_tile_view.h"
 #include "wrapped_skywalker.h"
 #include "lexicon/ing_dasl_masl.h"
@@ -26,25 +25,27 @@ public:
     struct WebTile
     {
         ATProto::IngDaslMasl::Tile::SharedPtr mTile;
-        StrongRef mTileRef;
+        QString mTileUri;
     };
 
     explicit WebTileServer(QObject* parent = nullptr);
 
     Q_INVOKABLE bool start();
-    Q_INVOKABLE void addTile(const StrongRef& tileRef);
+    Q_INVOKABLE void addTile(const QString& tileUri);
     Q_INVOKABLE void removeTile(const QString& id);
     Q_INVOKABLE WebTileView getWebTileView(const QString& id) const;
     Q_INVOKABLE QUrl hostUrl(const QString& id) const;
 
 signals:
     // clazy:excludeall=fully-qualified-moc-types
-    void addTileOk(StrongRef tileRef, QString id);
-    void addTileFailed(StrongRef tileRef, QString error);
+    void addTileOk(QString tileUri, QString id);
+    void addTileFailed(QString tileUri, QString error);
 
 private:
     using TileSourceCb = std::function<void(QByteArray source, QString contentType)>;
 
+    // tileAtUri has a DID, whereas tileUri may have a handle as authority
+    void addTileContinue(const QString& tileUri, const ATProto::ATUri& tileAtUri);
     void getTileSource(const QString& tileId, const QString& path,
                        const TileSourceCb& successCb, const ErrorCb& errorCb);
     const WebTile* getWebTile(const QString& tileId) const;
@@ -64,7 +65,6 @@ private:
     quint16 mPort = 0;
     std::unordered_map<QString, WebTile> mWebTiles;
     ATProto::IngDaslMasl::Tile::SharedPtr mTile;
-    StrongRef mTileRef;
     std::unique_ptr<ATProto::RepoMaster> mRepoMaster;
 };
 

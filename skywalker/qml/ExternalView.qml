@@ -47,7 +47,7 @@ Item {
             externalSource: postExternal.source
             associatedProfiles: postExternal.associatedProfiles ? postExternal.associatedProfiles : []
             atmoRsvpEvent: postExternal.atmoRsvpEvent
-            webTileRef: postExternal.webTileRef
+            webTileUri: postExternal.webTileUri
             contentVisibility: view.contentVisibility
             contentWarning: view.contentWarning
             contentLabeler: view.contentLabeler
@@ -167,10 +167,10 @@ Item {
     }
 
     function openExternalLink() {
-        if (postExternal.webTileRef.isNull())
+        if (!postExternal.webTileUri)
             root.openLink(postExternal.uri, "", userDid)
         else
-            root.viewFullWebTile(postExternal.webTileRef)
+            root.viewFullWebTile(postExternal.webTileUri)
 
     }
 
@@ -183,7 +183,7 @@ Item {
     }
 
     Component.onCompleted: {
-        if (!postExternal.webTileRef.isNull())
-            console.debug("Web tile:", postExternal.webTileRef.uri)
+        if (postExternal.webTileUri)
+            console.debug("Web tile:", postExternal.webTileUri)
     }
 }

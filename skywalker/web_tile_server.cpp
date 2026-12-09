@@ -105,22 +105,49 @@ bool WebTileServer::start()
     return true;
 }
 
-void WebTileServer::addTile(const StrongRef& tileRef)
+void WebTileServer::addTile(const QString& tileUri)
 {
-    qDebug() << "Add:" << tileRef.getUri() << "cid:" << tileRef.getCid();
+    qDebug() << "Add tile:" << tileUri;
 
-    ATProto::ATUri tileUri{tileRef.getUri()};
+    ATProto::ATUri tileAtUri{tileUri};
 
-    if (!tileUri.isValid())
+    if (!tileAtUri.isValid())
     {
-        qWarning() << "Invalid tile uri:" << tileRef.getUri();
-        emit addTileFailed(tileRef, QString("Invalid tile uri: %1").arg(tileRef.getUri()));
+        qWarning() << "Invalid tile uri:" << tileUri;
+        emit addTileFailed(tileUri, QString("Invalid tile uri: %1").arg(tileUri));
         return;
     }
 
+    if (!tileAtUri.authorityIsHandle())
+    {
+        addTileContinue(tileUri, tileAtUri);
+        return;
+    }
+
+    bskyClient()->resolveHandle(tileAtUri.getAuthority(),
+        [this, presence=getPresence(), tileUri, tileAtUri](auto output){
+            if (!presence)
+                return;
+
+            auto newAtUri = tileAtUri;
+            newAtUri.setAuthority(output->mDid);
+            newAtUri.setAuthorityIsHandle(false);
+            addTileContinue(tileUri, newAtUri);
+        },
+        [this, presence=getPresence(), tileUri](const QString& error, const QString& msg){
+            if (!presence)
+                return;
+
+            qWarning() << "Failed to resolve handle:" << tileUri << "error:" << error << "-" << msg;
+            emit addTileFailed(tileUri, msg);
+        });
+}
+
+void WebTileServer::addTileContinue(const QString& tileUri, const ATProto::ATUri& tileAtUri)
+{
     // NOTE: We do not pass the CID of the tile. This allows for updated tiles.
-    repoMaster()->getRecord<ATProto::IngDaslMasl::Masl>(tileUri.getAuthority(), tileUri.getRkey(), {},
-        [this, presence=getPresence(), tileRef](auto record){
+    repoMaster()->getRecord<ATProto::IngDaslMasl::Masl>(tileAtUri.getAuthority(), tileAtUri.getRkey(), {},
+        [this, presence=getPresence(), tileUri, tileAtUri](auto record){
             if (!presence)
                 return;
 
@@ -128,16 +155,16 @@ void WebTileServer::addTile(const StrongRef& tileRef)
             QRandomGenerator::system()->fillRange(reinterpret_cast<quint32*>(rnd.data()), 4);
             const QString id = QString::fromLatin1(rnd.toHex());
 
-            mWebTiles.insert({id, WebTile{record->mEntity->mTile, tileRef}});
-            qDebug() << "Added tile:" << tileRef.getUri() << "name:" << record->mEntity->mTile->mName << "id:" << id;
-            emit addTileOk(tileRef, id);
+            mWebTiles.insert({id, WebTile{record->mEntity->mTile, tileAtUri.toString()}});
+            qDebug() << "Added tile:" << tileUri << "name:" << record->mEntity->mTile->mName << "id:" << id;
+            emit addTileOk(tileUri, id);
         },
-        [this, presence=getPresence(), tileRef](const QString& error, const QString& msg){
+        [this, presence=getPresence(), tileUri](const QString& error, const QString& msg){
             if (!presence)
                 return;
 
-            qWarning() << "Failed to get tile:" << tileRef.getUri() << "error:" << error << "-" << msg;
-            emit addTileFailed(tileRef, msg);
+            qWarning() << "Failed to get tile:" << tileUri << "error:" << error << "-" << msg;
+            emit addTileFailed(tileUri, msg);
         });
 }
 
@@ -321,9 +348,9 @@ void WebTileServer::getTileSource(const QString& tileId,const QString& path,
     }
 
     qDebug() << "Resource:" << resource->mSrc->mRefLink << "contentType:" << resource->mContentType << "size:" << resource->mSrc->mSize;
-    ATProto::ATUri tileUri{webTile->mTileRef.getUri()};
+    ATProto::ATUri tileAtUri{webTile->mTileUri};
 
-    bskyClient()->getBlob(tileUri.getAuthority(), resource->mSrc->mRefLink,
+    bskyClient()->getBlob(tileAtUri.getAuthority(), resource->mSrc->mRefLink,
         [tileId, path, resource, successCb, errorCb](QByteArray blob, QString contentType){
             qDebug() << "Got tile:" << path << "size:" << blob.size() << "contentType:" << contentType;
 

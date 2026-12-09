@@ -2095,9 +2095,9 @@ ApplicationWindow {
         postUtils.sharePhotoToApp(sourceUrl)
     }
 
-    function viewFullWebTile(tileRef) {
+    function viewFullWebTile(tileUri) {
         let component = guiSettings.createComponent("FullWebTile.qml")
-        let view = component.createObject(root, { tileRef: tileRef })
+        let view = component.createObject(root, { tileUri: tileUri })
         view.onClosed.connect(() => {
             popStack()
 

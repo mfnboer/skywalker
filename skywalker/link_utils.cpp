@@ -115,6 +115,12 @@ QEnums::RefType LinkUtils::getUriRefType(const QString& atUri)
     return QEnums::REF_TYPE_UNKNOWN;
 }
 
+QString LinkUtils::getAuthorityFromUri(const QString& atUri)
+{
+    const ATProto::ATUri uri(atUri);
+    return uri.isValid() ? uri.getAuthority() : "";
+}
+
 QString LinkUtils::toHttpsLink(const QString& atUri)
 {
     ATProto::ATUri uri(atUri);
@@ -279,7 +285,7 @@ void LinkUtils::openStarterPackLink(const ATProto::ATUri& atUri)
 
 void LinkUtils::openWebTileLink(const ATProto::ATUri& atUri)
 {
-    openLink(atUri, [this](const QString& uri){ emit webTileLink(StrongRef{uri, {}}); });
+    openLink(atUri, [this](const QString& atUri){ emit webTileLink(atUri); });
 }
 
 static bool isWebAppDomain(const QString& domain)

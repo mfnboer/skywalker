@@ -1,6 +1,7 @@
 // Copyright (C) 2026 Michel de Boer
 // License: GPLv3
 #include "record_word_index.h"
+#include "link_utils.h"
 #include "unicode_fonts.h"
 #include <atproto/lib/rich_text_master.h>
 
@@ -145,7 +146,8 @@ ExternalView::Ptr RecordWordIndex::getExternalView() const
     if (embed)
     {
         const auto& external = std::get<ATProto::AppBskyEmbed::ExternalView::SharedPtr>(*embed)->mExternal;
-        return std::make_unique<ExternalView>(external, mAtmoRsvpEventRecord, tileRef);
+        const QString tileUri = tileRef ? tileRef->mUri : LinkUtils::isWebTileLink(external->mUri).toString();
+        return std::make_unique<ExternalView>(external, mAtmoRsvpEventRecord, tileUri);
     }
 
     embed = getEmbedView<ATProto::AppBskyEmbed::RecordWithMediaView::SharedPtr>();
@@ -159,7 +161,8 @@ ExternalView::Ptr RecordWordIndex::getExternalView() const
         return {};
 
     const auto& external = std::get<ATProto::AppBskyEmbed::ExternalView::SharedPtr>(recordWithMediaView->mMedia)->mExternal;
-    return std::make_unique<ExternalView>(external, mAtmoRsvpEventRecord, tileRef);
+    const QString tileUri = tileRef ? tileRef->mUri : LinkUtils::isWebTileLink(external->mUri).toString();
+    return std::make_unique<ExternalView>(external, mAtmoRsvpEventRecord, tileUri);
 }
 
 std::vector<QString> RecordWordIndex::getHashtags() const

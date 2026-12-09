@@ -4,6 +4,7 @@
 #include "post_utils.h"
 #include "author_cache.h"
 #include "content_filter.h"
+#include "link_utils.h"
 #include "post_language_cache.h"
 #include "post_thread_cache.h"
 #include "unicode_fonts.h"
@@ -780,7 +781,8 @@ ExternalView::Ptr Post::getExternalView() const
     }
 
     const auto& external = std::get<ATProto::AppBskyEmbed::ExternalView::SharedPtr>(*mPost->mEmbed)->mExternal;
-    return std::make_unique<ExternalView>(external, mAtmoRsvpEventRecord, tileRef);
+    const QString tileUri = tileRef ? tileRef->mUri : LinkUtils::isWebTileLink(external->mUri).toString();
+    return std::make_unique<ExternalView>(external, mAtmoRsvpEventRecord, tileUri);
 }
 
 bool Post::hasExternal() const

@@ -5,7 +5,7 @@ import skywalker
 
 SkyPage {
     property Skywalker skywalker: root.getSkywalker()
-    required property strongref tileRef
+    required property string tileUri
     property webtileview tileView
     property string tileId
     readonly property bool noSideBar: true
@@ -116,16 +116,16 @@ SkyPage {
         id: tileServer
         skywalker: page.skywalker
 
-        onAddTileOk: (tileRef, tileId) => {
-            if (tileRef.uri === page.tileRef.uri && tileRef.cid === page.tileRef.cid) {
+        onAddTileOk: (tileUri, tileId) => {
+            if (tileUri === page.tileUri) {
                 page.tileView = getWebTileView(tileId)
                 page.tileId = tileId
                 webView.url = hostUrl(tileId)
             }
         }
 
-        onAddTileFailed: (tileRef, error) => {
-            if (tileRef.uri === page.tileRef.uri && tileRef.cid === page.tileRef.cid) {
+        onAddTileFailed: (tileUri, error) => {
+            if (tileUri === page.tileUri) {
                 skywalker.showStatusMessage(error, QEnums.STATUS_LEVEL_ERROR)
                 page.closed()
             }
@@ -196,7 +196,7 @@ SkyPage {
         setSystemBarsColor()
 
         if (tileServer.start()) {
-            tileServer.addTile(tileRef)
+            tileServer.addTile(tileUri)
         } else {
             skywalker.showStatusMessage(qsTr("Could not start web tile server"), QEnums.STATUS_LEVEL_ERROR)
             page.closed()

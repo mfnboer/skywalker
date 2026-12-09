@@ -18,7 +18,7 @@ RoundCornerMask {
     property externalsource externalSource
     property list<basicprofile> associatedProfiles: []
     property atmorsvpevent atmoRsvpEvent
-    property strongref webTileRef
+    property string webTileUri
     property basicprofile webTileOwner
     required property int contentVisibility // QEnums::ContentVisibility
     required property string contentWarning
@@ -113,7 +113,7 @@ RoundCornerMask {
             bottomPadding: 5
             plainText: card.description ? card.description : card.uri
             wrapMode: Text.Wrap
-            maximumLineCount: atmoRsvpEvent.isNull() && webTileRef.isNull() ? 8 : 3
+            maximumLineCount: atmoRsvpEvent.isNull() && !webTileUri ? 8 : 3
             textFormat: descriptionIsHtml ? Text.RichText : Text.PlainText
             elide: descriptionIsHtml ? Text.ElideNone : Text.ElideRight
         }
@@ -200,13 +200,13 @@ RoundCornerMask {
                 bottomPadding: 5
                 text: card.uri ? new URL(card.uri).hostname : ""
                 color: guiSettings.linkColor
-                visible: externalSource.isNull() && webTileRef.isNull()
+                visible: externalSource.isNull() && !webTileUri
             }
 
             // Web tile owner
             Loader {
                 id: webTileOwnerLoader
-                active: !webTileRef.isNull()
+                active: webTileUri
 
                 sourceComponent: Row {
                     width: cardFooter.width
@@ -387,15 +387,18 @@ RoundCornerMask {
     }
 
     Loader {
-        active: !webTileRef.isNull()
+        active: webTileUri
         sourceComponent: ProfileUtils {
             skywalker: root.getSkywalker(userDid)
             onBasicProfileOk: (profile) => webTileOwner = profile
         }
 
         onStatusChanged: {
-            if (status == Loader.Ready)
-                item.getBasicProfile(webTileRef.getAuthority())
+            if (status == Loader.Ready) {
+                const lu = root.getLinkUtils(card.userDid)
+                const didOrHandle = lu.getAuthorityFromUri(webTileUri)
+                item.getBasicProfile(didOrHandle)
+            }
         }
     }
 

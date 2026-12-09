@@ -4,7 +4,6 @@
 #include "presence.h"
 #include "enums.h"
 #include "search_feed.h"
-#include "strong_ref.h"
 #include "wrapped_skywalker.h"
 #include <atproto/lib/at_uri.h>
 
@@ -18,6 +17,7 @@ class LinkUtils : public WrappedSkywalker, public Presence
 public:
     static bool isFeedLink(const QString& link);
     static bool isListLink(const QString& link);
+    static ATProto::ATUri isWebTileLink(const QString& link);
     Q_INVOKABLE static bool isDomain(const QString& value);
     Q_INVOKABLE static bool isWebLink(const QString& link);
     Q_INVOKABLE static bool hasScheme(const QString& link);
@@ -26,6 +26,7 @@ public:
     Q_INVOKABLE static QString getLinkWithScheme(const QString& link);
     Q_INVOKABLE static bool equalLinks(const QString& link1, const QString& link2);
     Q_INVOKABLE static QEnums::RefType getUriRefType(const QString& atUri);
+    Q_INVOKABLE static QString getAuthorityFromUri(const QString& atUri);
 
     explicit LinkUtils(QObject* parent = nullptr);
 
@@ -42,7 +43,7 @@ signals:
     void feedLink(QString atUri);
     void listLink(QString atUri);
     void starterPackLink(QString atUri);
-    void webTileLink(StrongRef tileRef);
+    void webTileLink(QString atUri);
 
 private:
     void openLink(const ATProto::ATUri& atUri, const std::function<void(const QString& uri)>& openFun);
@@ -53,7 +54,6 @@ private:
     void openWebTileLink(const ATProto::ATUri& atUri);
     static QString isAuthorLink(const QString& link);
     static SearchFeed isSearchLink(const QString& link);
-    static ATProto::ATUri isWebTileLink(const QString& link);
     static ATProto::ATUri getPostUri(const QString& link);
     static ATProto::ATUri getFeedUri(const QString& link);
     static ATProto::ATUri getListUri(const QString& link);
