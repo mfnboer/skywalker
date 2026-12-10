@@ -25,6 +25,10 @@ extern "C" const char* __lsan_default_options()
 {
     return LEAK_SUPPRESSIONS;
 }
+extern "C" const char* __asan_default_options()
+{
+    return ASAN_SUPPRESSIONS;
+}
 #endif
 
 #ifdef Q_OS_ANDROID

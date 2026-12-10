@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(appskywalker VERSION 4.50 LANGUAGES CXX)
-set(VERSION_CODE 134)
+project(appskywalker VERSION 4.51 LANGUAGES CXX)
+set(VERSION_CODE 135)
 set(APP_VERSION ${PROJECT_VERSION})
 
 set(CMAKE_CXX_STANDARD 23)
@@ -30,12 +30,13 @@ if(CMAKE_BUILD_TYPE MATCHES Release)
     add_compile_definitions(QT_NO_DEBUG_OUTPUT)
 endif()
 
-set(ENABLE_ASAN OFF)
+set(ENABLE_ASAN ON)
 set(ENABLE_TEST_COVERAGE OFF)
 
 if(CMAKE_BUILD_TYPE MATCHES Debug)
     add_compile_definitions(DEBUG)
     add_compile_definitions(LEAK_SUPPRESSIONS=\"suppressions=${CMAKE_CURRENT_SOURCE_DIR}/leak_suppressions.txt\")
+    add_compile_definitions(ASAN_SUPPRESSIONS=\"suppressions=${CMAKE_CURRENT_SOURCE_DIR}/asan_suppressions.txt\")
 endif()
 
 if (ANDROID)
