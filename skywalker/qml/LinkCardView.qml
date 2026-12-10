@@ -5,6 +5,7 @@ import skywalker
 
 RoundCornerMask {
     property string userDid
+    property Skywalker skywalker: root.getSkywalker(userDid)
     property string uri
     property string title
     property bool titleIsHtml: false
@@ -18,6 +19,8 @@ RoundCornerMask {
     property externalsource externalSource
     property list<basicprofile> associatedProfiles: []
     property atmorsvpevent atmoRsvpEvent
+    property string webTileUri
+    property basicprofile webTileOwner
     required property int contentVisibility // QEnums::ContentVisibility
     required property string contentWarning
     property basicprofile contentLabeler
@@ -31,7 +34,6 @@ RoundCornerMask {
 
     id: card
     height: columnHeight
-    cornerRadius: guiSettings.radius
 
     Rectangle {
         id: cardBackground
@@ -92,7 +94,7 @@ RoundCornerMask {
         }
         SkyCleanedText {
             id: titleText
-            width: parent.width - 10
+            width: parent.width
             leftPadding: 5
             rightPadding: 5
             plainText: card.title
@@ -105,13 +107,13 @@ RoundCornerMask {
 
         SkyCleanedText {
             id: descriptionText
-            width: parent.width - 10
+            width: parent.width
             leftPadding: 5
             rightPadding: 5
             bottomPadding: 5
             plainText: card.description ? card.description : card.uri
             wrapMode: Text.Wrap
-            maximumLineCount: atmoRsvpEvent.isNull() ? 8 : 3
+            maximumLineCount: atmoRsvpEvent.isNull() && !webTileUri ? 8 : 3
             textFormat: descriptionIsHtml ? Text.RichText : Text.PlainText
             elide: descriptionIsHtml ? Text.ElideNone : Text.ElideRight
         }
@@ -186,22 +188,44 @@ RoundCornerMask {
             }
         }
 
-        RowLayout {
-            width: parent.width - 10
+        Row {
+            id: cardFooter
+            width: parent.width
 
             AccessibleText {
                 id: linkText
-                Layout.fillWidth: true
+                width: visible ? (parent.width - (rsvpGoingLoader.item ? rsvpGoingLoader.item.width : 0)) : 0
                 leftPadding: 5
                 rightPadding: 5
                 bottomPadding: 5
                 text: card.uri ? new URL(card.uri).hostname : ""
                 color: guiSettings.linkColor
-                visible: externalSource.isNull()
+                visible: externalSource.isNull() && !webTileUri
+            }
+
+            // Web tile owner
+            Loader {
+                id: webTileOwnerLoader
+                active: webTileUri
+
+                sourceComponent: WebTileOwnerRow {
+                    width: cardFooter.width
+                    userDid: card.userDid
+                    owner: webTileOwner
+
+                    onCopyLink: skywalker.getShareUtils().copyWebTileLinkToClipboard(webTileUri)
+                    onShare: skywalker.getShareUtils().shareWebTileUri(webTileUri)
+                    onOpenInBrowser: {
+                        const lu = root.getLinkUtils(userDid)
+                        const link = lu.toHttpsLink(webTileUri)
+                        lu.openInBrowser(link, true)
+                    }
+                }
             }
 
             // atmo.rsvp going
             Loader {
+                id: rsvpGoingLoader
                 active: atmoRsvpEvent.rsvpsGoingDids.length > 0
                 sourceComponent: Row {
                     StackedAvatarRow {
@@ -227,6 +251,11 @@ RoundCornerMask {
                             anchors.fill: parent
                             onClicked: viewGoingAuthors()
                         }
+                    }
+
+                    Item {
+                        height: 1
+                        width: 5
                     }
                 }
             }
@@ -322,7 +351,7 @@ RoundCornerMask {
         active: didsToResolve.length > 0
 
         sourceComponent: ProfileUtils {
-            skywalker: root.getSkywalker(userDid)
+            skywalker: card.skywalker
 
             onBasicProfileListOk: (profiles) => {
                 var updatedEvent = atmoRsvpEvent
@@ -335,10 +364,24 @@ RoundCornerMask {
         }
 
         onStatusChanged: {
-            if (status != Loader.Ready)
-                return
+            if (status == Loader.Ready)
+                item.getBasicProfileList(didsToResolve)
+        }
+    }
 
-            item.getBasicProfileList(didsToResolve)
+    Loader {
+        active: webTileUri
+        sourceComponent: ProfileUtils {
+            skywalker: card.skywalker
+            onBasicProfileOk: (profile) => webTileOwner = profile
+        }
+
+        onStatusChanged: {
+            if (status == Loader.Ready) {
+                const lu = root.getLinkUtils(card.userDid)
+                const didOrHandle = lu.getAuthorityFromUri(webTileUri)
+                item.getBasicProfile(didOrHandle)
+            }
         }
     }
 

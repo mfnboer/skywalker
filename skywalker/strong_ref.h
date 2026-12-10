@@ -18,6 +18,7 @@ public:
 
     static List makeList(const ATProto::ComATProtoRepo::StrongRef::List& refs);
     static ATProto::ComATProtoRepo::StrongRef::List toATProtoList(const List& strongRefs);
+    Q_INVOKABLE static StrongRef makeStrongRef(const QString& uri, const QString& cid);
 
     StrongRef() = default;
     explicit StrongRef(const ATProto::ComATProtoRepo::StrongRef::SharedPtr& ref);
@@ -27,6 +28,7 @@ public:
     QString getUri() const;
     QString getCid() const;
     ATProto::ComATProtoRepo::StrongRef::SharedPtr getRef() const;
+    Q_INVOKABLE QString getAuthority() const;
 
 private:
     ATProto::ComATProtoRepo::StrongRef::SharedPtr mRef;

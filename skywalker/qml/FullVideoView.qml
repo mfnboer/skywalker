@@ -101,6 +101,7 @@ SkyPage {
         function setScrollBarPolicy() {
             altScrollBar.policy = contentHeight > height ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
             altScrollBar.contentItem.color = "#1d3030"
+            altScrollBar.width = 4
         }
 
         ImageAltText {

@@ -3,15 +3,11 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTORCC ON)
 
 include(FetchContent)
-find_package(Qt6 REQUIRED COMPONENTS Core Quick QuickControls2 Svg)
+find_package(Qt6 REQUIRED COMPONENTS Core Quick QuickControls2 Svg HttpServer)
 
 if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
     find_package(Qt6Keychain REQUIRED)
     find_package(Qt6 REQUIRED COMPONENTS DBus)
-endif()
-
-if (NOT ANDROID)
-    find_package(Qt6 REQUIRED COMPONENTS HttpServer)
 endif()
 
 if (ANDROID AND Qt6Core_VERSION VERSION_GREATER_EQUAL 6.9.0)
@@ -875,6 +871,20 @@ qt_add_qml_module(libskywalker
         SOURCES atmo_rsvp_cache.cpp
         SOURCES
         SOURCES
+        SOURCES lexicon/ing_dasl_masl.h
+        SOURCES lexicon/ing_dasl_masl.cpp
+        SOURCES web_tile_server.h
+        SOURCES web_tile_server.cpp
+        QML_FILES qml/FullWebTile.qml
+        SOURCES web_tile_view.h
+        SOURCES web_tile_view.cpp
+        SOURCES web_tile_utils.h
+        SOURCES web_tile_utils.cpp
+        SOURCES web_tile_list_model.h
+        SOURCES web_tile_list_model.cpp
+        QML_FILES qml/WebTileListView.qml
+        QML_FILES qml/WebTileViewDelegate.qml
+        QML_FILES qml/WebTileOwnerRow.qml
 )
 
 target_link_libraries(libskywalker
@@ -883,6 +893,7 @@ target_link_libraries(libskywalker
     PRIVATE Qt6::Quick
     PRIVATE Qt6::QuickControls2
     PRIVATE Qt6::Svg
+    PRIVATE Qt6::HttpServer
 )
 
 if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
@@ -903,7 +914,6 @@ if (NOT ANDROID)
     endif()
 
     target_link_libraries(libskywalker
-        PRIVATE Qt6::HttpServer
         ${COVERAGE_LIB}
     )
 endif()

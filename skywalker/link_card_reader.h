@@ -6,6 +6,8 @@
 #include "presence.h"
 #include "profile.h"
 #include "tenor_gif.h"
+#include "web_tile_utils.h"
+#include "web_tile_view.h"
 #include "wrapped_skywalker.h"
 
 #include <QCache>
@@ -56,6 +58,8 @@ private:
     void linkCardRequestSslFailed(QNetworkReply* reply);
     void redirect(QNetworkReply* reply, const QUrl& redirectUrl);
     void getJoinRequestLinkCard(const QUrl& url);
+    void getWebTileLinkCard(const QUrl& url, const ATProto::ATUri& tileAtUri);
+    void getWebTileLinkCard(const QUrl& url, const ATProto::ATUri& tileAtUri, const WebTileView& tileView);
 
     void extractFavIcon(const QString& link, QNetworkReply* reply);
     void tryDefaultFavIcon(const QString& link, const QString& title);
@@ -74,6 +78,7 @@ private:
     bool mCookieSaveControl = false;
     GifUtils mGifUtils;
     QString mAcceptLanguage;
+    std::unique_ptr<WebTileUtils> mWebTileUtils;
 };
 
 }

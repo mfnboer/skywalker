@@ -24,6 +24,7 @@ class ExternalView
     Q_PROPERTY(ExternalSource source READ getSource FINAL)
     Q_PROPERTY(QVariant associatedProfiles READ getAssociatedProfiles FINAL)
     Q_PROPERTY(QVariant atmoRsvpEvent READ getAtmoRsvpEvent FINAL)
+    Q_PROPERTY(QString webTileUri READ getWebTileUri FINAL)
     QML_VALUE_TYPE(externalview)
 
 public:
@@ -31,7 +32,8 @@ public:
 
     ExternalView() = default;
     explicit ExternalView(const ATProto::AppBskyEmbed::ExternalViewExternal::SharedPtr& external,
-                          const ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr& atmoRsvpEventRecord = nullptr);
+                          const ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr& atmoRsvpEventRecord = nullptr,
+                          const QString& webTileUri = {});
 
     Q_INVOKABLE bool isNull() const { return mExternal == nullptr; }
     QString getUri() const;
@@ -49,6 +51,8 @@ public:
     QVariant getAssociatedProfiles() const;
     QVariant getAtmoRsvpEvent() const;
 
+    QString getWebTileUri() const { return mWebTileUri; }
+
     Q_INVOKABLE bool hasHtmlTitle() const { return !mHtmlTitle.isEmpty(); }
     void setHtmlTitle(const QString& htmlTitle) { mHtmlTitle = htmlTitle; }
 
@@ -62,6 +66,7 @@ private:
     QString mHtmlTitle;
     QString mHtmlDescription;
     ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr mAtmoRsvpEventRecord;
+    QString mWebTileUri;
 };
 
 }

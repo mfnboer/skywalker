@@ -20,6 +20,7 @@ SkyDrawer {
     signal mutedAccounts()
     signal modLists()
     signal userLists()
+    signal webTiles()
     signal mutedWords()
     signal focusHashtags()
     signal verifiers()
@@ -221,13 +222,6 @@ SkyDrawer {
             }
 
             SkyMenuItem {
-                id: activeFollowsItem
-                icon: SvgOutline.onlineUsers
-                text: qsTr("Now Online")
-                onClicked: activeFollows()
-            }
-
-            SkyMenuItem {
                 id: userListsItem
                 icon: SvgOutline.list
                 text: qsTr("Lists, Feeds, Starter packs")
@@ -235,10 +229,24 @@ SkyDrawer {
             }
 
             SkyMenuItem {
+                id: webTilesItem
+                icon: SvgOutline.webTiles
+                text: qsTr("Minis")
+                onClicked: webTiles()
+            }
+
+            SkyMenuItem {
                 id: settingsItem
                 icon: SvgOutline.settings
                 text: qsTr("Settings")
                 onClicked: settings()
+            }
+
+            SkyMenuItem {
+                id: activeFollowsItem
+                icon: SvgOutline.onlineUsers
+                text: qsTr("Now Online")
+                onClicked: activeFollows()
             }
 
             SkyMenuItem {

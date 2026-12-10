@@ -4,6 +4,7 @@
 #include "chat.h"
 #include "definitions.h"
 #include "html_utils.h"
+#include "link_utils.h"
 #include "skywalker.h"
 #include "unicode_fonts.h"
 #include <QRegularExpression>
@@ -181,17 +182,19 @@ void LinkCardReader::getLinkCard(const QString& link, bool retry, bool cookieSav
         return;
     }
 
-    if (Chat::isJoinLinkUri(url.toString()))
+    const QString urlString = url.toString();
+
+    if (Chat::isJoinLinkUri(urlString))
     {
         qDebug() << "Chat join link:" << link;
         getJoinRequestLinkCard(url);
         return;
     }
 
-    if (mGifUtils.isGiphyLink(url.toString()))
+    if (mGifUtils.isGiphyLink(urlString))
     {
         qDebug() << "Giphy URL:" << url;
-        const QString gifUrl = mGifUtils.getGifUrl(url.toString());
+        const QString gifUrl = mGifUtils.getGifUrl(urlString);
 
         if (!gifUrl.isNull())
         {
@@ -207,6 +210,15 @@ void LinkCardReader::getLinkCard(const QString& link, bool retry, bool cookieSav
             emit linkGif(gif);
             return;
         }
+    }
+
+    const ATProto::ATUri tileAtUri = LinkUtils::isWebTileLink(urlString);
+
+    if (tileAtUri.isValid())
+    {
+        qDebug() << "Web tile link:" << link;
+        getWebTileLinkCard(url, tileAtUri);
+        return;
     }
 
     if (!retry)
@@ -675,6 +687,79 @@ void LinkCardReader::getJoinRequestLinkCard(const QUrl& url)
 
             qWarning() << "Failed to get join link:" << error << " - " << msg;
             emit linkCardFailed();
+        });
+}
+
+void LinkCardReader::getWebTileLinkCard(const QUrl& url, const ATProto::ATUri& tileAtUri)
+{
+    Q_ASSERT(bskyClient());
+
+    if (!bskyClient())
+        return;
+
+    mWebTileUtils = std::make_unique<WebTileUtils>(this);
+    mWebTileUtils->setSkywalker(mSkywalker);
+
+    mWebTileUtils->getTileRecord(tileAtUri.toString(),
+        [this, presence=getPresence(), url](const ATProto::ATUri& atUri, ATProto::IngDaslMasl::Masl::SharedPtr tileRecord){
+            if (!presence)
+                return;
+
+            const WebTileView view{tileRecord->mTile};
+            getWebTileLinkCard(url, atUri, view);
+        },
+        [this, presence=getPresence()](const QString& error, const QString& msg){
+            if (!presence)
+                return;
+
+            qWarning() << "Failed to get web tile record:" << error << " - " << msg;
+            emit linkCardFailed();
+        });
+}
+
+void LinkCardReader::getWebTileLinkCard(const QUrl& url, const ATProto::ATUri& tileAtUri, const WebTileView& tileView)
+{
+    const WebTileScreenShot::List screenShots = tileView.getScreenShots();
+
+    if (screenShots.empty())
+    {
+        qDebug() << "No screen shot:" << url;
+        auto* card = makeLinkCard(url.toString(), tileView.getName(), tileView.getDescription(), {});
+        emit linkCard(card);
+        return;
+    }
+
+    const auto& screenShot = screenShots.front();
+    const QString path = screenShot.getSource();
+    qDebug() << "Screen shot source:" << path << "url:" << url;
+    auto resource = tileView.getResource(path);
+
+    if (!resource || !resource->mContentType.startsWith("image/"))
+    {
+        qWarning() << "Could not get resource for:" << path << "url:" << url;
+        auto* card = makeLinkCard(url.toString(), tileView.getName(), tileView.getDescription(), {});
+        emit linkCard(card);
+        return;
+    }
+
+    plcDirectory().getPds(tileAtUri.getAuthority(),
+        [this, presence=getPresence(), url, tileAtUri, tileView, resource](const QString& pds){
+            if (!presence)
+                return;
+
+            auto imgUrl = QString("%1/xrpc/com.atproto.sync.getBlob?did=%2&cid=%3")
+                              .arg(pds, tileAtUri.getAuthority(), resource->mSrc->mRefLink);
+            qDebug() << "Web tile card image:" << imgUrl;
+            auto* card = makeLinkCard(url.toString(), tileView.getName(), tileView.getDescription(), imgUrl);
+            emit linkCard(card);
+        },
+        [this, presence=getPresence(), url, tileView](int error, const QString& msg){
+            if (!presence)
+                return;
+
+            qWarning() << "Failed to resolve pds for:" << url << "error:" << error << " - " << msg;
+            auto* card = makeLinkCard(url.toString(), tileView.getName(), tileView.getDescription(), {});
+            emit linkCard(card);
         });
 }
 

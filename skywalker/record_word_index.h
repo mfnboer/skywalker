@@ -33,6 +33,7 @@ public:
 private:
     template <typename ViewType>
     ATProto::AppBskyEmbed::EmbedViewUnion* getEmbedView() const;
+    ATProto::AppBskyEmbed::External::SharedPtr getExternal() const;
 
     ATProto::AppBskyEmbed::RecordViewRecord::SharedPtr mRecord;
     ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr mAtmoRsvpEventRecord;

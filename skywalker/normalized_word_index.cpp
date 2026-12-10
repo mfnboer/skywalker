@@ -133,4 +133,24 @@ bool NormalizedWordIndex::mustShowBridgyOriginalText(const ATProto::AppBskyFeed:
         LinkUtils::equalLinks(externalView->getUri(), *post.mBridgyOriginalUrl);
 }
 
+ATProto::AppBskyEmbed::External::SharedPtr NormalizedWordIndex::getPostExternal(const ATProto::AppBskyFeed::Record::Post& post)
+{
+    if (!post.mEmbed)
+        return nullptr;
+
+    if (ATProto::holdsNonNull<ATProto::AppBskyEmbed::External::SharedPtr>(*post.mEmbed))
+    {
+        return std::get<ATProto::AppBskyEmbed::External::SharedPtr>(*post.mEmbed);
+    }
+    else if (ATProto::holdsNonNull<ATProto::AppBskyEmbed::RecordWithMedia::SharedPtr>(*post.mEmbed))
+    {
+        const auto& recordWithMedia = std::get<ATProto::AppBskyEmbed::RecordWithMedia::SharedPtr>(*post.mEmbed);
+
+        if (ATProto::holdsNonNull<ATProto::AppBskyEmbed::External::SharedPtr>(recordWithMedia->mMedia))
+            return std::get<ATProto::AppBskyEmbed::External::SharedPtr>(recordWithMedia->mMedia);
+    }
+
+    return nullptr;
+}
+
 }

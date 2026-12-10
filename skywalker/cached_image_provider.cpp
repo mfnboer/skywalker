@@ -87,7 +87,12 @@ void CachedImageProvider::addImage(const QString& id, const QImage& img, const Q
     if (fileName.isEmpty())
         return;
 
-    if (!img.save(fileName, !format.isEmpty() ? format.toUtf8() : nullptr))
+    QString imgFormat = format;
+
+    if (imgFormat.isEmpty() && QFileInfo(fileName).suffix().isEmpty())
+        imgFormat = "webp";
+
+    if (!img.save(fileName, !imgFormat.isEmpty() ? imgFormat.toUtf8() : nullptr))
         qWarning() << "Failed to save image:" << fileName;
     else
         qDebug() << "Cached image:" << fileName;
@@ -146,7 +151,11 @@ std::pair<QString, QString> CachedImageProvider::getBaseNameAndExtension(const Q
 
     const QString baseName = QCryptographicHash::hash(id.toUtf8(), QCryptographicHash::Sha256).
                              toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
-    const QString extension = QFileInfo(id).suffix();
+    QString extension = QFileInfo(id).suffix();
+
+    // HACK: the id may be a xrpc call, e.g. eurosky.social/xrpc/com.atproto.sync.getBlob?did=...
+    if (extension.contains('?'))
+        extension = {};
 
     return { baseName, extension };
 }

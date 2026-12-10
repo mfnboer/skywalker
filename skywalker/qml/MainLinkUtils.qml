@@ -39,4 +39,5 @@ LinkUtils {
     onStarterPackLink: (atUri) => skywalker.getStarterPackView(atUri)
     onAuthorLink: (handle) => skywalker.getDetailedProfile(handle)
     onSearchLink: (searchFeed) => root.viewSearchViewFeed(searchFeed)
+    onWebTileLink: (atUri) => root.viewFullWebTile(atUri)
 }

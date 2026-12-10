@@ -35,6 +35,8 @@ public:
 
     bool mustShowBridgyOriginalText(const ATProto::AppBskyFeed::Record::Post& post) const;
 
+    static ATProto::AppBskyEmbed::External::SharedPtr getPostExternal(const ATProto::AppBskyFeed::Record::Post& post);
+
 private:
     std::unordered_set<QString> mHashtags; // normalized
     std::unordered_set<QString> mCashtags; // normalized

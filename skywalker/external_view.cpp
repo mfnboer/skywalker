@@ -11,9 +11,11 @@ namespace Skywalker
 {
 
 ExternalView::ExternalView(const ATProto::AppBskyEmbed::ExternalViewExternal::SharedPtr& external,
-                           const ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr& atmoRsvpEventRecord) :
+                           const ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr& atmoRsvpEventRecord,
+                           const QString& webTileUri) :
     mExternal(external),
-    mAtmoRsvpEventRecord(atmoRsvpEventRecord)
+    mAtmoRsvpEventRecord(atmoRsvpEventRecord),
+    mWebTileUri(webTileUri)
 {}
 
 QString ExternalView::getUri() const

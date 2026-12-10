@@ -1021,6 +1021,11 @@ ApplicationWindow {
                 close()
             }
 
+            onWebTiles: {
+                viewWebTilesList(QEnums.WEB_TILE_TYPE_INSTALLED)
+                close()
+            }
+
             onMutedWords: {
                 let component = guiSettings.createComponent("MutedWords.qml")
                 let page = component.createObject(root, { skywalker: skywalker })
@@ -2124,6 +2129,18 @@ ApplicationWindow {
         postUtils.sharePhotoToApp(sourceUrl)
     }
 
+    function viewFullWebTile(tileUri) {
+        let component = guiSettings.createComponent("FullWebTile.qml")
+        let view = component.createObject(root, { tileUri: tileUri })
+        view.onClosed.connect(() => {
+            popStack()
+
+            // NOTE: this assumes we only have 1 WebView instance at a time.
+            utils.clearAllWebViewData()
+        })
+        pushStack(view)
+    }
+
     function viewFullImage(imageList, currentIndex, previewImage, closeCb) {
         let component = guiSettings.createComponent("FullImageView.qml")
         let view = component.createObject(root, {
@@ -2535,6 +2552,16 @@ ApplicationWindow {
         pushStack(page)
         skywalker.getListList(listsModelId)
         skywalker.getStarterPackList(starterPacksModelId)
+    }
+
+    function viewWebTilesList(webTileType) {
+        let component = guiSettings.createComponent("WebTileListView.qml")
+        let page = component.createObject(root, {
+                userDid: skywalker.getUserDid(),
+                webTileType: webTileType
+            })
+        page.onClosed.connect(() => { popStack() }) // qmllint disable missing-property
+        pushStack(page)
     }
 
     function viewModerationInbox(showSubjects = false) {

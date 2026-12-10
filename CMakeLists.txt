@@ -13,11 +13,11 @@ set(CMAKE_AUTORCC ON)
 set(QT_NO_GLOBAL_APK_TARGET_PART_OF_ALL OFF)
 
 include(FetchContent)
-find_package(Qt6 REQUIRED COMPONENTS Core Quick QuickControls2 Multimedia)
+find_package(Qt6 REQUIRED COMPONENTS Core Quick QuickControls2 Multimedia WebView)
 message(STATUS "QT version: ${Qt6Core_VERSION}")
 
 if (NOT ANDROID)
-    find_package(Qt6 REQUIRED COMPONENTS HttpServer)
+    find_package(Qt6 REQUIRED COMPONENTS WebEngineQuick)
 endif()
 
 qt_standard_project_setup()
@@ -30,7 +30,7 @@ if(CMAKE_BUILD_TYPE MATCHES Release)
     add_compile_definitions(QT_NO_DEBUG_OUTPUT)
 endif()
 
-set(ENABLE_ASAN ON)
+set(ENABLE_ASAN OFF)
 set(ENABLE_TEST_COVERAGE OFF)
 
 if(CMAKE_BUILD_TYPE MATCHES Debug)
@@ -107,6 +107,7 @@ qt_add_qml_module(appskywalker
         images/youtubemusic-logo.png
         images/boomplay-logo.png
         images/napster-logo.png
+        images/webtiles-logo.svg
         sounds/camera-shutter-click.wav
         android/src/com/gmail/mfnboer/QPhotoPicker.java
         android/src/com/gmail/mfnboer/FileUtils.java
@@ -130,6 +131,7 @@ qt_add_qml_module(appskywalker
         RESOURCES android/src/com/gmail/mfnboer/Translate.java
         RESOURCES android/src/com/gmail/mfnboer/EmojiPickerDialog.java
         RESOURCES android/src/com/gmail/mfnboer/SplashActivity.java
+        RESOURCES android/src/com/gmail/mfnboer/WebUtils.java
 )
 
 if (ANDROID)
@@ -188,11 +190,12 @@ target_link_libraries(appskywalker
     PRIVATE Qt6::Quick
     PRIVATE Qt6::QuickControls2
     PRIVATE Qt6::Multimedia
+    PRIVATE Qt6::WebView
 )
 
 if (NOT ANDROID)
-    target_link_libraries(libskywalker
-        PRIVATE Qt6::HttpServer
+    target_link_libraries(appskywalker
+        PRIVATE Qt6::WebEngineQuick
     )
 endif()
 

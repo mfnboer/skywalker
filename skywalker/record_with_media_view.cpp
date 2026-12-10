@@ -1,6 +1,7 @@
 // Copyright (C) 2023 Michel de Boer
 // License: GPLv3
 #include "external_view.h"
+#include "link_utils.h"
 #include "record_with_media_view.h"
 #include "video_view.h"
 
@@ -154,8 +155,23 @@ ExternalView::Ptr RecordWithMediaView::getExternalView() const
     if (!mView || !ATProto::holdsNonNull<ATProto::AppBskyEmbed::ExternalView::SharedPtr>(mView->mMedia))
         return {};
 
+    ATProto::ComATProtoRepo::StrongRef::SharedPtr tileRef;
+
+    if (ATProto::holdsNonNull<ATProto::AppBskyEmbed::RecordViewRecord::SharedPtr>(mView->mRecord->mRecord))
+    {
+        const auto& record = std::get<ATProto::AppBskyEmbed::RecordViewRecord::SharedPtr>(mView->mRecord->mRecord);
+
+        if (ATProto::holdsNonNull<ATProto::AppBskyFeed::Record::Post::SharedPtr>(record->mValue))
+        {
+            const auto& post = std::get<ATProto::AppBskyFeed::Record::Post::SharedPtr>(record->mValue);
+            const auto postExternal = NormalizedWordIndex::getPostExternal(*post);
+            tileRef = postExternal ? postExternal->mExternal->mTile : nullptr;
+        }
+    }
+
     const auto& external = std::get<ATProto::AppBskyEmbed::ExternalView::SharedPtr>(mView->mMedia)->mExternal;
-    return std::make_unique<ExternalView>(external, mAtmoRsvpEventRecord);
+    const QString tileUri = tileRef ? tileRef->mUri : LinkUtils::isWebTileLink(external->mUri).toString();
+    return std::make_unique<ExternalView>(external, mAtmoRsvpEventRecord, tileUri);
 }
 
 }

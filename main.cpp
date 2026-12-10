@@ -4,7 +4,6 @@
 #include "font_downloader.h"
 #include "http1_network_access_manager.h"
 #include "shared_image_provider.h"
-#include "sky_application.h"
 #include "skywalker.h"
 #include "temp_file_holder.h"
 #include <QFont>
@@ -12,7 +11,12 @@
 #include <QImageReader>
 #include <QImageWriter>
 #include <QQmlApplicationEngine>
+#include <QtWebView>
+
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+#include <QQuickWebEngineProfile>
 #include <QStyleHints>
+#endif
 
 using namespace Qt::Literals::StringLiterals;
 
@@ -43,6 +47,7 @@ extern "C" {
 int main(int argc, char *argv[])
 {
     qSetMessagePattern("%{time HH:mm:ss.zzz} %{type} %{function}'%{line} %{message}");
+    QtWebView::initialize();
 
 #ifdef DEBUG
     qputenv("QSG_INFO", "1");
@@ -54,12 +59,14 @@ int main(int argc, char *argv[])
     QLoggingCategory::setFilterRules("qml*.debug=false");
 #endif
 
-#ifdef DEBUG
-    Skywalker::SkyApplication app(argc, argv);
-#else
-    QGuiApplication app(argc, argv);
-#endif
+// Skywalker::SkyApplication caused a crash in FullWebTile.qml
+// #ifdef DEBUG
+//     Skywalker::SkyApplication app(argc, argv);
+// #else
+//     QGuiApplication app(argc, argv);
+// #endif
 
+    QGuiApplication app(argc, argv);
 #if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     // The Qt default of 3 lines per wheel notch is slow. SKYWALKER_WHEEL_LINES overrides it.
     app.styleHints()->setWheelScrollLines(qEnvironmentVariableIntValue("SKYWALKER_WHEEL_LINES", nullptr) > 0 ?
@@ -68,6 +75,13 @@ int main(int argc, char *argv[])
 
     app.setOrganizationName(Skywalker::Skywalker::APP_NAME);
     app.setApplicationName(Skywalker::Skywalker::APP_NAME);
+
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+    // Make web tile storage non-persistent, so all data created by a tile
+    // is cleanup when the tile gets destroyed.
+    auto* profile = QQuickWebEngineProfile::defaultProfile();
+    profile->setOffTheRecord(true);
+#endif
 
     Skywalker::TempFileHolder::init();
     Skywalker::FontDownloader::initAppFonts();

@@ -47,6 +47,7 @@ Item {
             externalSource: postExternal.source
             associatedProfiles: postExternal.associatedProfiles ? postExternal.associatedProfiles : []
             atmoRsvpEvent: postExternal.atmoRsvpEvent
+            webTileUri: postExternal.webTileUri
             contentVisibility: view.contentVisibility
             contentWarning: view.contentWarning
             contentLabeler: view.contentLabeler
@@ -166,7 +167,11 @@ Item {
     }
 
     function openExternalLink() {
-        root.openLink(postExternal.uri, "", userDid)
+        if (!postExternal.webTileUri)
+            root.openLink(postExternal.uri, "", userDid)
+        else
+            root.viewFullWebTile(postExternal.webTileUri)
+
     }
 
     function getSpeech() {
@@ -175,5 +180,10 @@ Item {
 
         const hostname = new URL(postExternal.uri).hostname
         return qsTr("link card: ") + postExternal.title + "\n\nfrom: " + hostname + "\n\n" + postExternal.description
+    }
+
+    Component.onCompleted: {
+        if (postExternal.webTileUri)
+            console.debug("Web tile:", postExternal.webTileUri)
     }
 }

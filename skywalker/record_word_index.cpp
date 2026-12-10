@@ -1,6 +1,7 @@
 // Copyright (C) 2026 Michel de Boer
 // License: GPLv3
 #include "record_word_index.h"
+#include "link_utils.h"
 #include "unicode_fonts.h"
 #include <atproto/lib/rich_text_master.h>
 
@@ -138,12 +139,15 @@ ExternalView::Ptr RecordWordIndex::getExternalView() const
     if (!mExternal.isNull())
         return std::make_unique<ExternalView>(mExternal);
 
+    const auto postExternal = getExternal();
+    const ATProto::ComATProtoRepo::StrongRef::SharedPtr tileRef = postExternal ? postExternal->mExternal->mTile : nullptr;
     auto* embed = getEmbedView<ATProto::AppBskyEmbed::ExternalView::SharedPtr>();
 
     if (embed)
     {
         const auto& external = std::get<ATProto::AppBskyEmbed::ExternalView::SharedPtr>(*embed)->mExternal;
-        return std::make_unique<ExternalView>(external, mAtmoRsvpEventRecord);
+        const QString tileUri = tileRef ? tileRef->mUri : LinkUtils::isWebTileLink(external->mUri).toString();
+        return std::make_unique<ExternalView>(external, mAtmoRsvpEventRecord, tileUri);
     }
 
     embed = getEmbedView<ATProto::AppBskyEmbed::RecordWithMediaView::SharedPtr>();
@@ -157,7 +161,8 @@ ExternalView::Ptr RecordWordIndex::getExternalView() const
         return {};
 
     const auto& external = std::get<ATProto::AppBskyEmbed::ExternalView::SharedPtr>(recordWithMediaView->mMedia)->mExternal;
-    return std::make_unique<ExternalView>(external, mAtmoRsvpEventRecord);
+    const QString tileUri = tileRef ? tileRef->mUri : LinkUtils::isWebTileLink(external->mUri).toString();
+    return std::make_unique<ExternalView>(external, mAtmoRsvpEventRecord, tileUri);
 }
 
 std::vector<QString> RecordWordIndex::getHashtags() const
@@ -254,6 +259,20 @@ ATProto::AppBskyEmbed::EmbedViewUnion* RecordWordIndex::getEmbedView() const
         return nullptr;
 
     return &embed;
+}
+
+ATProto::AppBskyEmbed::External::SharedPtr RecordWordIndex::getExternal() const
+{
+    if (!mRecord)
+        return nullptr;
+
+    if (ATProto::holdsNonNull<ATProto::AppBskyFeed::Record::Post::SharedPtr>(mRecord->mValue))
+    {
+        const auto& record = std::get<ATProto::AppBskyFeed::Record::Post::SharedPtr>(mRecord->mValue);
+        return getPostExternal(*record);
+    }
+
+    return nullptr;
 }
 
 }
