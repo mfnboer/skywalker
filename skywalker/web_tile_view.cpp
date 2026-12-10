@@ -1,6 +1,7 @@
 // Copyright (C) 2026 Michel de Boer
 // License: GPLv3
 #include "web_tile_view.h"
+#include <atproto/lib/at_uri.h>
 
 namespace Skywalker {
 
@@ -45,6 +46,54 @@ WebTileRootView::WebTileRootView(const QString& uri, const ATProto::IngDaslMasl:
     mUri(uri),
     mRoot(root)
 {
+}
+
+QString WebTileRootView::getThumb() const
+{
+    if (isNull())
+        return {};
+
+    const ATProto::ATUri atUri(mUri);
+
+    if (!atUri.isValid())
+        return {};
+
+    const WebTileView tile = getTile();
+    const WebTileScreenShot::List screenShots = tile.getScreenShots();
+
+    if (screenShots.empty())
+        return {};
+
+    const auto& screenShot = screenShots.front();
+    const QString path = screenShot.getSource();
+    auto resource = tile.getResource(path);
+
+    if (!resource || !resource->mContentType.startsWith("image/"))
+    {
+        qWarning() << "Could not get resource for:" << path;
+        return {};
+    }
+
+    // TODO: put cdn in client config
+    const QString cid = resource->mSrc->mRefLink;
+    const auto thumb = QString("https://cdn.bsky.app/img/feed_thumbnail/plain/%1/%2@webp")
+                           .arg(atUri.getAuthority(), cid);
+    qDebug() << "Thumb:" << thumb;
+
+    return thumb;
+}
+
+QString WebTileRootView::getOwnerDid() const
+{
+    if (isNull())
+        return {};
+
+    ATProto::ATUri atUri(mUri);
+
+    if (!atUri.isValid())
+        return {};
+
+    return atUri.getAuthority();
 }
 
 }

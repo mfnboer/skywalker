@@ -99,7 +99,9 @@ class WebTileRootView
     Q_PROPERTY(QString cid READ getCid FINAL)
     Q_PROPERTY(WebTileView tile READ getTile FINAL)
     Q_PROPERTY(QDateTime createdAt READ getCreatedAt FINAL)
-    QML_VALUE_TYPE(webtileview)
+    Q_PROPERTY(QString thumb READ getThumb FINAL)
+    Q_PROPERTY(QString ownerDid READ getOwnerDid FINAL)
+    QML_VALUE_TYPE(webtilerootview)
 
 public:
     WebTileRootView() = default;
@@ -110,6 +112,8 @@ public:
     QString getCid() const { return mRoot ? mRoot->mCid : ""; }
     WebTileView getTile() const { return mRoot ? WebTileView{mRoot->mTile} : WebTileView{}; }
     QDateTime getCreatedAt() const { return mRoot ? mRoot->mCreatedAt : QDateTime{}; }
+    QString getThumb() const;
+    QString getOwnerDid() const;
 
 private:
     QString mUri;

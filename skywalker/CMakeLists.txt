@@ -882,6 +882,9 @@ qt_add_qml_module(libskywalker
         SOURCES web_tile_utils.cpp
         SOURCES web_tile_list_model.h
         SOURCES web_tile_list_model.cpp
+        QML_FILES qml/WebTileListView.qml
+        QML_FILES qml/WebTileViewDelegate.qml
+        QML_FILES qml/WebTileOwnerRow.qml
 )
 
 target_link_libraries(libskywalker

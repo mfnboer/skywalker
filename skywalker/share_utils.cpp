@@ -93,6 +93,26 @@ void ShareUtils::shareAuthor(const BasicProfile& author)
     share(shareUri, "Author link");
 }
 
+static QString webTileUriToLink(const QString& tileUri)
+{
+    ATProto::ATUri atUri(tileUri);
+
+    if (!atUri.isValid())
+        return {};
+
+    const QString link = QString("https://mu.social/%1/app/%2")
+                             .arg(atUri.getAuthority(), atUri.getRkey());
+    return link;
+}
+
+void ShareUtils::shareWebTileUri(const QString& tileUri)
+{
+    QString shareUri = webTileUriToLink(tileUri);
+
+    if (!shareUri.isEmpty())
+        share(shareUri, "Mini link");
+}
+
 void ShareUtils::shareConvo(const ConvoView& convo)
 {
     const QString shareUri = convo.getInviteLinkUrl();
@@ -110,6 +130,13 @@ void ShareUtils::copyAuthorLinkToClipboard(const BasicProfile& author)
     const QString& authorId = author.getDid();
     const QString shareUri = QString("https://bsky.app/profile/%1").arg(authorId);
     copyToClipboard(shareUri);
+}
+
+void ShareUtils::copyWebTileLinkToClipboard(const QString& tileUri)
+{
+    const QString shareUri = webTileUriToLink(tileUri);
+    if (!shareUri.isEmpty())
+        copyToClipboard(shareUri);
 }
 
 bool ShareUtils::openLinkInApp(const QString& link, bool forceBrowser)

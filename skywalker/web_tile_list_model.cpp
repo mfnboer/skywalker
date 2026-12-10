@@ -39,7 +39,6 @@ void WebTileListModel::clear()
 int WebTileListModel::addWebTiles(TileRecord::List tileRecords, const QString& cursor)
 {
     qDebug() << "Add web tiles:" << tileRecords.size() << "cursor:" << cursor;
-    mCursor = cursor;
     const size_t newRowCount = mList.size() + tileRecords.size();
 
     beginInsertRows({}, mList.size(), newRowCount - 1);
@@ -50,6 +49,7 @@ int WebTileListModel::addWebTiles(TileRecord::List tileRecords, const QString& c
     endInsertRows();
 
     qDebug() << "New web tiles size:" << mList.size();
+    setCursor(cursor);
     return tileRecords.size();
 }
 

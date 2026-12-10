@@ -1923,7 +1923,7 @@ SkyPage {
             let postMentions = []
 
             for (const link of postMentionLinks)
-                postMentions.push(link.slice(1)) // slice off @
+                postMentions.push(link.link.slice(1)) // slice off @
 
             console.debug("POST MENTIONS:", postMentions)
             return replyToMentions.filter((m) => !postMentions.includes(m))

@@ -5,6 +5,7 @@ import skywalker
 
 RoundCornerMask {
     property string userDid
+    property Skywalker skywalker: root.getSkywalker(userDid)
     property string uri
     property string title
     property bool titleIsHtml: false
@@ -33,7 +34,6 @@ RoundCornerMask {
 
     id: card
     height: columnHeight
-    cornerRadius: guiSettings.radius
 
     Rectangle {
         id: cardBackground
@@ -94,7 +94,7 @@ RoundCornerMask {
         }
         SkyCleanedText {
             id: titleText
-            width: parent.width - 10
+            width: parent.width
             leftPadding: 5
             rightPadding: 5
             plainText: card.title
@@ -107,7 +107,7 @@ RoundCornerMask {
 
         SkyCleanedText {
             id: descriptionText
-            width: parent.width - 10
+            width: parent.width
             leftPadding: 5
             rightPadding: 5
             bottomPadding: 5
@@ -208,35 +208,13 @@ RoundCornerMask {
                 id: webTileOwnerLoader
                 active: webTileUri
 
-                sourceComponent: Row {
+                sourceComponent: WebTileOwnerRow {
                     width: cardFooter.width
+                    userDid: card.userDid
+                    owner: webTileOwner
 
-                    Item {
-                        width: 5
-                        height: ownerItem.height + 5
-                    }
-                    PostHeaderWithAvatar {
-                        id: ownerItem
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: parent.width - 34 - 15
-                        userDid: card.userDid
-                        author: webTileOwner
-                    }
-                    Item {
-                        width: 5
-                        height: ownerItem.height + 5
-                    }
-                    Image {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 34 * (sourceSize.width / sourceSize.height)
-                        height: 34
-                        source: "/images/webtiles-logo.svg"
-                        asynchronous: true
-                    }
-                    Item {
-                        width: 5
-                        height: ownerItem.height + 5
-                    }
+                    onCopyLink: skywalker.getShareUtils().copyWebTileLinkToClipboard(webTileUri)
+                    onShare: skywalker.getShareUtils().shareWebTileUri(webTileUri)
                 }
             }
 
@@ -368,7 +346,7 @@ RoundCornerMask {
         active: didsToResolve.length > 0
 
         sourceComponent: ProfileUtils {
-            skywalker: root.getSkywalker(userDid)
+            skywalker: card.skywalker
 
             onBasicProfileListOk: (profiles) => {
                 var updatedEvent = atmoRsvpEvent
@@ -389,7 +367,7 @@ RoundCornerMask {
     Loader {
         active: webTileUri
         sourceComponent: ProfileUtils {
-            skywalker: root.getSkywalker(userDid)
+            skywalker: card.skywalker
             onBasicProfileOk: (profile) => webTileOwner = profile
         }
 

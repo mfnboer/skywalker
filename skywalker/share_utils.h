@@ -6,6 +6,7 @@
 #include "list_view.h"
 #include "search_options.h"
 #include "starter_pack.h"
+#include "web_tile_view.h"
 #include "wrapped_skywalker.h"
 
 namespace Skywalker {
@@ -22,6 +23,7 @@ public:
     Q_INVOKABLE void shareListUri(const QString& listUri);
     Q_INVOKABLE void shareStarterPack(const StarterPackViewBasic& starterPack);
     Q_INVOKABLE void shareAuthor(const BasicProfile& author);
+    Q_INVOKABLE void shareWebTileUri(const QString& tileUri);
     Q_INVOKABLE void shareConvo(const ConvoView& convo);
     Q_INVOKABLE void shareSearch(const QString& searchText, const SearchOptions& searchOptions);
     bool openLinkInApp(const QString& link, bool forceBrowser = false);
@@ -29,6 +31,7 @@ public:
     Q_INVOKABLE void copyToClipboard(const QString& text);
     Q_INVOKABLE void copyUriToClipboard(const QString& uri);
     Q_INVOKABLE void copyAuthorLinkToClipboard(const BasicProfile& author);
+    Q_INVOKABLE void copyWebTileLinkToClipboard(const QString& tileUri);
 
 private:
     void share(const QString& uri, const QString& subject);

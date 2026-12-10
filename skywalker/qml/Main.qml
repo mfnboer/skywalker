@@ -1021,6 +1021,11 @@ ApplicationWindow {
                 close()
             }
 
+            onWebTiles: {
+                viewWebTilesList(QEnums.WEB_TILE_TYPE_INSTALLED)
+                close()
+            }
+
             onMutedWords: {
                 let component = guiSettings.createComponent("MutedWords.qml")
                 let page = component.createObject(root, { skywalker: skywalker })
@@ -2547,6 +2552,16 @@ ApplicationWindow {
         pushStack(page)
         skywalker.getListList(listsModelId)
         skywalker.getStarterPackList(starterPacksModelId)
+    }
+
+    function viewWebTilesList(webTileType) {
+        let component = guiSettings.createComponent("WebTileListView.qml")
+        let page = component.createObject(root, {
+                userDid: skywalker.getUserDid(),
+                webTileType: webTileType
+            })
+        page.onClosed.connect(() => { popStack() }) // qmllint disable missing-property
+        pushStack(page)
     }
 
     function viewModerationInbox(showSubjects = false) {
