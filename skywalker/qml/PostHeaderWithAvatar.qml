@@ -13,7 +13,7 @@ Item {
     property int avatarSize: 34
 
     id: postHeader
-    height: labelLoader.y + (labelLoader.item ? labelLoader.item.height : 0)
+    implicitHeight: labelLoader.y + (labelLoader.item ? labelLoader.item.height : 0)
 
     Avatar {
         id: avatar
