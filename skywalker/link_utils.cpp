@@ -128,7 +128,16 @@ QString LinkUtils::toHttpsLink(const QString& atUri)
     if (!uri.isValid())
         return {};
 
-    const QString httpsLink = uri.toHttpsUri();
+    QString httpsLink = uri.toHttpsUri();
+
+    if (httpsLink.isEmpty())
+    {
+        if (uri.getCollection() == ATProto::IngDaslMasl::Masl::TYPE)
+            httpsLink = QString("https://mu.social/%1/app/%2").arg(uri.getAuthority(), uri.getRkey());
+        else
+            qWarning() << "Unknown uri type:" << atUri;
+    }
+
     return httpsLink;
 }
 

@@ -7,6 +7,7 @@ Row {
 
     signal copyLink
     signal share
+    signal openInBrowser
 
     id: row
 
@@ -65,6 +66,12 @@ Row {
                     svg: SvgOutline.share
                     popup: moreMenu
                     onClicked: share()
+                }
+                SkyMenuButton {
+                    text: qsTr("Open in browser")
+                    svg: SvgOutline.www
+                    popup: moreMenu
+                    onClicked: openInBrowser()
                 }
             }
         }

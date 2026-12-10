@@ -148,6 +148,7 @@ class SvgOutline : public QObject
     Q_PROPERTY(SvgImage* webTiles MEMBER sGridView CONSTANT FINAL)
     Q_PROPERTY(SvgImage* webTilesOff MEMBER sGridViewOff CONSTANT FINAL)
     Q_PROPERTY(SvgImage* wifi MEMBER sWifi CONSTANT FINAL)
+    Q_PROPERTY(SvgImage* www MEMBER sLanguage CONSTANT FINAL)
     QML_ELEMENT
     QML_SINGLETON
 

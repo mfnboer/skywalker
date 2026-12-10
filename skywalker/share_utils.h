@@ -6,7 +6,6 @@
 #include "list_view.h"
 #include "search_options.h"
 #include "starter_pack.h"
-#include "web_tile_view.h"
 #include "wrapped_skywalker.h"
 
 namespace Skywalker {

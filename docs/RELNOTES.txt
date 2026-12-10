@@ -1,3 +1,9 @@
+4.51
+====
+* Play mu.social minis (web tiles) inside Skywalker
+* Access to your installed minis
+* Bug fixes
+
 4.50
 ====
 * Germ DM button on profile

@@ -69,6 +69,11 @@ Rectangle {
 
             onCopyLink: skywalker.getShareUtils().copyWebTileLinkToClipboard(webTileRoot.uri)
             onShare: skywalker.getShareUtils().shareWebTileUri(webTileRoot.uri)
+            onOpenInBrowser: {
+                const lu = root.getLinkUtils(userDid)
+                const link = lu.toHttpsLink(webTileRoot.uri)
+                lu.openInBrowser(link, true)
+            }
         }
 
         Rectangle {

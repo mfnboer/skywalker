@@ -14,13 +14,11 @@ ShareUtils::ShareUtils(QObject* parent) :
 
 void ShareUtils::copyUriToClipboard(const QString& uri)
 {
-    ATProto::ATUri atUri(uri);
+    const QString shareUri = LinkUtils::toHttpsLink(uri);
 
-    if (!atUri.isValid())
+    if (shareUri.isEmpty())
         return;
 
-    const QString shareUri = atUri.toHttpsUri();
-    Q_ASSERT(!shareUri.isEmpty());
     copyToClipboard(shareUri);
 }
 
@@ -93,21 +91,9 @@ void ShareUtils::shareAuthor(const BasicProfile& author)
     share(shareUri, "Author link");
 }
 
-static QString webTileUriToLink(const QString& tileUri)
-{
-    ATProto::ATUri atUri(tileUri);
-
-    if (!atUri.isValid())
-        return {};
-
-    const QString link = QString("https://mu.social/%1/app/%2")
-                             .arg(atUri.getAuthority(), atUri.getRkey());
-    return link;
-}
-
 void ShareUtils::shareWebTileUri(const QString& tileUri)
 {
-    QString shareUri = webTileUriToLink(tileUri);
+    QString shareUri = LinkUtils::toHttpsLink(tileUri);
 
     if (!shareUri.isEmpty())
         share(shareUri, "Mini link");
@@ -134,7 +120,7 @@ void ShareUtils::copyAuthorLinkToClipboard(const BasicProfile& author)
 
 void ShareUtils::copyWebTileLinkToClipboard(const QString& tileUri)
 {
-    const QString shareUri = webTileUriToLink(tileUri);
+    const QString shareUri = LinkUtils::toHttpsLink(tileUri);
     if (!shareUri.isEmpty())
         copyToClipboard(shareUri);
 }
