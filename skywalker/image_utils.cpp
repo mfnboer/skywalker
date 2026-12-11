@@ -7,6 +7,8 @@
 #include "shared_image_provider.h"
 #include "songlink.h"
 #include <QImageReader>
+#include <QPainter>
+#include <QSvgRenderer>
 #include <QTransform>
 #include <QtGlobal>
 
@@ -87,6 +89,22 @@ ATProto::AppBskyEmbed::AspectRatio::SharedPtr ImageUtils::getImageAspectRatio(co
     ratio->mWidth = size.width();
     ratio->mHeight = size.height();
     return ratio;
+}
+
+bool ImageUtils::drawSvgOnImage(QImage& image, const QString& svgPath, const QRectF& svgRect)
+{
+    QSvgRenderer renderer(svgPath);
+
+    if (!renderer.isValid())
+    {
+        qWarning() << "Could not create renderer:" << svgPath;
+        return false;
+    }
+
+    QPainter painter(&image);
+    painter.setRenderHint(QPainter::Antialiasing);
+    renderer.render(&painter, svgRect);
+    return true;
 }
 
 void ImageUtils::setInstalling(bool installing)

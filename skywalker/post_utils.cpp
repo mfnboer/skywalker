@@ -2,8 +2,10 @@
 // License: GPLv3
 #include "post_utils.h"
 #include "file_utils.h"
+#include "image_utils.h"
 #include "jni_callback.h"
 #include "language_utils.h"
+#include "link_utils.h"
 #include "network_holder.h"
 #include "photo_picker.h"
 #include "shared_image_provider.h"
@@ -677,6 +679,16 @@ void PostUtils::continuePost(const PostAttachmentLinkCard& card, ATProto::AppBsk
         });
 }
 
+static void addPlayIconToImage(QImage& image)
+{
+    qDebug() << "Add play icon";
+    const int size = image.height() / 3;
+    const int x = (image.width() - size) / 2;
+    const int y = (image.height() - size) / 2;
+    const QRectF rect(x, y, size, size);
+    ImageUtils::drawSvgOnImage(image, ":/images/play_circle_semi_transparent.svg", rect);
+}
+
 void PostUtils::continuePost(const PostAttachmentLinkCard& card, QImage thumb,
                              ATProto::AppBskyFeed::Record::Post::SharedPtr post,
                              const PostFeedContext& postFeedContext)
@@ -687,6 +699,9 @@ void PostUtils::continuePost(const PostAttachmentLinkCard& card, QImage thumb,
 
     if (!thumb.isNull())
     {
+        if (LinkUtils::isWebTileLink(card.mLinkCard->getLink()).isValid())
+            addPlayIconToImage(thumb);
+
         const auto [imgMime, imgSize] = PhotoPicker::createBlob(
             blob, ATProto::AppBskyEmbed::ExternalExternal::MAX_BYTES_THUMB, thumb, { "png", "webp" },
             card.mLinkCard->getThumb());

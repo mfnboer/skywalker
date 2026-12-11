@@ -109,6 +109,7 @@ qt_add_qml_module(appskywalker
         images/boomplay-logo.png
         images/napster-logo.png
         images/webtiles-logo.svg
+        images/play_circle_semi_transparent.svg
         sounds/camera-shutter-click.wav
         android/src/com/gmail/mfnboer/QPhotoPicker.java
         android/src/com/gmail/mfnboer/FileUtils.java

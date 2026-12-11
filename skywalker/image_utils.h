@@ -20,6 +20,7 @@ public:
     static QImage scaledToSize(const QImage& img, int size);
     static QSize getImageSize(const QString& filePath);
     static ATProto::AppBskyEmbed::AspectRatio::SharedPtr getImageAspectRatio(const QString& filePath, QSize defaultSize = {1, 1});
+    static bool drawSvgOnImage(QImage& image, const QString& svgPath, const QRectF& svgRect);
 
     explicit ImageUtils(QObject* parent = nullptr);
 
@@ -48,6 +49,7 @@ public:
     Q_INVOKABLE QColor getDominantColor(const QImage& img, QRect cutRect = {}, int stepSize = 16);
 
 signals:
+    // clazy:excludeall=fully-qualified-moc-types
     void checkAvailabilityOk(QEnums::Script script, bool available);
     void checkAvailabilityFailed(QEnums::Script script, QString error);
     void installModuleProgress(QEnums::Script script, int progressPercentage);
