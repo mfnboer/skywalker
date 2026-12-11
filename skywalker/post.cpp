@@ -810,8 +810,20 @@ RecordWithMediaView::Ptr Post::getRecordWithMediaView() const
     if (!mPost->mEmbed || !ATProto::holdsNonNull<ATProto::AppBskyEmbed::RecordWithMediaView::SharedPtr>(*mPost->mEmbed))
         return {};
 
+    ATProto::ComATProtoRepo::StrongRef::SharedPtr tileRef;
+
+    if (ATProto::holdsNonNull<ATProto::AppBskyFeed::Record::Post::SharedPtr>(mPost->mRecord))
+    {
+        const auto& record = std::get<ATProto::AppBskyFeed::Record::Post::SharedPtr>(mPost->mRecord);
+        const auto external = getPostExternal(*record);
+
+        if (external)
+            tileRef = external->mExternal->mTile;
+    }
+
     const auto& recordView = std::get<ATProto::AppBskyEmbed::RecordWithMediaView::SharedPtr>(*mPost->mEmbed);
-    return std::make_unique<RecordWithMediaView>(recordView, mAtmoRsvpEventRecord);
+    const QString tileUri = tileRef ? tileRef->mUri : "";
+    return std::make_unique<RecordWithMediaView>(recordView, mAtmoRsvpEventRecord, tileUri);
 }
 
 RecordView::SharedPtr Post::getRecordViewFromRecordOrRecordWithMedia() const

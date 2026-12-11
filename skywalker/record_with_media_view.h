@@ -22,7 +22,8 @@ public:
 
     RecordWithMediaView() = default;
     RecordWithMediaView(const ATProto::AppBskyEmbed::RecordWithMediaView::SharedPtr& view,
-                        const ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr atmoRsvpEventRecord = nullptr);
+                        const ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr atmoRsvpEventRecord = nullptr,
+                        const QString& webTileUri = {});
 
     RecordView& getRecord() const;
     RecordView::SharedPtr getRecordPtr() const;
@@ -50,6 +51,7 @@ private:
 
     // Only set for external having an atmo.rsvp link
     ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr mAtmoRsvpEventRecord;
+    QString mWebTileUri;
 };
 
 }

@@ -42,16 +42,17 @@ signals:
     void addTileFailed(QString tileUri, QString error);
 
 private:
+    using ResponsePromise = QPromise<QHttpServerResponse>;
     using TileSourceCb = std::function<void(QByteArray source, QString contentType)>;
 
     void getTileSource(const QString& tileId, const QString& path,
                        const TileSourceCb& successCb, const ErrorCb& errorCb);
     const WebTile* getWebTile(const QString& tileId) const;
     ATProto::IngDaslMasl::Resource::SharedPtr getResource(const WebTile& webTile, const QString& path) const;
-    void handle(const QHttpServerRequest& request, QHttpServerResponder& responder);
-    void serveHostPage(const QString& id, QHttpServerResponder& responder);
-    void serveTileResource(const QString& id, const QString& path,
-                           const QHttpServerRequest& request, QHttpServerResponder& responder);
+    void handle(QHttpServerRequest request, std::shared_ptr<ResponsePromise> promise);
+    void serveHostPage(const QString& id, std::shared_ptr<ResponsePromise> promise);
+    void serveTileResource(const QString& id, QHttpServerRequest request,
+                           std::shared_ptr<ResponsePromise> promise);
     QByteArray tileOrigin(const QString& id) const;
     QByteArray hostOrigin(const QString& id) const;
     QHttpHeaders tileHeaders(const QString& id) const;

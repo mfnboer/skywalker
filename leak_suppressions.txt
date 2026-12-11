@@ -6,10 +6,13 @@ leak:QFontEngine
 leak:qcollator.cpp
 leak:libicuuc.so
 leak:qlocale.cpp
-#leak:qarraydata.cpp
 leak:harfbuzz
 leak:svg_filled.h
 leak:svg_outline.h
 leak:QV4::IdentifierHash
 leak:QFreetypeFace::getFace
 leak:QSslContext::initSslContext
+#leak:QtWebEngineCore
+#leak:content::InProcessGpuThread
+leak:qtwebengine
+leak:CRYPTO_zalloc

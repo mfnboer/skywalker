@@ -8,9 +8,11 @@
 namespace Skywalker {
 
 RecordWithMediaView::RecordWithMediaView(const ATProto::AppBskyEmbed::RecordWithMediaView::SharedPtr& view,
-                                         const ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr atmoRsvpEventRecord) :
+                                         const ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr atmoRsvpEventRecord,
+                                         const QString& webTileUri) :
     mView(view),
-    mAtmoRsvpEventRecord(atmoRsvpEventRecord)
+    mAtmoRsvpEventRecord(atmoRsvpEventRecord),
+    mWebTileUri(webTileUri)
 {}
 
 RecordView& RecordWithMediaView::getRecord() const
@@ -155,22 +157,8 @@ ExternalView::Ptr RecordWithMediaView::getExternalView() const
     if (!mView || !ATProto::holdsNonNull<ATProto::AppBskyEmbed::ExternalView::SharedPtr>(mView->mMedia))
         return {};
 
-    ATProto::ComATProtoRepo::StrongRef::SharedPtr tileRef;
-
-    if (ATProto::holdsNonNull<ATProto::AppBskyEmbed::RecordViewRecord::SharedPtr>(mView->mRecord->mRecord))
-    {
-        const auto& record = std::get<ATProto::AppBskyEmbed::RecordViewRecord::SharedPtr>(mView->mRecord->mRecord);
-
-        if (ATProto::holdsNonNull<ATProto::AppBskyFeed::Record::Post::SharedPtr>(record->mValue))
-        {
-            const auto& post = std::get<ATProto::AppBskyFeed::Record::Post::SharedPtr>(record->mValue);
-            const auto postExternal = NormalizedWordIndex::getPostExternal(*post);
-            tileRef = postExternal ? postExternal->mExternal->mTile : nullptr;
-        }
-    }
-
     const auto& external = std::get<ATProto::AppBskyEmbed::ExternalView::SharedPtr>(mView->mMedia)->mExternal;
-    const QString tileUri = tileRef ? tileRef->mUri : LinkUtils::isWebTileLink(external->mUri).toString();
+    const QString tileUri = !mWebTileUri.isEmpty() ? mWebTileUri : LinkUtils::isWebTileLink(external->mUri).toString();
     return std::make_unique<ExternalView>(external, mAtmoRsvpEventRecord, tileUri);
 }
 

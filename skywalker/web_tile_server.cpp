@@ -68,11 +68,20 @@ ByteRange parseRange(QByteArrayView header, qint64 size)
 WebTileServer::WebTileServer(QObject* parent) :
     WrappedSkywalker(parent)
 {
-    // No routes: everything lands in the missing handler, where we dispatch on host + path.
-    mServer.setMissingHandler(this,
-        [this, presence=getPresence()](const QHttpServerRequest& req, QHttpServerResponder& resp){
-            if (presence)
-                handle(req, resp);
+    mServer.route(".*",
+        [this, presence=getPresence()](QHttpServerRequest request){
+            auto promise = std::make_shared<ResponsePromise>();
+            auto future = promise->future();
+            promise->start();
+
+            QTimer::singleShot(0, this, [this, presence, request, promise]{
+                if (presence)
+                    handle(std::move(request), promise);
+                else
+                    promise->finish();
+            });
+
+            return future;
         });
 }
 
@@ -196,11 +205,17 @@ QByteArray WebTileServer::tileCsp(const QString& id) const
     return csp;
 }
 
-void WebTileServer::handle(const QHttpServerRequest& request, QHttpServerResponder& responder)
+void WebTileServer::handle(QHttpServerRequest request, std::shared_ptr<ResponsePromise> promise)
 {
     qDebug() << request;
     if (request.method() != QHttpServerRequest::Method::Get)
-        return responder.write(tileHeaders({}), Status::MethodNotAllowed);
+    {
+        QHttpServerResponse response(Status::MethodNotAllowed);
+        response.setHeaders(tileHeaders({}));
+        promise->addResult(std::move(response));
+        promise->finish();
+        return;
+    }
 
     // "host-<id>.localhost:port" or "tile-<id>.localhost:port"
     const QString host = QString::fromLatin1(request.headers().value(Header::Host)).section(':', 0, 0).toLower();
@@ -208,18 +223,33 @@ void WebTileServer::handle(const QHttpServerRequest& request, QHttpServerRespond
     const QString id = label.section('-', 1);
 
     if (!host.endsWith(".localhost") || !mWebTiles.contains(id))
-        return responder.write(tileHeaders({}), Status::NotFound);
+    {
+        QHttpServerResponse response(Status::NotFound);
+        response.setHeaders(tileHeaders({}));
+        promise->addResult(std::move(response));
+        promise->finish();
+        return;
+    }
 
     if (label.startsWith("host-"))
-        return serveHostPage(id, responder);
+    {
+        serveHostPage(id, promise);
+        return;
+    }
 
     if (label.startsWith("tile-"))
-        return serveTileResource(id, request.url().path(), request, responder);
+    {
+        serveTileResource(id, std::move(request), promise);
+        return;
+    }
 
-    responder.write(tileHeaders({}), Status::NotFound);
+    QHttpServerResponse response(Status::NotFound);
+    response.setHeaders(tileHeaders({}));
+    promise->addResult(std::move(response));
+    promise->finish();
 }
 
-void WebTileServer::serveHostPage(const QString& id, QHttpServerResponder& responder)
+void WebTileServer::serveHostPage(const QString& id, std::shared_ptr<ResponsePromise> promise)
 {
     const QByteArray origin = tileOrigin(id);
     const QByteArray html =
@@ -233,18 +263,24 @@ void WebTileServer::serveHostPage(const QString& id, QHttpServerResponder& respo
     h.append("content-security-policy", "default-src 'none'; style-src 'unsafe-inline'; frame-src " + origin);
     h.append("referrer-policy", "no-referrer");
     h.append("cache-control", "no-store");
-    responder.write(html, h, Status::Ok);
+    QHttpServerResponse response(html);
+    response.setHeaders(h);
+    promise->addResult(std::move(response));
+    promise->finish();
 }
 
-void WebTileServer::serveTileResource(const QString& id, const QString& path,
-                                   const QHttpServerRequest& request, QHttpServerResponder& rspdr)
+void WebTileServer::serveTileResource(const QString& id, QHttpServerRequest request,
+                                      std::shared_ptr<ResponsePromise> promise)
 {
-    auto responder = std::make_shared<QHttpServerResponder>(std::move(rspdr));
+    const QString path = request.url().path();
 
     getTileSource(id, path,
-        [this, presence=getPresence(), id, request, responder](QByteArray source, QString contentType){
-            if (!presence)
+        [this, presence=getPresence(), id, request, promise](QByteArray source, QString contentType){
+            if (!presence || promise->isCanceled())
+            {
+                promise->finish();
                 return;
+            }
 
             const qint64 size = source.size();
             qDebug() << "Got tile:" << id << "sourceSize:" << size << "contentType:" << contentType;
@@ -258,28 +294,40 @@ void WebTileServer::serveTileResource(const QString& id, const QString& path,
             if (range.present && !range.valid)
             {
                 h.append("content-range", "bytes */" + QByteArray::number(size));
-                responder->write(h, Status::RequestRangeNotSatisfiable);
-                return;
+                QHttpServerResponse response(Status::RequestRangeNotSatisfiable);
+                response.setHeaders(h);
+                promise->addResult(std::move(response));
             }
-
-            if (range.valid)
+            else if (range.valid)
             {
                 h.append("content-range", "bytes " + QByteArray::number(range.start) + "-" +
                          QByteArray::number(range.end) + "/" + QByteArray::number(size));
-                responder->write(source.mid(range.start, range.end - range.start + 1), h,
-                                 Status::PartialContent);
+                QHttpServerResponse response(source.mid(range.start, range.end - range.start + 1), Status::PartialContent);
+                response.setHeaders(h);
+                promise->addResult(std::move(response));
+            }
+            else
+            {
+                QHttpServerResponse response(source);
+                response.setHeaders(h);
+                promise->addResult(std::move(response));
+            }
+
+            promise->finish();
+        },
+        [this, presence=getPresence(), id, path, promise](const QString& error, const QString& msg){
+            if (!presence || promise->isCanceled())
+            {
+                promise->finish();
                 return;
             }
 
-            responder->write(source, h, Status::Ok);
-        },
-        [this, presence=getPresence(), id, path, responder](const QString& error, const QString& msg){
-            if (!presence)
-                return;
-
             qWarning() << "Failed to serve tile:" << id << "path:" << path << "error:" << error << "-" << msg;
             QHttpHeaders h = tileHeaders(id);
-            responder->write(h, Status::NotFound);
+            QHttpServerResponse response(Status::NotFound);
+            response.setHeaders(h);
+            promise->addResult(std::move(response));
+            promise->finish();
         });
 }
 
