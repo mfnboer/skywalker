@@ -26,14 +26,22 @@ SkyHighlightRectangle {
             visible: showSubjectType
         }
 
+        Item {
+            width: parent.width
+            height: record.author.isNull() ? 0 : (showSubjectType ? 0 : margin)
+        }
+
         PostHeaderWithAvatar {
             x: margin
-            bottomPadding: margin
-            topPadding: showSubjectType ? 0 : margin
             width: parent.width - 2 * margin
             userDid: skywalker.getUserDid()
             author: record.author
             visible: !record.author.isNull()
+        }
+
+        Item {
+            width: parent.width
+            height: record.author.isNull() ? 0 : margin
         }
 
         AccessibleText {

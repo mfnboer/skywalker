@@ -32,7 +32,7 @@ Column {
 
         PostHeaderWithAvatar {
             Layout.fillWidth: true
-            userDid:quoteColumn.userDid
+            userDid: quoteColumn.userDid
             author: quoteColumn.author
             postIndexedSecondsAgo: (new Date() - postDateTime) / 1000
             showPronouns: true

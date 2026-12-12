@@ -30,9 +30,13 @@ Rectangle {
             text: ozoneUtils.subjectTypeToString(report)
         }
 
+        Item {
+            width: parent.width
+            height: author.isNull() ? 0 : 10
+        }
+
         PostHeaderWithAvatar {
             x: 10
-            topPadding: 10
             width: parent.width - 50
             userDid: skywalker.getUserDid()
             author: view.author

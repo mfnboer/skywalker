@@ -1,3 +1,7 @@
+4.51.1
+======
+* Fix moderation inbox
+
 4.51
 ====
 * Play mu.social minis (web tiles) inside Skywalker
