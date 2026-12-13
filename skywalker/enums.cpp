@@ -134,7 +134,6 @@ QEnums::ContentMode QEnums::contentModeToFilterMode(ContentMode contentMode)
     }
 }
 
-// TODO: where defined in atproto??
 QEnums::OzoneAction QEnums::labelToOzoneAction(const QString& str)
 {
     static const std::unordered_map<QString, OzoneAction> mapping = {

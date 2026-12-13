@@ -2,6 +2,7 @@
 // License: GPLv3
 #include "web_tile_view.h"
 #include <atproto/lib/at_uri.h>
+#include <atproto/lib/client.h>
 
 namespace Skywalker {
 
@@ -74,10 +75,9 @@ QString WebTileRootView::getThumb() const
         return {};
     }
 
-    // TODO: put cdn in client config
     const QString cid = resource->mSrc->mRefLink;
-    const auto thumb = QString("https://cdn.bsky.app/img/feed_thumbnail/plain/%1/%2@webp")
-                           .arg(atUri.getAuthority(), cid);
+    const auto thumb = QString("%1/img/feed_thumbnail/plain/%2/%3@webp")
+                           .arg(ATProto::Client::CDN_HOST, atUri.getAuthority(), cid);
     qDebug() << "Thumb:" << thumb;
 
     return thumb;
