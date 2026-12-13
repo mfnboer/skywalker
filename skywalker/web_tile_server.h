@@ -3,9 +3,9 @@
 #pragma once
 #include "presence.h"
 #include "web_tile_utils.h"
-#include "web_tile_view.h"
 #include "wrapped_skywalker.h"
-#include "lexicon/ing_dasl_masl.h"
+#include <atproto/lib/lexicon/ing_dasl_masl.h>
+#include <sky_web_tiles/web_tile_view.h>
 #include <QHttpServer>
 #include <QObject>
 #include <QTcpServer>

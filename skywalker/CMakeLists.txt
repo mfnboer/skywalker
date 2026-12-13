@@ -864,8 +864,6 @@ qt_add_qml_module(libskywalker
         SOURCES web_tile_server.h
         SOURCES web_tile_server.cpp
         QML_FILES qml/FullWebTile.qml
-        SOURCES web_tile_view.h
-        SOURCES web_tile_view.cpp
         SOURCES web_tile_utils.h
         SOURCES web_tile_utils.cpp
         SOURCES web_tile_list_model.h
@@ -877,6 +875,7 @@ qt_add_qml_module(libskywalker
 
 target_link_libraries(libskywalker
     PRIVATE libatproto
+    PRIVATE libskywebtiles
     PRIVATE Qt6::Core
     PRIVATE Qt6::Quick
     PRIVATE Qt6::QuickControls2

@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Michel de Boer
 // License: GPLv3
 #pragma once
-#include "lexicon/ing_dasl_masl.h"
+#include <atproto/lib/lexicon/ing_dasl_masl.h>
 
 namespace Skywalker {
 

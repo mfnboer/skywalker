@@ -7,9 +7,8 @@
 #include "profile.h"
 #include "tenor_gif.h"
 #include "web_tile_utils.h"
-#include "web_tile_view.h"
 #include "wrapped_skywalker.h"
-
+#include <sky_web_tiles/web_tile_view.h>
 #include <QCache>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>

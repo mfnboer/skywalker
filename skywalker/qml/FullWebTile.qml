@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Material
 import QtWebView
+import skywebtiles.lib
 import skywalker
 
 SkyPage {

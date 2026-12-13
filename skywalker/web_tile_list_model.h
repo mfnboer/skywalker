@@ -3,9 +3,9 @@
 #pragma once
 #include "base_list_model.h"
 #include "enums.h"
-#include "web_tile_view.h"
-#include "lexicon/ing_dasl_masl.h"
 #include <atproto/lib/repo_master.h>
+#include <atproto/lib/lexicon/ing_dasl_masl.h>
+#include <sky_web_tiles/web_tile_view.h>
 
 namespace Skywalker {
 

@@ -5,7 +5,7 @@
 #include "presence.h"
 #include "web_tile_list_model.h"
 #include "wrapped_skywalker.h"
-#include "lexicon/ing_dasl_masl.h"
+#include <atproto/lib/lexicon/ing_dasl_masl.h>
 #include <atproto/lib/repo_master.h>
 #include <QtQml>
 
