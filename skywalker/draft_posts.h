@@ -6,7 +6,7 @@
 #include "link_card.h"
 #include "list_view.h"
 #include "post.h"
-#include "presence.h"
+#include <sky_tools/presence.h>
 #include "profile.h"
 #include "tenor_gif.h"
 #include "wrapped_skywalker.h"

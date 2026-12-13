@@ -1,7 +1,7 @@
 // Copyright (C) 2025 Michel de Boer
 // License: GPLv3
 #pragma once
-#include "presence.h"
+#include <sky_tools/presence.h>
 #include "profile_store.h"
 #include "wrapped_skywalker.h"
 

@@ -2,7 +2,7 @@
 // License: GPLv3
 #pragma once
 
-#include "presence.h"
+#include <sky_tools/presence.h>
 #include <atproto/lib/client.h>
 
 namespace Skywalker {

@@ -2,7 +2,7 @@
 // License: GPLv3
 #pragma once
 #include "item_store.h"
-#include "presence.h"
+#include <sky_tools/presence.h>
 #include "web_tile_list_model.h"
 #include "wrapped_skywalker.h"
 #include <atproto/lib/lexicon/ing_dasl_masl.h>

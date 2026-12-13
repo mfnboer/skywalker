@@ -4,7 +4,7 @@
 #include "image_reader.h"
 #include "m3u8_reader.h"
 #include "post.h"
-#include "presence.h"
+#include <sky_tools/presence.h>
 #include "wrapped_skywalker.h"
 #include <atproto/lib/post_master.h>
 

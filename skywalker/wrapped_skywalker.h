@@ -1,7 +1,7 @@
 // Copyright (C) 2023 Michel de Boer
 // License: GPLv3
 #pragma once
-#include "presence.h"
+#include <sky_tools/presence.h>
 #include <atproto/lib/client.h>
 #include <atproto/lib/plc_directory_client.h>
 #include <QObject>

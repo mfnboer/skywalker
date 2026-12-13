@@ -6,7 +6,7 @@
 #include "follows_activity_store.h"
 #include "join_link_preview.h"
 #include "message_list_model.h"
-#include "presence.h"
+#include <sky_tools/presence.h>
 #include "named_link.h"
 #include <atproto/lib/chat_master.h>
 #include <atproto/lib/client.h>

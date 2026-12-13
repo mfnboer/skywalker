@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Michel de Boer
 // License: GPLv3
 #pragma once
-#include "presence.h"
+#include <sky_tools/presence.h>
 #include "web_tile_utils.h"
 #include "wrapped_skywalker.h"
 #include <atproto/lib/lexicon/ing_dasl_masl.h>

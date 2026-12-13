@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Michel de Boer
 // License: GPLv3
 #pragma once
-#include "presence.h"
+#include <sky_tools/presence.h>
 #include "profile.h"
 #include "ozone_account_status.h"
 #include "ozone_action_summary.h"

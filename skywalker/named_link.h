@@ -2,7 +2,7 @@
 // License: GPLv3
 #pragma once
 #include "enums.h"
-#include "presence.h"
+#include <sky_tools/presence.h>
 #include <atproto/lib/rich_text_master.h>
 #include <QJsonObject>
 #include <QObject>

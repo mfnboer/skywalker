@@ -9,7 +9,7 @@
 #include "post_feed_context.h"
 #include "post_interaction_settings.h"
 #include "postgate.h"
-#include "presence.h"
+#include <sky_tools/presence.h>
 #include "profile.h"
 #include "video_upload_limits.h"
 #include "named_link.h"

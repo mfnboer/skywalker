@@ -79,7 +79,6 @@ qt_add_qml_module(libskywalker
         link_card.h
         image_reader.h
         image_reader.cpp
-        presence.h
         local_post_model_changes.h
         local_post_model_changes.cpp
         notification.h
@@ -875,6 +874,7 @@ qt_add_qml_module(libskywalker
 
 target_link_libraries(libskywalker
     PRIVATE libatproto
+    PRIVATE libskytools
     PRIVATE libskywebtiles
     PRIVATE Qt6::Core
     PRIVATE Qt6::Quick

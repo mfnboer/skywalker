@@ -2,7 +2,7 @@
 // License: GPLv3
 #pragma once
 #include "edit_chat_notification_preferences.h"
-#include "presence.h"
+#include <sky_tools/presence.h>
 #include "wrapped_skywalker.h"
 
 namespace Skywalker {

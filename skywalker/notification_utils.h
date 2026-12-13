@@ -2,7 +2,7 @@
 // License: GPLv3
 #pragma once
 #include "edit_notification_preferences.h"
-#include "presence.h"
+#include <sky_tools/presence.h>
 #include "profile.h"
 #include "wrapped_skywalker.h"
 #include <atproto/lib/notification_master.h>

@@ -47,6 +47,9 @@ private:
 class WebTileScreenShot
 {
     Q_GADGET
+    Q_PROPERTY(QString source READ getSource FINAL)
+    Q_PROPERTY(QString sizes READ getSizes FINAL)
+    Q_PROPERTY(QString label READ getLabel FINAL)
     QML_VALUE_TYPE(webtilescreenshot)
 
 public:

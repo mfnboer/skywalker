@@ -1,7 +1,7 @@
 // Copyright (C) 2023 Michel de Boer
 // License: GPLv3
 #pragma once
-#include "presence.h"
+#include <sky_tools/presence.h>
 #include "report_category.h"
 #include "report_reason.h"
 #include "wrapped_skywalker.h"

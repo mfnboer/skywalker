@@ -3,7 +3,7 @@
 #pragma once
 #include "basic_profile_view.h"
 #include "notification_list_model.h"
-#include "presence.h"
+#include <sky_tools/presence.h>
 #include "post_view.h"
 #include "profile.h"
 #include <atproto/lib/graph_master.h>

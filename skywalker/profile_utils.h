@@ -2,7 +2,7 @@
 // License: GPLv3
 #pragma once
 #include "labeler.h"
-#include "presence.h"
+#include <sky_tools/presence.h>
 #include "profile.h"
 #include "strong_ref.h"
 #include "wrapped_skywalker.h"

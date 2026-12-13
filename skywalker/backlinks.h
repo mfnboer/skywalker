@@ -3,7 +3,7 @@
 #pragma once
 #include "constellation.h"
 #include "enums.h"
-#include "presence.h"
+#include <sky_tools/presence.h>
 #include "wrapped_skywalker.h"
 #include <atproto/lib/repo_master.h>
 

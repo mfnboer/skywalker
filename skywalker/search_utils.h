@@ -3,7 +3,7 @@
 #pragma once
 #include "author_list_model.h"
 #include "feed_list_model.h"
-#include "presence.h"
+#include <sky_tools/presence.h>
 #include "profile.h"
 #include "profile_matcher.h"
 #include "search_feed.h"

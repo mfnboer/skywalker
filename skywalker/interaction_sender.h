@@ -1,7 +1,7 @@
 // Copyright (C) 2025 Michel de Boer
 // License: GPLv3
 #pragma once
-#include "presence.h"
+#include <sky_tools/presence.h>
 #include <atproto/lib/client.h>
 #include <atproto/lib/lexicon/app_bsky_feed.h>
 #include <QHash>
