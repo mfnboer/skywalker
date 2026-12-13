@@ -12,8 +12,8 @@
 #include "text_meta_info.h"
 #include "video_view.h"
 #include "named_link.h"
-#include "lexicon/rsvp_atmo.h"
 #include <atproto/lib/lexicon/app_bsky_feed.h>
+#include <atproto/lib/lexicon/rsvp_atmo.h>
 
 namespace Skywalker {
 

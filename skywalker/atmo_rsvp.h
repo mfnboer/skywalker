@@ -3,7 +3,7 @@
 #pragma once
 #include "community_calendar.h"
 #include "profile.h"
-#include "lexicon/rsvp_atmo.h"
+#include <atproto/lib/lexicon/rsvp_atmo.h>
 #include <QtQmlIntegration>
 
 namespace Skywalker {

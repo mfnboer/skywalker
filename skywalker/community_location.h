@@ -2,7 +2,7 @@
 // License: GPLv3
 #pragma once
 #include "community_enums.h"
-#include "lexicon/community_lexicon_location.h"
+#include <atproto/lib/lexicon/community_lexicon_location.h>
 #include <QtQmlIntegration>
 
 namespace Skywalker {

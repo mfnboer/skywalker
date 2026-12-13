@@ -4,7 +4,7 @@
 #include "at_regex.h"
 #include "share_utils.h"
 #include "skywalker.h"
-#include "lexicon/ing_dasl_masl.h"
+#include <atproto/lib/lexicon/ing_dasl_masl.h>
 #include <atproto/lib/at_regex.h>
 #include <atproto/lib/tlds.h>
 #include <QRegularExpression>

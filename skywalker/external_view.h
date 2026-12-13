@@ -3,8 +3,8 @@
 #pragma once
 #include "content_label.h"
 #include "external_source.h"
-#include "lexicon/rsvp_atmo.h"
 #include <atproto/lib/lexicon/app_bsky_embed.h>
+#include <atproto/lib/lexicon/rsvp_atmo.h>
 #include <QtQmlIntegration>
 
 namespace Skywalker

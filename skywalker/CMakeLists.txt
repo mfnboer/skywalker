@@ -299,8 +299,6 @@ qt_add_qml_module(libskywalker
         QML_FILES qml/HashtagTypeaheadView.qml
         QML_FILES qml/HashtagListView.qml
         QML_FILES qml/SearchPostScope.qml
-        SOURCES lexicon/bookmark.h
-        SOURCES lexicon/bookmark.cpp
         SOURCES lexicon/lexicon.h
         SOURCES lexicon/draft.h
         SOURCES lexicon/draft.cpp
@@ -844,16 +842,10 @@ qt_add_qml_module(libskywalker
         SOURCES germ_utils.h
         SOURCES germ_utils.cpp
         SOURCES atmo_rsvp_client.h
-        SOURCES lexicon/community_lexicon_calendar.h
-        SOURCES lexicon/community_lexicon_location.h
         SOURCES community_location.h
         SOURCES community_location.cpp
-        SOURCES lexicon/community_lexicon_location.cpp
-        SOURCES lexicon/community_lexicon_calendar.cpp
         SOURCES community_calendar.h
         SOURCES community_calendar.cpp
-        SOURCES lexicon/rsvp_atmo.h
-        SOURCES lexicon/rsvp_atmo.cpp
         SOURCES atmo_rsvp_client.cpp
         SOURCES atmo_rsvp.h
         SOURCES atmo_rsvp.cpp
@@ -869,10 +861,6 @@ qt_add_qml_module(libskywalker
         SOURCES post_hydrator.cpp
         SOURCES atmo_rsvp_cache.h
         SOURCES atmo_rsvp_cache.cpp
-        SOURCES
-        SOURCES
-        SOURCES lexicon/ing_dasl_masl.h
-        SOURCES lexicon/ing_dasl_masl.cpp
         SOURCES web_tile_server.h
         SOURCES web_tile_server.cpp
         QML_FILES qml/FullWebTile.qml

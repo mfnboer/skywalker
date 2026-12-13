@@ -2,7 +2,7 @@
 // License: GPLv3
 #pragma once
 #include "web_service_base.h"
-#include "lexicon/rsvp_atmo.h"
+#include <atproto/lib/lexicon/rsvp_atmo.h>
 
 namespace Skywalker {
 
