@@ -115,7 +115,8 @@ SkyPage {
 
     WebTileServer {
         id: tileServer
-        skywalker: page.skywalker
+        userDid: skywalker.getUserDid()
+        bskyClient: skywalker.getBskyClientHolder()
 
         onAddTileOk: (tileUri, tileId) => {
             if (tileUri === page.tileUri) {

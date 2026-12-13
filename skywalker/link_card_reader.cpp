@@ -698,7 +698,8 @@ void LinkCardReader::getWebTileLinkCard(const QUrl& url, const ATProto::ATUri& t
         return;
 
     mWebTileUtils = std::make_unique<WebTileUtils>(this);
-    mWebTileUtils->setSkywalker(mSkywalker);
+    mWebTileUtils->setUserDid(mSkywalker->getUserDid());
+    mWebTileUtils->setBskyClient(mSkywalker->getBskyClientHolder());
 
     mWebTileUtils->getTileRecord(tileAtUri.toString(),
         [this, presence=getPresence(), url](const ATProto::ATUri& atUri, ATProto::IngDaslMasl::Masl::SharedPtr tileRecord){

@@ -1,7 +1,7 @@
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include(FetchContent)
-find_package(Qt6 REQUIRED COMPONENTS Quick QuickControls2 Core)
+find_package(Qt6 REQUIRED COMPONENTS Quick QuickControls2 Core HttpServer)
 
 if(CMAKE_BUILD_TYPE MATCHES Release)
     add_compile_definitions(QT_NO_DEBUG_OUTPUT)
@@ -32,8 +32,15 @@ qt_add_qml_module(libskywebtiles
     URI skywebtiles.lib
     IMPORT_PATH .
     SOURCES
+        web_tile_list_model.h
+        web_tile_list_model.cpp
+        web_tile_server.h
+        web_tile_server.cpp
+        web_tile_utils.h
+        web_tile_utils.cpp
         web_tile_view.h
         web_tile_view.cpp
+        SOURCES web_tile_enums.h
 )
 
 if (NOT ANDROID)
@@ -51,6 +58,7 @@ target_link_libraries(libskywebtiles PRIVATE
     Qt6::Quick
     Qt6::QuickControls2
     Qt6::Core
+    Qt6::HttpServer
 )
 
 target_include_directories(libskywebtiles INTERFACE ${CMAKE_CURRENT_SOURCE_DIR} ..)

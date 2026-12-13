@@ -1,11 +1,11 @@
 // Copyright (C) 2026 Michel de Boer
 // License: GPLv3
 #pragma once
-#include "base_list_model.h"
-#include "enums.h"
+#include "web_tile_enums.h"
+#include "web_tile_view.h"
 #include <atproto/lib/repo_master.h>
 #include <atproto/lib/lexicon/ing_dasl_masl.h>
-#include <sky_web_tiles/web_tile_view.h>
+#include <sky_tools/base_list_model.h>
 
 namespace Skywalker {
 
@@ -19,7 +19,7 @@ public:
         EndOfList
     };
 
-    using Type = QEnums::WebTileType;
+    using Type = WebTileEnums::WebTileType;
     using Ptr = std::unique_ptr<WebTileListModel>;
 
     WebTileListModel(Type type, const QString& atId, const QString& userDid, QObject* parent = nullptr);

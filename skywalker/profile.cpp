@@ -5,9 +5,8 @@
 #include "cached_image_provider.h"
 #include "content_filter.h"
 #include "definitions.h"
-#include "link_utils.h"
 #include "list_cache.h"
-#include "utils.h"
+#include <sky_tools/string_utils.h>
 
 namespace Skywalker {
 
@@ -947,9 +946,9 @@ ATProto::AppBskyActor::ProfileViewBasic::SharedPtr BasicProfile::getProfileBasic
     auto profile = std::make_shared<ATProto::AppBskyActor::ProfileViewBasic>();
     profile->mDid = getDid();
     profile->mHandle = getHandle();
-    profile->mDisplayName = Utils::makeOptionalString(getDisplayName());
-    profile->mPronouns = Utils::makeOptionalString(getPronouns());
-    profile->mAvatar = Utils::makeOptionalString(getAvatarUrl());
+    profile->mDisplayName = StringUtils::makeOptionalString(getDisplayName());
+    profile->mPronouns = StringUtils::makeOptionalString(getPronouns());
+    profile->mAvatar = StringUtils::makeOptionalString(getAvatarUrl());
     profile->mAssociated = getAssociated().getAssociated();
     profile->mViewer = getViewer().getViewerState();
 

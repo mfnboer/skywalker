@@ -2,7 +2,7 @@
 // License: GPLv3
 #include "chat.h"
 #include "chat_profile.h"
-#include "utils.h"
+#include <sky_tools/string_utils.h>
 
 namespace Skywalker {
 
@@ -208,7 +208,7 @@ void Chat::getConvos(QEnums::ConvoStatus status, const QString& cursor)
 
 void Chat::getAcceptedConvos(const QString& cursor)
 {
-    mBsky->listConvos({}, false, ATProto::ChatBskyConvo::ConvoStatus::ACCEPTED, {}, {}, Utils::makeOptionalString(cursor),
+    mBsky->listConvos({}, false, ATProto::ChatBskyConvo::ConvoStatus::ACCEPTED, {}, {}, StringUtils::makeOptionalString(cursor),
         [this, presence=*mPresence, cursor](ATProto::ChatBskyConvo::ConvoListOutput::SharedPtr output){
             if (!presence)
                 return;
@@ -248,7 +248,7 @@ void Chat::getAcceptedConvos(const QString& cursor)
 
 void Chat::getRequestedConvos(const QString& cursor)
 {
-    mBsky->listConvoRequests({}, Utils::makeOptionalString(cursor),
+    mBsky->listConvoRequests({}, StringUtils::makeOptionalString(cursor),
         [this, presence=*mPresence, cursor](ATProto::ChatBskyConvo::ConvoRequestListOutput::SharedPtr output){
             if (!presence)
                 return;
@@ -780,7 +780,7 @@ void Chat::getConvoMembers(const QString& convoId, const QString& cursor)
 
     model->setGetFeedInProgress(true);
 
-    mBsky->getConvoMembers(convoId, {}, Utils::makeOptionalString(cursor),
+    mBsky->getConvoMembers(convoId, {}, StringUtils::makeOptionalString(cursor),
         [this, presence=*mPresence, convoId, cursor](ATProto::ChatBskyConvo::GetConvoMembersOutput::SharedPtr output){
             if (!presence)
                 return;
@@ -838,7 +838,7 @@ void Chat::getJoinRequests(const QString& convoId, const QString& cursor)
 
     model->setGetFeedInProgress(true);
 
-    mBsky->listJoinRequests(convoId, {}, Utils::makeOptionalString(cursor),
+    mBsky->listJoinRequests(convoId, {}, StringUtils::makeOptionalString(cursor),
         [this, presence=*mPresence, convoId, cursor](ATProto::ChatBskyGroup::JoinRequestsOutput::SharedPtr output){
             if (!presence)
                 return;
@@ -1625,7 +1625,7 @@ void Chat::getMessages(const QString& convoId, const QString& cursor, const QStr
     // If needed we could fetch multiple pages (up to a max) until messageId is loaded.
     const int limit = messageId.isEmpty() ? 50 : 100;
 
-    mBsky->getMessages(convoId, limit, Utils::makeOptionalString(cursor),
+    mBsky->getMessages(convoId, limit, StringUtils::makeOptionalString(cursor),
         [this, presence=*mPresence, convoId, cursor, messageId](ATProto::ChatBskyConvo::GetMessagesOutput::SharedPtr output){
             if (!presence)
                 return;

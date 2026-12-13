@@ -5,6 +5,7 @@ import QtQuick.Dialogs
 import QtQuick.Layouts
 import QtQuick.Window
 import skywalker
+import skywebtiles.lib
 import atproto.lib
 
 ApplicationWindow {
@@ -1022,7 +1023,7 @@ ApplicationWindow {
             }
 
             onWebTiles: {
-                viewWebTilesList(QEnums.WEB_TILE_TYPE_INSTALLED)
+                viewWebTilesList(WebTileEnums.WEB_TILE_TYPE_INSTALLED)
                 close()
             }
 

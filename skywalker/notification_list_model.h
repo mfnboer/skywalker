@@ -1,7 +1,7 @@
 // Copyright (C) 2023 Michel de Boer
 // License: GPLv3
 #pragma once
-#include "base_list_model.h"
+#include <sky_tools/base_list_model.h>
 #include "content_filter.h"
 #include "follows_activity_store.h"
 #include "local_author_model_changes.h"

@@ -3,7 +3,7 @@
 #include "account_utils.h"
 #include "network_holder.h"
 #include "skywalker.h"
-#include "utils.h"
+#include <sky_tools/string_utils.h>
 
 namespace Skywalker {
 
@@ -104,7 +104,7 @@ void AccountUtils::update2FA(bool enable, const QString& token)
     qDebug() << "Update 2FA:" << enable << "email:" << *session->mEmail;
     setUpdateInProgress(true);
 
-    bskyClient()->updateEmail(*session->mEmail, enable, Utils::makeOptionalString(token),
+    bskyClient()->updateEmail(*session->mEmail, enable, StringUtils::makeOptionalString(token),
         [this, presence=getPresence(), enable]{
             if (!presence)
                 return;
@@ -138,7 +138,7 @@ void AccountUtils::updateEmail(const QString& email, const QString& token)
     qDebug() << "Update email:" << email;
     setUpdateInProgress(true);
 
-    bskyClient()->updateEmail(email, {}, Utils::makeOptionalString(token),
+    bskyClient()->updateEmail(email, {}, StringUtils::makeOptionalString(token),
         [this, presence=getPresence(), email]{
             if (!presence)
                 return;

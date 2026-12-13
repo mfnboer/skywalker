@@ -2,7 +2,7 @@
 // License: GPLv3
 #include "report_utils.h"
 #include "skywalker.h"
-#include "utils.h"
+#include <sky_tools/string_utils.h>
 
 namespace Skywalker {
 
@@ -22,7 +22,7 @@ void ReportUtils::reportAuthor(const QString& did, QEnums::ReportReasonType reas
     qDebug() << "Report author:" << did << reasonType << details;
 
     bskyClient()->reportAuthor(did, ATProto::ComATProtoModeration::ReasonType(reasonType),
-        details, Utils::makeOptionalString(labelerDid), getModToolName(),
+        details, StringUtils::makeOptionalString(labelerDid), getModToolName(),
         [this, presence=getPresence()]{
             if (!presence)
                 return;
@@ -45,7 +45,7 @@ void ReportUtils::reportRecord(const QString& uri, const QString& cid, QEnums::R
     qDebug() << "Report record:" << uri << cid << reasonType << details;
     
     bskyClient()->reportRecord(uri, cid, ATProto::ComATProtoModeration::ReasonType(reasonType),
-        details, Utils::makeOptionalString(labelerDid), getModToolName(),
+        details, StringUtils::makeOptionalString(labelerDid), getModToolName(),
         [this, presence=getPresence()]{
             if (!presence)
                 return;

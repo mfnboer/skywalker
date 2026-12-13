@@ -2,7 +2,7 @@
 // License: GPLv3
 #include "backlinks.h"
 #include "skywalker.h"
-#include "utils.h"
+#include <sky_tools/string_utils.h>
 
 namespace Skywalker {
 
@@ -62,7 +62,7 @@ void Backlinks::getMemberOf(const QString& atId, QEnums::ListPurpose purpose, in
 
     model->setGetFeedInProgress(true);
 
-    mConstellation.getBackLinks(atId, "app.bsky.graph.listitem:subject", {}, BACKLINKS_PAGE_SIZE, Utils::makeOptionalString(cursor),
+    mConstellation.getBackLinks(atId, "app.bsky.graph.listitem:subject", {}, BACKLINKS_PAGE_SIZE, StringUtils::makeOptionalString(cursor),
         [this, presence=getPresence(), purpose, maxPages, minEntries, modelId](Constellation::Backlinks::SharedPtr backlinks){
             if (!presence)
                 return;
@@ -113,7 +113,7 @@ void Backlinks::getAuthorList(const QString& source, const QString& atId, const 
     if (model)
         model->setGetFeedInProgress(true);
 
-    mConstellation.getBackLinks(atId, source, {}, BACKLINKS_PAGE_SIZE, Utils::makeOptionalString(cursor),
+    mConstellation.getBackLinks(atId, source, {}, BACKLINKS_PAGE_SIZE, StringUtils::makeOptionalString(cursor),
         [this, presence=getPresence(), modelId](Constellation::Backlinks::SharedPtr backlinks){
             if (!presence)
                 return;

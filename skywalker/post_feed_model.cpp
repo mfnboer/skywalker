@@ -4,8 +4,8 @@
 #include "definitions.h"
 #include "skywalker.h"
 #include "user_settings.h"
-#include "utils.h"
 #include <atproto/lib/time_monitor.h>
+#include <sky_tools/string_utils.h>
 #include <algorithm>
 #include <ranges>
 
@@ -81,7 +81,7 @@ void PostFeedModel::createInteractionSender(ATProto::Client::SharedPtr bsky)
             qDebug() << "Create feed interaction sender:" << feedDid;
             const QString feedUri = getFeedUri();
             mInteractionSender = std::make_unique<InteractionSender>(
-                Utils::makeOptionalString(feedUri), feedDid, bsky, this);
+                StringUtils::makeOptionalString(feedUri), feedDid, bsky, this);
         }
         else
         {

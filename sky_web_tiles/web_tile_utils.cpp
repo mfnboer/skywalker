@@ -1,13 +1,12 @@
 // Copyright (C) 2026 Michel de Boer
 // License: GPLv3
 #include "web_tile_utils.h"
-#include "skywalker.h"
-#include "utils.h"
+#include <sky_tools/string_utils.h>
 
 namespace Skywalker {
 
 WebTileUtils::WebTileUtils(QObject* parent) :
-    WrappedSkywalker(parent)
+    QObject(parent)
 {
 }
 
@@ -32,7 +31,7 @@ void WebTileUtils::getTileRecord(const QString& tileUri, const TileRecordCb& suc
         return;
     }
 
-    bskyClient()->resolveHandle(tileAtUri.getAuthority(),
+    mBskyClient()->resolveHandle(tileAtUri.getAuthority(),
         [this, presence=getPresence(), tileUri, tileAtUri, successCb, errorCb](auto output){
             if (!presence)
                 return;
@@ -61,7 +60,7 @@ void WebTileUtils::getTileRecordContinue(const QString& tileUri, const ATProto::
 int WebTileUtils::createWebTileListModel(WebTileListModel::Type type, const QString& atId)
 {
     qDebug() << "Create web tile list model:" << type << "atId:" << atId;
-    auto model = std::make_unique<WebTileListModel>(type, atId, mSkywalker->getUserDid(), this);
+    auto model = std::make_unique<WebTileListModel>(type, atId, mUserDid, this);
     const int id = mWebTileListModels.put(std::move(model));
     return id;
 }
@@ -100,7 +99,7 @@ void WebTileUtils::getWebTileList(int modelId, int limit, int maxPages, int minE
 
     model->setGetFeedInProgress(true);
 
-    repoMaster()->listRecords<ATProto::IngDaslMasl::Install>(model->getAtId(), limit, Utils::makeOptionalString(cursor),
+    repoMaster()->listRecords<ATProto::IngDaslMasl::Install>(model->getAtId(), limit, StringUtils::makeOptionalString(cursor),
         [this, presence=getPresence(), modelId, limit, maxPages, minEntries, cursor](auto installRecords, std::optional<QString> newCursor){
             if (!presence)
                 return;
@@ -124,7 +123,7 @@ void WebTileUtils::getWebTileList(int modelId, int limit, int maxPages, int minE
             if (model)
                 model->setGetFeedInProgress(false);
 
-            mSkywalker->statusMessage(mSkywalker->getUserDid(), msg, QEnums::STATUS_LEVEL_ERROR);
+            emit failure(msg);
         });
 }
 
@@ -188,7 +187,7 @@ void WebTileUtils::getWebTileListNextPage(int modelId, int limit, int maxPages, 
 ATProto::RepoMaster* WebTileUtils::repoMaster()
 {
     if (!mRepoMaster)
-        mRepoMaster = std::make_unique<ATProto::RepoMaster>(*bskyClient());
+        mRepoMaster = std::make_unique<ATProto::RepoMaster>(*mBskyClient());
 
     return mRepoMaster.get();
 }

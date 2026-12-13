@@ -32,7 +32,14 @@ qt_add_qml_module(libskytools
     URI skytools.lib
     IMPORT_PATH .
     SOURCES
+        abstract_base_list_model.h
+        abstract_base_list_model.cpp
+        base_list_model.h
+        bsky_client_holder.h
+        item_store.h
         presence.h
+        SOURCES string_utils.h
+        SOURCES string_utils.cpp
 )
 
 if (NOT ANDROID)

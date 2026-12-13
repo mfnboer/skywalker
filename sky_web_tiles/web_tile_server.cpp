@@ -66,7 +66,7 @@ ByteRange parseRange(QByteArrayView header, qint64 size)
 }
 
 WebTileServer::WebTileServer(QObject* parent) :
-    WrappedSkywalker(parent)
+    QObject(parent)
 {
     mServer.route(".*",
         [this, presence=getPresence()](QHttpServerRequest request){
@@ -360,7 +360,7 @@ void WebTileServer::getTileSource(const QString& tileId,const QString& path,
     qDebug() << "Resource:" << resource->mSrc->mRefLink << "contentType:" << resource->mContentType << "size:" << resource->mSrc->mSize;
     ATProto::ATUri tileAtUri{webTile->mTileUri};
 
-    bskyClient()->getBlob(tileAtUri.getAuthority(), resource->mSrc->mRefLink,
+    mBskyClient()->getBlob(tileAtUri.getAuthority(), resource->mSrc->mRefLink,
         [tileId, path, resource, successCb, errorCb](QByteArray blob, QString contentType){
             qDebug() << "Got tile:" << path << "size:" << blob.size() << "contentType:" << contentType;
 
@@ -417,7 +417,8 @@ WebTileUtils* WebTileServer::webTileUtils()
     if (!mWebTileUtils)
     {
         mWebTileUtils = std::make_unique<WebTileUtils>(this);
-        mWebTileUtils->setSkywalker(mSkywalker);
+        mWebTileUtils->setUserDid(mUserDid);
+        mWebTileUtils->setBskyClient(mBskyClient);
     }
 
     return mWebTileUtils.get();

@@ -1,11 +1,12 @@
 import QtQuick
 import QtQuick.Controls
+import skywebtiles.lib
 import skywalker
 
 SkyListView {
     required property string userDid
     property Skywalker skywalker: root.getSkywalker(userDid)
-    required property int webTileType // QEnums::WebTileType
+    required property int webTileType // WebTileEnums::WebTileType
     property int modelId: -1
     readonly property string sideBarTitle: qsTr("Installed minis")
     readonly property SvgImage sideBarSvg: SvgOutline.webTiles
@@ -49,7 +50,10 @@ SkyListView {
 
     WebTileUtils {
         id: webTileUtils
-        skywalker: view.skywalker
+        userDid: view.userDid
+        bskyClient: skywalker.getBskyClientHolder()
+
+        onFailure: (error) => skywalker.showStatusMessage(error, QEnums.STATUS_LEVEL_ERROR)
     }
 
     function refresh() {

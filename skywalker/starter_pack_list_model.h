@@ -1,7 +1,7 @@
 // Copyright (C) 2024 Michel de Boer
 // License: GPLv3
 #pragma once
-#include "base_list_model.h"
+#include <sky_tools/base_list_model.h>
 #include "local_list_model_changes.h"
 #include "starter_pack.h"
 

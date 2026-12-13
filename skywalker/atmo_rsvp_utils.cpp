@@ -4,8 +4,8 @@
 #include "atmo_rsvp_cache.h"
 #include "network_holder.h"
 #include "skywalker.h"
-#include "utils.h"
 #include <atproto/lib/at_regex.h>
+#include <sky_tools/string_utils.h>
 #include <QRegularExpression>
 
 namespace Skywalker {
@@ -109,7 +109,7 @@ void AtmoRsvpUtils::getRsvpAuthorList(const QString& eventUri, CommunityEnums::R
     if (model)
         model->setGetFeedInProgress(true);
 
-    atmoRsvpClient()->listRsvpRecords({}, eventUri, rsvpStatus.toString(), RSVP_AUTHORS_PAGE_SIZE, Utils::makeOptionalString(cursor),
+    atmoRsvpClient()->listRsvpRecords({}, eventUri, rsvpStatus.toString(), RSVP_AUTHORS_PAGE_SIZE, StringUtils::makeOptionalString(cursor),
         [this, presence=getPresence(), modelId](ATProto::RsvpAtmo::RsvpListRecordsOutput::SharedPtr output){
             if (!presence)
                 return;

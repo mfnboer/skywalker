@@ -10,9 +10,9 @@
 #include "photo_picker.h"
 #include "skywalker.h"
 #include "temp_file_holder.h"
-#include "utils.h"
 #include "lexicon/lexicon.h"
 #include <atproto/lib/xjson.h>
+#include <sky_tools/string_utils.h>
 
 namespace Skywalker {
 
@@ -2137,7 +2137,7 @@ void DraftPosts::loadBlueskyDrafts(const QString& cursor)
 
     mDraftPostsModel->setGetFeedInProgress(true);
 
-    bskyClient()->getDrafts({}, Utils::makeOptionalString(cursor),
+    bskyClient()->getDrafts({}, StringUtils::makeOptionalString(cursor),
         [this, presence=getPresence()](ATProto::AppBskyDraft::GetDraftsOutput::SharedPtr output){
             if (!presence)
                 return;

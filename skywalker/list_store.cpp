@@ -3,7 +3,7 @@
 #include "list_store.h"
 #include "graph_listener.h"
 #include "skywalker.h"
-#include "utils.h"
+#include <sky_tools/string_utils.h>
 
 namespace Skywalker {
 
@@ -59,7 +59,7 @@ void ListStore::loadList(const QString& uri, const SuccessCb& successCb, const E
 
     auto& profileStore = mLists[uri].mStore;
 
-    bskyClient()->getList(uri, LIST_PAGE_SIZE, Utils::makeOptionalString(cursor),
+    bskyClient()->getList(uri, LIST_PAGE_SIZE, StringUtils::makeOptionalString(cursor),
         [this, presence=getPresence(), uri, successCb, errorCb, maxPages, pagesLoaded, &profileStore](auto output){
             if (!presence)
                 return;

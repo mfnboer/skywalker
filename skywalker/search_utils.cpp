@@ -3,8 +3,8 @@
 #include "search_utils.h"
 #include "author_cache.h"
 #include "skywalker.h"
-#include "utils.h"
 #include <atproto/lib/at_regex.h>
+#include <sky_tools/string_utils.h>
 #include <QCollator>
 #include <QTextBoundaryFinder>
 
@@ -393,7 +393,7 @@ void SearchUtils::searchPosts(const QString& text, const SearchOptions& searchOp
     auto searchParams = searchOptions.createSearchParams(mSkywalker->getUserDid());
     model.setGetFeedInProgress(true);
 
-    bskyClient()->searchPostsV2(searchText, mSearchPageSize, Utils::makeOptionalString(cursor),
+    bskyClient()->searchPostsV2(searchText, mSearchPageSize, StringUtils::makeOptionalString(cursor),
         searchParams,
         [this, presence=getPresence(), searchText, searchOptions, maxPages, minEntries, cursor](auto feed){
             if (!presence)
@@ -552,7 +552,7 @@ void SearchUtils::syncSearchPosts(const SearchFeed& searchFeed,
 
     auto searchParams = searchOptions.createSearchParams(mSkywalker->getUserDid());
 
-    bskyClient()->searchPostsV2(text, SYNC_PAGE_SIZE, Utils::makeOptionalString(cursor),
+    bskyClient()->searchPostsV2(text, SYNC_PAGE_SIZE, StringUtils::makeOptionalString(cursor),
         searchParams,
         [this, presence=getPresence(), searchFeed, tillTimestamp, cid, maxPages, cursor](auto feed){
             if (!presence)
@@ -773,7 +773,7 @@ void SearchUtils::searchActors(const QString& text, const QString& cursor)
     const auto searchText = preProcessSearchText(text);
 
     model->setGetFeedInProgress(true);
-    bskyClient()->searchActors(searchText, {}, Utils::makeOptionalString(cursor),
+    bskyClient()->searchActors(searchText, {}, StringUtils::makeOptionalString(cursor),
         [this, presence=getPresence(), searchText, cursor](auto output){
             if (!presence)
                 return;
@@ -836,7 +836,7 @@ void SearchUtils::getSuggestedActors(const QString& cursor)
     const QStringList langs = mSkywalker->getUserSettings()->getContentLanguages(did);
 
     model->setGetFeedInProgress(true);
-    bskyClient()->getSuggestions(MAX_SUGGESTIONS, Utils::makeOptionalString(cursor), langs,
+    bskyClient()->getSuggestions(MAX_SUGGESTIONS, StringUtils::makeOptionalString(cursor), langs,
         [this, presence=getPresence(), cursor](auto output){
             if (!presence)
                 return;
@@ -940,7 +940,7 @@ void SearchUtils::searchFeeds(const QString& text, const QString& cursor)
     }
 
     model.setGetFeedInProgress(true);
-    bskyClient()->getPopularFeedGenerators(text, 20, Utils::makeOptionalString(cursor),
+    bskyClient()->getPopularFeedGenerators(text, 20, StringUtils::makeOptionalString(cursor),
         [this, presence=getPresence(), cursor](auto output){
             if (!presence)
                 return;
@@ -999,7 +999,7 @@ void SearchUtils::searchStarterPacks(const QString& text, const QString& cursor)
     }
 
     model.setGetFeedInProgress(true);
-    bskyClient()->searchStarterPacksV2(text, 20, Utils::makeOptionalString(cursor),
+    bskyClient()->searchStarterPacksV2(text, 20, StringUtils::makeOptionalString(cursor),
         [this, presence=getPresence(), cursor](auto output){
             if (!presence)
                 return;

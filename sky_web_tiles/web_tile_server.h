@@ -1,11 +1,11 @@
 // Copyright (C) 2026 Michel de Boer
 // License: GPLv3
 #pragma once
-#include <sky_tools/presence.h>
 #include "web_tile_utils.h"
-#include "wrapped_skywalker.h"
+#include "web_tile_view.h"
 #include <atproto/lib/lexicon/ing_dasl_masl.h>
-#include <sky_web_tiles/web_tile_view.h>
+#include <sky_tools/bsky_client_holder.h>
+#include <sky_tools/presence.h>
 #include <QHttpServer>
 #include <QObject>
 #include <QTcpServer>
@@ -14,9 +14,11 @@
 
 namespace Skywalker {
 
-class WebTileServer : public WrappedSkywalker, public Presence
+class WebTileServer : public QObject, public Presence
 {
     Q_OBJECT
+    Q_PROPERTY(QString userDid WRITE setUserDid FINAL)
+    Q_PROPERTY(BskyClientHolder bskyClient WRITE setBskyClient FINAL)
     QML_ELEMENT
 
 public:
@@ -29,6 +31,9 @@ public:
     };
 
     explicit WebTileServer(QObject* parent = nullptr);
+
+    void setUserDid(const QString& userDid) { mUserDid = userDid; }
+    void setBskyClient(const BskyClientHolder& bskyClient) { mBskyClient = bskyClient; }
 
     Q_INVOKABLE bool start();
     Q_INVOKABLE void addTile(const QString& tileUri);
@@ -59,6 +64,8 @@ private:
     QByteArray tileCsp(const QString& id) const;
     WebTileUtils* webTileUtils();
 
+    QString mUserDid;
+    BskyClientHolder mBskyClient;
     QHttpServer mServer;
     std::unique_ptr<QTcpServer> mTcp;
     quint16 mPort = 0;

@@ -16,7 +16,7 @@
 #include "follows_activity_store.h"
 #include "graph_utils.h"
 #include "hashtag_index.h"
-#include "item_store.h"
+#include <sky_tools/item_store.h>
 #include "labeler.h"
 #include "list_list_model.h"
 #include "list_store.h"
@@ -31,6 +31,7 @@
 #include <atproto/lib/plc_directory_client.h>
 #include <atproto/lib/profile_master.h>
 #include <atproto/lib/user_preferences.h>
+#include <sky_tools/bsky_client_holder.h>
 #include <QObject>
 #include <QTimer>
 
@@ -313,6 +314,7 @@ public:
     Q_INVOKABLE ListStore* getTimelineHide() { return &mTimelineHide; }
     ProfileListItemStore& getMutedReposts() { return mMutedReposts; }
     ATProto::Client* getBskyClient() const { return mBsky.get(); }
+    Q_INVOKABLE BskyClientHolder getBskyClientHolder() const { return BskyClientHolder{mBsky}; }
     ATProto::PlcDirectoryClient& getPlcDirectory() { return *mPlcDirectory; }
     HashtagIndex& getUserHashtags() { return mUserHashtags; }
     HashtagIndex& getSeenHashtags() { return mSeenHashtags; }

@@ -20,15 +20,6 @@ Utils::Utils(QObject* parent) :
     );
 }
 
-std::optional<QString> Utils::makeOptionalString(const QString& str)
-{
-    std::optional<QString> optionalString;
-    if (!str.isEmpty())
-        optionalString = str;
-
-    return optionalString;
-}
-
 QColor Utils::determineForegroundColor(const QColor& backgroundColor, const QColor& lightColor, const QColor& darkColor)
 {
     const float blackness = backgroundColor.toCmyk().blackF();

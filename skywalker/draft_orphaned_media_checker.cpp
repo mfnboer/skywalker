@@ -2,7 +2,7 @@
 // License: GPLv3
 #include "draft_orphaned_media_checker.h"
 #include "draft_posts.h"
-#include "utils.h"
+#include <sky_tools/string_utils.h>
 
 namespace Skywalker {
 
@@ -55,7 +55,7 @@ void DraftOrphanedMediaChecker::checkMediaFiles(int maxPages, const QString& cur
         return;
     }
 
-    mBsky->getDrafts(25, Utils::makeOptionalString(cursor),
+    mBsky->getDrafts(25, StringUtils::makeOptionalString(cursor),
         [this, presence=getPresence(), maxPages](ATProto::AppBskyDraft::GetDraftsOutput::SharedPtr output){
             if (!presence)
                 return;

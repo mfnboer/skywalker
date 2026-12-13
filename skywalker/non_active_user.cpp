@@ -1,10 +1,9 @@
 // Copyright (C) 2025 Michel de Boer
 // License: GPLv3
 #include "non_active_user.h"
-#include "post_utils.h"
 #include "session_manager.h"
 #include "skywalker.h"
-#include "utils.h"
+#include <sky_tools/string_utils.h>
 
 namespace Skywalker {
 
@@ -127,7 +126,7 @@ void NonActiveUser::getNotifications(int limit, bool updateSeen, const QString& 
 
     model->setGetFeedInProgress(true);
 
-    mBsky->listNotifications(limit, Utils::makeOptionalString(cursor), {}, {},
+    mBsky->listNotifications(limit, StringUtils::makeOptionalString(cursor), {}, {},
         [this, presence=getPresence(), cursor](auto ouput){
             if (!presence)
                 return;

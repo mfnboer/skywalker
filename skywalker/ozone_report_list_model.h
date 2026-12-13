@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Michel de Boer
 // License: GPLv3
 #pragma once
-#include "base_list_model.h"
+#include <sky_tools/base_list_model.h>
 #include "ozone_report_view.h"
 
 namespace Skywalker {

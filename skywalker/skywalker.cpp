@@ -37,8 +37,8 @@
 #include "shared_image_provider.h"
 #include "temp_file_holder.h"
 #include "verification_utils.h"
-#include "utils.h"
 #include <atproto/lib/at_uri.h>
+#include <sky_tools/string_utils.h>
 #include <QGuiApplication>
 #include <QLoggingCategory>
 
@@ -311,7 +311,7 @@ void Skywalker::loginWithPassword(const QString host, const QString user, QStrin
     xrpc->setUserAgent(Skywalker::getUserAgentString());
     mBsky = std::make_shared<ATProto::Client>(std::move(xrpc), this);
 
-    mBsky->createSession(user, password, Utils::makeOptionalString(authFactorToken),
+    mBsky->createSession(user, password, StringUtils::makeOptionalString(authFactorToken),
         [this, host, user, password, rememberPassword, setAdvancedSettings,
          serviceAppView, serviceChat, serviceVideoHost, serviceVideoDid, serviceModeration]{
             qDebug() << "Login" << user << "succeeded";
@@ -995,7 +995,7 @@ void Skywalker::loadMutedRepostsContinue(const QString& uri, int maxPages, const
         return;
     }
 
-    mBsky->getList(uri, 100, Utils::makeOptionalString(cursor),
+    mBsky->getList(uri, 100, StringUtils::makeOptionalString(cursor),
         [this, uri, maxPages](auto output){
             mMutedReposts.setListCreated(true);
 
@@ -1245,7 +1245,7 @@ void Skywalker::syncTimeline(QDateTime tillTimestamp, const QString& cid, int ma
     }
 
     setGetTimelineInProgress(true);
-    mBsky->getTimeline(TIMELINE_SYNC_PAGE_SIZE, Utils::makeOptionalString(cursor), {},
+    mBsky->getTimeline(TIMELINE_SYNC_PAGE_SIZE, StringUtils::makeOptionalString(cursor), {},
         [this, tillTimestamp, cid, maxPages, cursor](auto feed){
             setGetTimelineInProgress(false);
             processSyncPage(std::move(feed), mTimelineModel, tillTimestamp, cid, maxPages, cursor, false,
@@ -1512,7 +1512,7 @@ void Skywalker::syncListFeed(int modelId, QDateTime tillTimestamp, const QString
     if (cursor.isEmpty())
         emit feedSyncStart(modelId, maxPages, tillTimestamp);
 
-    mBsky->getListFeed(listUri, TIMELINE_SYNC_PAGE_SIZE, Utils::makeOptionalString(cursor), {}, langs,
+    mBsky->getListFeed(listUri, TIMELINE_SYNC_PAGE_SIZE, StringUtils::makeOptionalString(cursor), {}, langs,
         [this, modelId, tillTimestamp, cid, maxPages, cursor](auto feed){
             auto* model = getPostFeedModel(modelId);
 
@@ -1575,7 +1575,7 @@ void Skywalker::syncFeed(int modelId, QDateTime tillTimestamp, const QString& ci
     if (cursor.isEmpty())
         emit feedSyncStart(modelId, maxPages, tillTimestamp);
 
-    mBsky->getFeed(feedUri, TIMELINE_SYNC_PAGE_SIZE, Utils::makeOptionalString(cursor), langs,
+    mBsky->getFeed(feedUri, TIMELINE_SYNC_PAGE_SIZE, StringUtils::makeOptionalString(cursor), langs,
         [this, modelId, tillTimestamp, cid, maxPages, cursor](auto feed){
             auto* model = getPostFeedModel(modelId);
 
@@ -1677,7 +1677,7 @@ void Skywalker::getTimeline(int limit, int maxPages, int minEntries, const QStri
     }
 
     setGetTimelineInProgress(true);
-    mBsky->getTimeline(limit, Utils::makeOptionalString(cursor), {},
+    mBsky->getTimeline(limit, StringUtils::makeOptionalString(cursor), {},
        [this, maxPages, minEntries, cursor](ATProto::AppBskyFeed::OutputFeed::SharedPtr feed){
             setGetTimelineInProgress(false);
 
@@ -1885,7 +1885,7 @@ void Skywalker::getFeed(int modelId, int limit, int maxPages, int minEntries, co
     const QStringList langs = mUserSettings.getContentLanguages(mUserDid);
     model->setGetFeedInProgress(true);
 
-    mBsky->getFeed(feedUri, limit, Utils::makeOptionalString(cursor), langs,
+    mBsky->getFeed(feedUri, limit, StringUtils::makeOptionalString(cursor), langs,
         [this, modelId, maxPages, minEntries, cursor](ATProto::AppBskyFeed::OutputFeed::SharedPtr feed){
             auto* model = getPostFeedModel(modelId);
 
@@ -2174,7 +2174,7 @@ void Skywalker::getListFeed(int modelId, int limit, int maxPages, int minEntries
     const QStringList langs = mUserSettings.getContentLanguages(mUserDid);
     model->setGetFeedInProgress(true);
 
-    mBsky->getListFeed(listUri, limit, Utils::makeOptionalString(cursor), {}, langs,
+    mBsky->getListFeed(listUri, limit, StringUtils::makeOptionalString(cursor), {}, langs,
         [this, modelId, maxPages, minEntries, cursor](ATProto::AppBskyFeed::OutputFeed::SharedPtr feed){
             auto* model = getPostFeedModel(modelId);
 
@@ -2461,7 +2461,7 @@ void Skywalker::getQuotesFeed(int modelId, int limit, int maxPages, int minEntri
     const QString& quoteUri = model->getQuoteUri();
     model->setGetFeedInProgress(true);
 
-    mBsky->getQuotes(quoteUri, {}, limit, Utils::makeOptionalString(cursor), model->getSortOrder(),
+    mBsky->getQuotes(quoteUri, {}, limit, StringUtils::makeOptionalString(cursor), model->getSortOrder(),
         [this, modelId, maxPages, minEntries, cursor](ATProto::AppBskyFeed::GetQuotesOutput::SharedPtr feed){
             auto* model = getPostFeedModel(modelId);
 
@@ -2671,7 +2671,7 @@ void Skywalker::getAlsoLikedFeed(int modelId, const QString& cursor)
     const QString& postUri = model->getQuoteUri();
     model->setGetFeedInProgress(true);
 
-    getForYou()->alsoLiked(postUri, Utils::makeOptionalString(cursor),
+    getForYou()->alsoLiked(postUri, StringUtils::makeOptionalString(cursor),
         [this, modelId, cursor](ATProto::AppBskyFeed::OutputFeed::SharedPtr feed){
             auto* model = getPostFeedModel(modelId);
 
@@ -3266,7 +3266,7 @@ void Skywalker::getNotifications(int limit, bool updateSeen, bool mentionsOnly, 
             ATProto::AppBskyNotification::NotificationReason::QUOTE } :
         std::vector<ATProto::AppBskyNotification::NotificationReason>{};
 
-    mBsky->listNotifications(limit, Utils::makeOptionalString(cursor), {}, reasons,
+    mBsky->listNotifications(limit, StringUtils::makeOptionalString(cursor), {}, reasons,
         [this, mentionsOnly, emitLoadedSignal, cursor](auto ouput){
             const bool clearFirst = cursor.isEmpty();
             auto& model = mentionsOnly ? mMentionListModel : mNotificationListModel;
@@ -3470,7 +3470,7 @@ void Skywalker::getAuthorFeed(int id, int limit, int maxPages, int minEntries, c
     qDebug() << "Get author feed:" << author.getHandle();
 
     (*model)->setGetFeedInProgress(true);
-    mBsky->getAuthorFeed(author.getDid(), limit, Utils::makeOptionalString(cursor), filter, includePins,
+    mBsky->getAuthorFeed(author.getDid(), limit, StringUtils::makeOptionalString(cursor), filter, includePins,
         [this, id, maxPages, minEntries, cursor](auto feed){
             const auto* model = mAuthorFeedModels.get(id);
 
@@ -3569,7 +3569,7 @@ void Skywalker::getAuthorLikes(int id, int limit, int maxPages, int minEntries, 
     qDebug() << "Get author likes:" << author.getHandle();
 
     (*model)->setGetFeedInProgress(true);
-    mBsky->getActorLikes(author.getDid(), limit, Utils::makeOptionalString(cursor),
+    mBsky->getActorLikes(author.getDid(), limit, StringUtils::makeOptionalString(cursor),
         [this, id, maxPages, minEntries, cursor](auto feed){
             const auto* model = mAuthorFeedModels.get(id);
 
@@ -3741,7 +3741,7 @@ void Skywalker::getAuthorFeedList(const QString& did, int id, const QString& cur
     }
 
     (*model)->setGetFeedInProgress(true);
-    mBsky->getActorFeeds(did, {}, Utils::makeOptionalString(cursor),
+    mBsky->getActorFeeds(did, {}, StringUtils::makeOptionalString(cursor),
         [this, id, cursor](auto output){
             const auto* model = mFeedListModels.get(id);
 
@@ -3859,7 +3859,7 @@ void Skywalker::getStarterPackListAll(const QString& did, int limit, int maxPage
     Q_ASSERT(model);
     (*model)->setGetFeedInProgress(true);
 
-    mBsky->getActorStarterPacks(did, limit, Utils::makeOptionalString(cursor),
+    mBsky->getActorStarterPacks(did, limit, StringUtils::makeOptionalString(cursor),
         [this, modelId, limit, maxPages, minEntries, cursor](auto output){
             const auto* model = mStarterPackListModels.get(modelId);
 
@@ -3897,7 +3897,7 @@ void Skywalker::getStarterPackListWithMembershipAll(const QString& did, int limi
     Q_ASSERT(model);
     (*model)->setGetFeedInProgress(true);
 
-    mBsky->getStarterpacksWithMembership(did, limit, Utils::makeOptionalString(cursor),
+    mBsky->getStarterpacksWithMembership(did, limit, StringUtils::makeOptionalString(cursor),
         [this, modelId, limit, maxPages, minEntries, cursor](auto output){
             const auto* model = mStarterPackListModels.get(modelId);
 
@@ -4287,7 +4287,7 @@ void Skywalker::getFollowsAuthorList(const QString& atId, int limit, int maxPage
     if (model)
         (*model)->setGetFeedInProgress(true);
 
-    mBsky->getFollows(atId, limit, Utils::makeOptionalString(cursor), {},
+    mBsky->getFollows(atId, limit, StringUtils::makeOptionalString(cursor), {},
         [this, modelId, limit, maxPages, minEntries](auto output){
             const auto* model = mAuthorListModels.get(modelId);
 
@@ -4320,7 +4320,7 @@ void Skywalker::getFollowersAuthorList(const QString& atId, int limit, int maxPa
     if (model)
         (*model)->setGetFeedInProgress(true);
 
-    mBsky->getFollowers(atId, limit, Utils::makeOptionalString(cursor), {},
+    mBsky->getFollowers(atId, limit, StringUtils::makeOptionalString(cursor), {},
         [this, modelId, limit, maxPages, minEntries](auto output){
             const auto* model = mAuthorListModels.get(modelId);
 
@@ -4353,7 +4353,7 @@ void Skywalker::getKnownFollowersAuthorList(const QString& atId, int limit, int 
     if (model)
         (*model)->setGetFeedInProgress(true);
 
-    mBsky->getKnownFollowers(atId, limit, Utils::makeOptionalString(cursor),
+    mBsky->getKnownFollowers(atId, limit, StringUtils::makeOptionalString(cursor),
         [this, modelId, limit, maxPages, minEntries](auto output){
             const auto* model = mAuthorListModels.get(modelId);
 
@@ -4386,7 +4386,7 @@ void Skywalker::getBlocksAuthorList(int limit, int maxPages, int minEntries, con
     if (model)
         (*model)->setGetFeedInProgress(true);
 
-    mBsky->getBlocks(limit, Utils::makeOptionalString(cursor),
+    mBsky->getBlocks(limit, StringUtils::makeOptionalString(cursor),
         [this, modelId, limit, maxPages, minEntries](auto output){
             const auto* model = mAuthorListModels.get(modelId);
 
@@ -4419,7 +4419,7 @@ void Skywalker::getMutesAuthorList(int limit, int maxPages, int minEntries, cons
     if (model)
         (*model)->setGetFeedInProgress(true);
 
-    mBsky->getMutes(limit, Utils::makeOptionalString(cursor),
+    mBsky->getMutes(limit, StringUtils::makeOptionalString(cursor),
         [this, modelId, limit, maxPages, minEntries](auto output){
             const auto* model = mAuthorListModels.get(modelId);
 
@@ -4452,7 +4452,7 @@ void Skywalker::getActivitySubscriptionsAuthorList(int limit, int maxPages, int 
     if (model)
         (*model)->setGetFeedInProgress(true);
 
-    mBsky->listActivitySubscriptions(limit, Utils::makeOptionalString(cursor),
+    mBsky->listActivitySubscriptions(limit, StringUtils::makeOptionalString(cursor),
         [this, modelId, limit, maxPages, minEntries](auto output){
             const auto* model = mAuthorListModels.get(modelId);
 
@@ -4487,7 +4487,7 @@ void Skywalker::getSuggestionsAuthorList(int limit, int maxPages, int minEntries
 
     const QStringList langs = mUserSettings.getContentLanguages(mUserDid);
 
-    mBsky->getSuggestions(limit, Utils::makeOptionalString(cursor), langs,
+    mBsky->getSuggestions(limit, StringUtils::makeOptionalString(cursor), langs,
         [this, modelId, limit, maxPages, minEntries](auto output){
             const auto* model = mAuthorListModels.get(modelId);
 
@@ -4520,7 +4520,7 @@ void Skywalker::getLikesAuthorList(const QString& atId, int limit, int maxPages,
     if (model)
         (*model)->setGetFeedInProgress(true);
 
-    mBsky->getLikes(atId, limit, Utils::makeOptionalString(cursor),
+    mBsky->getLikes(atId, limit, StringUtils::makeOptionalString(cursor),
         [this, modelId, limit, maxPages, minEntries](auto output){
             const auto* model = mAuthorListModels.get(modelId);
 
@@ -4558,7 +4558,7 @@ void Skywalker::getRepostsAuthorList(const QString& atId, int limit, int maxPage
     if (model)
         (*model)->setGetFeedInProgress(true);
 
-    mBsky->getRepostedBy(atId, limit, Utils::makeOptionalString(cursor),
+    mBsky->getRepostedBy(atId, limit, StringUtils::makeOptionalString(cursor),
         [this, modelId, limit, maxPages, minEntries](auto output){
             const auto* model = mAuthorListModels.get(modelId);
 
@@ -4597,7 +4597,7 @@ void Skywalker::getVerificationsAuthorList(const QString& atId, int limit, int m
     // on a profile. When you ask all verifications from a trusted verifier, e.g. Bluesky, then
     // the verification from Bluesky will be twice in the the list; first as the official
     // verification, second as a result of this request.
-    mGraphUtils.graphMaster()->getVerifications(atId, false, limit, Utils::makeOptionalString(cursor),
+    mGraphUtils.graphMaster()->getVerifications(atId, false, limit, StringUtils::makeOptionalString(cursor),
         [this, modelId, limit, maxPages, minEntries](auto output){
             const auto* model = mAuthorListModels.get(modelId);
 
@@ -4634,7 +4634,7 @@ void Skywalker::getListMembersAuthorList(const QString& atId, int limit, int max
     if (model)
         (*model)->setGetFeedInProgress(true);
 
-    mBsky->getList(atId, limit, Utils::makeOptionalString(cursor),
+    mBsky->getList(atId, limit, StringUtils::makeOptionalString(cursor),
         [this, modelId, limit, maxPages, minEntries](auto output){
             const auto* model = mAuthorListModels.get(modelId);
 
@@ -4870,7 +4870,7 @@ void Skywalker::getListListAll(const QString& atId, QEnums::ListPurpose purpose,
     if (model)
         (*model)->setGetFeedInProgress(true);
 
-    mBsky->getLists(atId, filterPurpose, limit, Utils::makeOptionalString(cursor),
+    mBsky->getLists(atId, filterPurpose, limit, StringUtils::makeOptionalString(cursor),
         [this, modelId, limit, maxPages, minEntries, cursor](auto output){
             qDebug() << "getListListAll succeeded, id:" << modelId;
             const auto* model = mListListModels.get(modelId);
@@ -4921,7 +4921,7 @@ void Skywalker::getListListWithMembershipAll(const QString& atId, QEnums::ListPu
     if (model)
         (*model)->setGetFeedInProgress(true);
 
-    mBsky->getListsWithMembership(atId, filterPurpose, limit, Utils::makeOptionalString(cursor),
+    mBsky->getListsWithMembership(atId, filterPurpose, limit, StringUtils::makeOptionalString(cursor),
         [this, modelId, limit, maxPages, minEntries, cursor](auto output){
             qDebug() << "getListListWithMembershipAll succeeded, id:" << modelId;
             const auto* model = mListListModels.get(modelId);
@@ -4959,7 +4959,7 @@ void Skywalker::getListListBlocks(int limit, int maxPages, int minEntries, const
     if (model)
         (*model)->setGetFeedInProgress(true);
 
-    mBsky->getListBlocks(limit, Utils::makeOptionalString(cursor),
+    mBsky->getListBlocks(limit, StringUtils::makeOptionalString(cursor),
         [this, modelId, limit, maxPages, minEntries, cursor](auto output){
             const auto* model = mListListModels.get(modelId);
 
@@ -4996,7 +4996,7 @@ void Skywalker::getListListMutes(int limit, int maxPages, int minEntries, const 
     if (model)
         (*model)->setGetFeedInProgress(true);
 
-    mBsky->getListMutes(limit, Utils::makeOptionalString(cursor),
+    mBsky->getListMutes(limit, StringUtils::makeOptionalString(cursor),
         [this, modelId, limit, maxPages, minEntries, cursor](auto output){
             const auto* model = mListListModels.get(modelId);
 

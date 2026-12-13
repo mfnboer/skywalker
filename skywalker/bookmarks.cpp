@@ -3,7 +3,7 @@
 #include "bookmarks.h"
 #include "bookmarks_model.h"
 #include "skywalker.h"
-#include "utils.h"
+#include <sky_tools/string_utils.h>
 
 namespace Skywalker {
 
@@ -33,7 +33,7 @@ void Bookmarks::getBookmarks(int limit, const QString& cursor)
 
     model->setGetFeedInProgress(true);
 
-    bskyClient()->getBookmarks(limit, Utils::makeOptionalString(cursor),
+    bskyClient()->getBookmarks(limit, StringUtils::makeOptionalString(cursor),
         [this, presence=getPresence(), cursor](auto output){
             if (!presence)
                 return;

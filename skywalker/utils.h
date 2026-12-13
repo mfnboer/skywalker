@@ -17,7 +17,6 @@ public:
 
     Q_INVOKABLE static int qtVersion() { return QT_VERSION; }
     Q_INVOKABLE static int qtVersionCheck(int major, int minor, int patch) { return QT_VERSION_CHECK(major, minor, patch); }
-    static std::optional<QString> makeOptionalString(const QString& str);
     Q_INVOKABLE static QColor determineForegroundColor(const QColor& background, const QColor& lightColor, const QColor& darkColor);
     Q_INVOKABLE static bool similarColors(const QColor& lhs, const QColor& rhs);
     Q_INVOKABLE void showEmojiPicker();

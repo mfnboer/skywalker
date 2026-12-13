@@ -8,7 +8,7 @@
 #include "ozone_subject_list_model.h"
 #include "ozone_policy_view.h"
 #include "report_utils.h"
-#include "utils.h"
+#include <sky_tools/string_utils.h>
 
 namespace Skywalker {
 
@@ -446,7 +446,7 @@ void OzoneUtils::getReportList(int modelId, int limit, int maxPages, int minEntr
 
     model->setGetFeedInProgress(true);
 
-    bskyClient()->ozoneInboxListReports(model->getReportsFilter(), {}, {}, {}, Utils::makeOptionalString(cursor),
+    bskyClient()->ozoneInboxListReports(model->getReportsFilter(), {}, {}, {}, StringUtils::makeOptionalString(cursor),
         [this, presence=getPresence(), modelId, limit, maxPages, minEntries, cursor](ATProto::ToolsOzoneInbox::ListReportsOutput::SharedPtr output){
             if (!presence)
                 return;
@@ -535,7 +535,7 @@ void OzoneUtils::getSubjectList(int modelId, int limit, int maxPages, int minEnt
 
     model->setGetFeedInProgress(true);
 
-    bskyClient()->ozoneInboxListActionedSubjects(model->getReportsFilter(), {}, {}, {}, Utils::makeOptionalString(cursor),
+    bskyClient()->ozoneInboxListActionedSubjects(model->getReportsFilter(), {}, {}, {}, StringUtils::makeOptionalString(cursor),
         [this, presence=getPresence(), modelId, limit, maxPages, minEntries, cursor](ATProto::ToolsOzoneInbox::ListActionedSubjectsOutput::SharedPtr output){
             if (!presence)
                 return;
@@ -633,7 +633,7 @@ void OzoneUtils::getSubject(const QString& subject, const QString& cursor)
     if (!bskyClient())
         return;
 
-    bskyClient()->ozoneInboxGetActionedSubject(subject, {}, Utils::makeOptionalString(cursor),
+    bskyClient()->ozoneInboxGetActionedSubject(subject, {}, StringUtils::makeOptionalString(cursor),
         [this, presence=getPresence()](ATProto::ToolsOzoneInbox::SubjectViewDetail::SharedPtr detail){
             if (!presence)
                 return;
@@ -764,7 +764,7 @@ void OzoneUtils::appeal(const OzoneSubjectViewDetail& subject, const QString& re
     setAppealInProgress(true);
 
     bskyClient()->ozoneInboxAppealActionedSubject(
-        subjectParam, actionParam, Utils::makeOptionalString(reason), ReportUtils::getModToolName(),
+        subjectParam, actionParam, StringUtils::makeOptionalString(reason), ReportUtils::getModToolName(),
         [this, presence=getPresence()](ATProto::ToolsOzoneInbox::SubjectView::SharedPtr subjectView){
             if (!presence)
                 return;

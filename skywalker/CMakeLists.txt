@@ -93,7 +93,7 @@ qt_add_qml_module(libskywalker
         author_cache.cpp
         author_feed_model.h
         author_feed_model.cpp
-        item_store.h
+
         graph_utils.h
         graph_utils.cpp
         author_list_model.h
@@ -464,7 +464,7 @@ qt_add_qml_module(libskywalker
         QML_FILES qml/MediaTilesFeedView.qml
         SOURCES virtual_keyboard_utils.h
         SOURCES virtual_keyboard_utils.cpp
-        SOURCES base_list_model.h
+        SOURCES
         QML_FILES qml/FavoritesTabBar.qml
         QML_FILES qml/SkyTabBar.qml
         QML_FILES qml/FavoriteTabButton.qml
@@ -785,8 +785,8 @@ qt_add_qml_module(libskywalker
         SOURCES ozone_report_list_model.cpp
         SOURCES ozone_report_list_model.h
         SOURCES ozone_utils.cpp
-        SOURCES abstract_base_list_model.h
-        SOURCES abstract_base_list_model.cpp
+        SOURCES
+        SOURCES
         QML_FILES qml/ModerationInbox.qml
         QML_FILES qml/ModerationInboxReportDelegate.qml
         QML_FILES qml/ModerationInboxReport.qml
@@ -860,13 +860,13 @@ qt_add_qml_module(libskywalker
         SOURCES post_hydrator.cpp
         SOURCES atmo_rsvp_cache.h
         SOURCES atmo_rsvp_cache.cpp
-        SOURCES web_tile_server.h
-        SOURCES web_tile_server.cpp
+        SOURCES
+        SOURCES
         QML_FILES qml/FullWebTile.qml
-        SOURCES web_tile_utils.h
-        SOURCES web_tile_utils.cpp
-        SOURCES web_tile_list_model.h
-        SOURCES web_tile_list_model.cpp
+        SOURCES
+        SOURCES
+        SOURCES
+        SOURCES
         QML_FILES qml/WebTileListView.qml
         QML_FILES qml/WebTileViewDelegate.qml
         QML_FILES qml/WebTileOwnerRow.qml
