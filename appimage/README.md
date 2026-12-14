@@ -23,9 +23,8 @@ defaults with e.g. `JOBS=4`, `QMAKE=/path/to/qmake`.
 
 Install the project's build dependencies, including a C++ compiler, CMake, and
 the Qt 6 development modules used by the project. Linux builds also require
-the Qt 6 DBus and Qt 6 Keychain development packages. AppImage packaging also
-requires the matching Qt 6 SerialPort runtime library so linuxdeploy can bundle
-it.
+the Qt 6 DBus and Qt 6 Keychain development packages. AppImage packaging requires 
+the matching Qt 6 SerialPort runtime library and the Qt WebView backend plugin.
 
 Download the x86_64 `linuxdeploy` and `linuxdeploy-plugin-qt` AppImages into
 this directory and make them executable. The upstream Qt plugin bundles
