@@ -1,8 +1,8 @@
 // Copyright (C) 2026 Michel de Boer
 // License: GPLv3
 #pragma once
-#include "atmo_rsvp_client.h"
 #include "post.h"
+#include <sky_community/atmo_rsvp_client.h>
 #include <sky_tools/presence.h>
 #include <deque>
 

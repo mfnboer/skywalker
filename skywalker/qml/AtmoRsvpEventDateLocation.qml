@@ -1,5 +1,5 @@
 import QtQuick
-import skycommunity.lib
+import sky_community
 import skywalker
 
 Column {

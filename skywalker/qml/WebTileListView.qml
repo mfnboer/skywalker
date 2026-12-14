@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Controls
-import skywebtiles.lib
+import sky_web_tiles
 import skywalker
 
 SkyListView {

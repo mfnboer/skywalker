@@ -2,7 +2,7 @@
 // License: GPLv3
 #include "post_hydrator.h"
 #include "atmo_rsvp_utils.h"
-#include "network_holder.h"
+#include <sky_tools/network_holder.h>
 #include "user_settings.h"
 
 namespace Skywalker {

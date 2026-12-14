@@ -1,7 +1,7 @@
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include(FetchContent)
-find_package(Qt6 REQUIRED COMPONENTS Quick QuickControls2 Core)
+find_package(Qt6 REQUIRED COMPONENTS Quick QuickControls2 Core Network)
 
 if(CMAKE_BUILD_TYPE MATCHES Release)
     add_compile_definitions(QT_NO_DEBUG_OUTPUT)
@@ -22,14 +22,11 @@ if (NOT ANDROID AND NOT CMAKE_BUILD_TYPE MATCHES RelWithDebInfo)
     endif()
 endif()
 
-set(QT_QML_GENERATE_QMLLS_INI "ON" CACHE STRING "qmlls.ini")
-set(QML_IMPORT_PATH "${CMAKE_BINARY_DIR}" CACHE STRING "QML imports.")
-
 include_directories(..)
 
 qt_add_qml_module(libskytools
     VERSION 1.0
-    URI skytools.lib
+    URI sky_tools
     IMPORT_PATH .
     SOURCES
         abstract_base_list_model.h
@@ -38,7 +35,10 @@ qt_add_qml_module(libskytools
         app_definitions.cpp
         base_list_model.h
         bsky_client_holder.h
+        expiry_cache.h
         item_store.h
+        network_holder.h
+        network_holder.cpp
         presence.h
         string_utils.h
         string_utils.cpp
@@ -61,6 +61,7 @@ target_link_libraries(libskytools PRIVATE
     Qt6::Quick
     Qt6::QuickControls2
     Qt6::Core
+    Qt6::Network
 )
 
 target_include_directories(libskytools INTERFACE ${CMAKE_CURRENT_SOURCE_DIR} ..)

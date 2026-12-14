@@ -22,14 +22,11 @@ if (NOT ANDROID AND NOT CMAKE_BUILD_TYPE MATCHES RelWithDebInfo)
     endif()
 endif()
 
-set(QT_QML_GENERATE_QMLLS_INI "ON" CACHE STRING "qmlls.ini")
-set(QML_IMPORT_PATH "${CMAKE_BINARY_DIR}" CACHE STRING "QML imports.")
-
 include_directories(..)
 
 qt_add_qml_module(libskybsky
     VERSION 1.0
-    URI skybsky.lib
+    URI sky_bsky
     IMPORT_PATH .
     SOURCES
         strong_ref.h

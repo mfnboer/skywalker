@@ -1,5 +1,5 @@
 import QtQuick
-import skywebtiles.lib
+import sky_web_tiles
 import skywalker
 
 Rectangle {

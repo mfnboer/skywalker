@@ -1,7 +1,7 @@
 // Copyright (C) 2025 Michel de Boer
 // License: GPLv3
 #include "session_manager.h"
-#include "network_holder.h"
+#include <sky_tools/network_holder.h>
 #include "oauth_controller.h"
 #include "skywalker.h"
 #include <sky_tools/app_definitions.h>

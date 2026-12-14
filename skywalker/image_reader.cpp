@@ -1,7 +1,7 @@
 // Copyright (C) 2023 Michel de Boer
 // License: GPLv3
 #include "image_reader.h"
-#include "network_holder.h"
+#include <sky_tools/network_holder.h>
 #include "network_utils.h"
 #include "photo_picker.h"
 #include <QBuffer>

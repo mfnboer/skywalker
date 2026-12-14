@@ -21,7 +21,7 @@
 #include "for_you.h"
 #include "jni_callback.h"
 #include "list_cache.h"
-#include "network_holder.h"
+#include <sky_tools/network_holder.h>
 #include "oauth_controller.h"
 #include "offline_message_checker.h"
 #include "ozone_inbox.h"

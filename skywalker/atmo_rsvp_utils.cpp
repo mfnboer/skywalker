@@ -1,10 +1,10 @@
 // Copyright (C) 2026 Michel de Boer
 // License: GPLv3
 #include "atmo_rsvp_utils.h"
-#include "atmo_rsvp_cache.h"
-#include "network_holder.h"
 #include "skywalker.h"
 #include <atproto/lib/at_regex.h>
+#include <sky_community/atmo_rsvp_cache.h>
+#include <sky_tools/network_holder.h>
 #include <sky_tools/string_utils.h>
 #include <QRegularExpression>
 

@@ -5,7 +5,7 @@ import QtQuick.Dialogs
 import QtQuick.Layouts
 import QtQuick.Window
 import skywalker
-import skywebtiles.lib
+import sky_web_tiles
 import atproto.lib
 
 ApplicationWindow {

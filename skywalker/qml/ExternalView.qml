@@ -1,4 +1,5 @@
 import QtQuick
+import sky_community
 import skywalker
 
 Item {

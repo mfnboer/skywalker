@@ -1,7 +1,7 @@
 // Copyright (C) 2023 Michel de Boer
 // License: GPLv3
 #include "tenor.h"
-#include "network_holder.h"
+#include <sky_tools/network_holder.h>
 #include "skywalker.h"
 #include <atproto/lib/xjson.h>
 

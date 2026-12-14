@@ -6,7 +6,7 @@
 #include "jni_callback.h"
 #include "language_utils.h"
 #include "link_utils.h"
-#include "network_holder.h"
+#include <sky_tools/network_holder.h>
 #include "photo_picker.h"
 #include "shared_image_provider.h"
 #include "skywalker.h"

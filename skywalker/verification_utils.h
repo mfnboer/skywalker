@@ -2,7 +2,7 @@
 // License: GPLv3
 #pragma once
 #include "constellation.h"
-#include "expiry_cache.h"
+#include <sky_tools/expiry_cache.h>
 #include "profile.h"
 #include "wrapped_skywalker.h"
 #include <QCache>

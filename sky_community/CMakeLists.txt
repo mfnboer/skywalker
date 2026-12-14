@@ -22,16 +22,19 @@ if (NOT ANDROID AND NOT CMAKE_BUILD_TYPE MATCHES RelWithDebInfo)
     endif()
 endif()
 
-set(QT_QML_GENERATE_QMLLS_INI "ON" CACHE STRING "qmlls.ini")
-set(QML_IMPORT_PATH "${CMAKE_BINARY_DIR}" CACHE STRING "QML imports.")
-
 include_directories(..)
 
 qt_add_qml_module(libskycommunity
     VERSION 1.0
-    URI skycommunity.lib
+    URI sky_community
     IMPORT_PATH .
     SOURCES
+        atmo_rsvp.h
+        atmo_rsvp.cpp
+        atmo_rsvp_cache.h
+        atmo_rsvp_cache.cpp
+        atmo_rsvp_client.h
+        atmo_rsvp_client.cpp
         community_calendar.h
         community_calendar.cpp
         community_enums.h

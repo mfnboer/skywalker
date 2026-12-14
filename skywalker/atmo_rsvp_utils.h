@@ -1,12 +1,12 @@
 // Copyright (C) 2026 Michel de Boer
 // License: GPLv3
 #pragma once
-#include <sky_tools/presence.h>
-#include "atmo_rsvp.h"
-#include "atmo_rsvp_client.h"
 #include "wrapped_skywalker.h"
 #include <atproto/lib/at_uri.h>
 #include <atproto/lib/repo_master.h>
+#include <sky_community/atmo_rsvp.h>
+#include <sky_community/atmo_rsvp_client.h>
+#include <sky_tools/presence.h>
 
 namespace Skywalker {
 

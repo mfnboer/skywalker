@@ -3,7 +3,7 @@
 #include "cached_image_provider.h"
 #include "display_utils.h"
 #include "file_utils.h"
-#include "network_holder.h"
+#include <sky_tools/network_holder.h>
 #include <atproto/lib/at_regex.h>
 #include <QCryptographicHash>
 #include <QDir>

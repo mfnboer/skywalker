@@ -1,7 +1,7 @@
 // Copyright (C) 2025 Michel de Boer
 // License: GPLv3
 #include "songlink.h"
-#include "network_holder.h"
+#include <sky_tools/network_holder.h>
 #include "songlink_cache.h"
 #include <QNetworkReply>
 #include <QUrl>

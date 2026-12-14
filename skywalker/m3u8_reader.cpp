@@ -3,7 +3,7 @@
 #include "m3u8_reader.h"
 #include "file_utils.h"
 #include "m3u8_parser.h"
-#include "network_holder.h"
+#include <sky_tools/network_holder.h>
 #include "network_utils.h"
 
 namespace Skywalker {

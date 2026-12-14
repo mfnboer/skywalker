@@ -744,7 +744,6 @@ qt_add_qml_module(libskywalker
         SOURCES constellation.cpp
         SOURCES verification_utils.h
         SOURCES verification_utils.cpp
-        SOURCES expiry_cache.h
         SOURCES search_options.h
         SOURCES search_options.cpp
         QML_FILES qml/WordsInput.qml
@@ -768,8 +767,8 @@ qt_add_qml_module(libskywalker
         SOURCES video_view.cpp
         QML_FILES qml/GifAttribution.qml
         QML_FILES qml/ProfileLinks.qml
-        SOURCES network_holder.h
-        SOURCES network_holder.cpp
+        SOURCES
+        SOURCES
         QML_FILES qml/ProfileLinkButton.qml
         QML_FILES qml/EditProfileLinkButton.qml
         QML_FILES qml/ProfileLinksSorter.qml
@@ -785,8 +784,6 @@ qt_add_qml_module(libskywalker
         SOURCES ozone_report_list_model.cpp
         SOURCES ozone_report_list_model.h
         SOURCES ozone_utils.cpp
-        SOURCES
-        SOURCES
         QML_FILES qml/ModerationInbox.qml
         QML_FILES qml/ModerationInboxReportDelegate.qml
         QML_FILES qml/ModerationInboxReport.qml
@@ -840,33 +837,22 @@ qt_add_qml_module(libskywalker
         QML_FILES qml/SearchInput.qml
         SOURCES germ_utils.h
         SOURCES germ_utils.cpp
-        SOURCES atmo_rsvp_client.h
         SOURCES
         SOURCES
         SOURCES
         SOURCES
-        SOURCES atmo_rsvp_client.cpp
-        SOURCES atmo_rsvp.h
-        SOURCES atmo_rsvp.cpp
         SOURCES atmo_rsvp_utils.h
         SOURCES atmo_rsvp_utils.cpp
         SOURCES time_utils.h
         SOURCES time_utils.cpp
         QML_FILES qml/AtmoRsvpEventDateLocation.qml
-        SOURCES
         QML_FILES qml/StackedAvatarRow.qml
         QML_FILES qml/AtmoEventRsvpRow.qml
         SOURCES post_hydrator.h
         SOURCES post_hydrator.cpp
-        SOURCES atmo_rsvp_cache.h
-        SOURCES atmo_rsvp_cache.cpp
         SOURCES
         SOURCES
         QML_FILES qml/FullWebTile.qml
-        SOURCES
-        SOURCES
-        SOURCES
-        SOURCES
         QML_FILES qml/WebTileListView.qml
         QML_FILES qml/WebTileViewDelegate.qml
         QML_FILES qml/WebTileOwnerRow.qml

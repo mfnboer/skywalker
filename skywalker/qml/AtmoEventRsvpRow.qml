@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import skycommunity.lib
+import sky_community
 import skywalker
 
 Item {
