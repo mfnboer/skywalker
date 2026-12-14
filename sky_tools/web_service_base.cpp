@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Michel de Boer
 // License: GPLv3
 #include "web_service_base.h"
-#include "skywalker.h"
+#include <sky_tools/app_definitions.h>
 #include <QUrlQuery>
 
 namespace Skywalker {
@@ -27,7 +27,7 @@ void WebServiceBase::addStringListParam(Params& params, const QString& name, con
 WebServiceBase::WebServiceBase(const QString& baseUrl, QNetworkAccessManager* network) :
     mBaseUrl(baseUrl),
     mNetwork(network),
-    mUserAgent(Skywalker::getUserAgentString())
+    mUserAgent(AppDefinitions::getUserAgentString())
 {
 }
 

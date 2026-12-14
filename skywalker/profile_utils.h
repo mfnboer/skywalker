@@ -4,7 +4,7 @@
 #include "labeler.h"
 #include <sky_tools/presence.h>
 #include "profile.h"
-#include "strong_ref.h"
+#include <sky_bsky/strong_ref.h>
 #include "wrapped_skywalker.h"
 #include <atproto/lib/post_master.h>
 #include <atproto/lib/profile_master.h>

@@ -4,6 +4,7 @@
 #include "network_holder.h"
 #include "oauth_controller.h"
 #include "skywalker.h"
+#include <sky_tools/app_definitions.h>
 
 namespace Skywalker {
 
@@ -90,7 +91,7 @@ bool SessionManager::resumeAndRefreshSession(const QString& did)
     const auto pdsDpopNonce = mUserSettings->getPdsDpopNonce(did);
 
     auto xrpc = std::make_unique<Xrpc::Client>(NetworkHolder::network(), "", pdsDpopNonce);
-    xrpc->setUserAgent(Skywalker::getUserAgentString());
+    xrpc->setUserAgent(AppDefinitions::getUserAgentString());
     xrpc->setOAuthNewTokensCb(mUserSettings->getTokenSetter(did));
 
     connect(xrpc.get(), &Xrpc::Client::pdsDpopNonceChanged, this,

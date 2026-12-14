@@ -6,7 +6,7 @@
 #include "named_link.h"
 #include <sky_tools/presence.h>
 #include "starter_pack.h"
-#include "strong_ref.h"
+#include <sky_bsky/strong_ref.h>
 #include "wrapped_skywalker.h"
 #include <atproto/lib/graph_master.h>
 #include <QTimer>

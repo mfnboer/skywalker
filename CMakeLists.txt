@@ -58,6 +58,8 @@ if (NOT ANDROID AND NOT CMAKE_BUILD_TYPE MATCHES RelWithDebInfo AND ENABLE_ASAN)
 endif()
 
 add_subdirectory(atproto/lib)
+add_subdirectory(sky_bsky)
+add_subdirectory(sky_community)
 add_subdirectory(sky_tools)
 add_subdirectory(sky_web_tiles)
 add_subdirectory(skywalker)
@@ -189,6 +191,8 @@ message("QT ANDROID ABIS: ${QT_ANDROID_ABIS}")
 
 target_link_libraries(appskywalker
     PRIVATE libatproto
+    PRIVATE libskybsky
+    PRIVATE libskycommunity
     PRIVATE libskytools
     PRIVATE libskywebtiles
     PRIVATE libskywalker

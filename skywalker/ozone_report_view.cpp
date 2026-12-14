@@ -4,7 +4,7 @@
 #include "convo_ref.h"
 #include "convo_message_ref.h"
 #include "ozone_utils.h"
-#include "strong_ref.h"
+#include <sky_bsky/strong_ref.h>
 #include <atproto/lib/at_uri.h>
 
 namespace Skywalker {

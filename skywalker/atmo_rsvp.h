@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Michel de Boer
 // License: GPLv3
 #pragma once
-#include "community_calendar.h"
+#include <sky_community/community_calendar.h>
 #include "profile.h"
 #include <atproto/lib/lexicon/rsvp_atmo.h>
 #include <QtQmlIntegration>

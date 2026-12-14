@@ -3,7 +3,7 @@
 #pragma once
 #include "tenor_category.h"
 #include "tenor_gif_overview_model.h"
-#include "web_service_base.h"
+#include <sky_tools/web_service_base.h>
 #include "wrapped_skywalker.h"
 #include <QNetworkAccessManager>
 #include <QNetworkReply>

@@ -4,8 +4,8 @@
 #include "font_downloader.h"
 #include "http1_network_access_manager.h"
 #include "shared_image_provider.h"
-#include "skywalker.h"
 #include "temp_file_holder.h"
+#include <sky_tools/app_definitions.h>
 #include <QFont>
 #include <QGuiApplication>
 #include <QImageReader>
@@ -77,8 +77,8 @@ int main(int argc, char *argv[])
         qEnvironmentVariableIntValue("SKYWALKER_WHEEL_LINES") : 3);
 #endif
 
-    app.setOrganizationName(Skywalker::Skywalker::APP_NAME);
-    app.setApplicationName(Skywalker::Skywalker::APP_NAME);
+    app.setOrganizationName(Skywalker::AppDefinitions::APP_NAME);
+    app.setApplicationName(Skywalker::AppDefinitions::APP_NAME);
 
 #if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     // Make web tile storage non-persistent, so all data created by a tile

@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Michel de Boer
 // License: GPLv3
 #include "ozone_subject_view_interface.h"
-#include "strong_ref.h"
+#include <sky_bsky/strong_ref.h>
 
 namespace Skywalker {
 

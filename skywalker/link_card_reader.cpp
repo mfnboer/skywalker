@@ -7,6 +7,7 @@
 #include "link_utils.h"
 #include "skywalker.h"
 #include "unicode_fonts.h"
+#include <sky_tools/app_definitions.h>
 #include <QRegularExpression>
 #include <QNetworkCookie>
 #include <QNetworkCookieJar>
@@ -127,9 +128,9 @@ QNetworkReply* LinkCardReader::sendRequest(const QUrl& url, bool retry, bool coo
 
 
     if (url.host().endsWith("nytimes.com"))
-        request.setRawHeader("User-Agent", Skywalker::getUserAgentString("Bluesky").toUtf8());
+        request.setRawHeader("User-Agent", AppDefinitions::getUserAgentString("Bluesky").toUtf8());
     else
-        request.setRawHeader("User-Agent", Skywalker::getUserAgentString().toUtf8()); // For Reuters, WSJ
+        request.setRawHeader("User-Agent", AppDefinitions::getUserAgentString().toUtf8()); // For Reuters, WSJ
 
     // NOTE: WSJ requires a User-Agent with comment: Skywalker/version (android)
     //       When (android) is replaced by (ubuntu) it does not work??

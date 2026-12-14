@@ -2,7 +2,7 @@
 // License: GPLv3
 #pragma once
 #include "community_enums.h"
-#include "strong_ref.h"
+#include <sky_bsky/strong_ref.h>
 #include "lexicon/community_lexicon_calendar.h"
 #include <QtQmlIntegration>
 

@@ -4,8 +4,9 @@
 #include "network_holder.h"
 #include "network_utils.h"
 #include "photo_picker.h"
-#include "skywalker.h"
+#include <QBuffer>
 #include <QImageReader>
+#include <sky_tools/app_definitions.h>
 
 namespace Skywalker {
 
@@ -80,7 +81,7 @@ QNetworkReply* ImageReader::sendRequest(const QUrl& url)
         request.setAttribute(QNetworkRequest::Http2AllowedAttribute, false);
 
     // Required for www.itmagazine.ch
-    request.setRawHeader("User-Agent", Skywalker::getUserAgentString().toUtf8());
+    request.setRawHeader("User-Agent", AppDefinitions::getUserAgentString().toUtf8());
 
     QNetworkReply* reply = mNetwork->get(request);
     return reply;

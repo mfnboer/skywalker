@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Michel de Boer
 // License: GPLv3
 #pragma once
-#include "web_service_base.h"
+#include <sky_tools/web_service_base.h>
 #include <QJsonObject>
 
 namespace Skywalker {

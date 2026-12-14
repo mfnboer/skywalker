@@ -4,8 +4,8 @@
 #include "file_utils.h"
 #include "image_utils.h"
 #include "shared_image_provider.h"
-#include "skywalker.h"
 #include "temp_file_holder.h"
+#include <sky_tools/app_definitions.h>
 #include <QtGlobal>
 #include <QBuffer>
 #include <QCoreApplication>
@@ -289,7 +289,7 @@ void savePhoto(ImageReader* imageReader, const QString& sourceUrl, bool cache,
                     return;
                 }
 
-                picturesPath = FileUtils::getPicturesPath(Skywalker::APP_NAME);
+                picturesPath = FileUtils::getPicturesPath(AppDefinitions::APP_NAME);
             }
 
             if (picturesPath.isEmpty())

@@ -686,8 +686,8 @@ qt_add_qml_module(libskywalker
         SOURCES for_you.cpp
         QML_FILES qml/AlsoLikedPostFeedView.qml
         QML_FILES qml/AlsoLikedLink.qml
-        SOURCES web_service_base.h
-        SOURCES web_service_base.cpp
+        SOURCES
+        SOURCES
         QML_FILES qml/ImageGridPreview.qml
         QML_FILES qml/LoaderImageGridPreview.qml
         QML_FILES qml/AltLabel.qml
@@ -701,8 +701,8 @@ qt_add_qml_module(libskywalker
         SOURCES external_source.h
         SOURCES external_source.cpp
         QML_FILES qml/LinkCardSource.qml
-        SOURCES strong_ref.h
-        SOURCES strong_ref.cpp
+        SOURCES
+        SOURCES
         SOURCES image_view.cpp
         QML_FILES qml/ImageCarouselPreview.qml
         QML_FILES qml/LoaderImageCarouselPreview.qml
@@ -841,10 +841,10 @@ qt_add_qml_module(libskywalker
         SOURCES germ_utils.h
         SOURCES germ_utils.cpp
         SOURCES atmo_rsvp_client.h
-        SOURCES community_location.h
-        SOURCES community_location.cpp
-        SOURCES community_calendar.h
-        SOURCES community_calendar.cpp
+        SOURCES
+        SOURCES
+        SOURCES
+        SOURCES
         SOURCES atmo_rsvp_client.cpp
         SOURCES atmo_rsvp.h
         SOURCES atmo_rsvp.cpp
@@ -853,7 +853,7 @@ qt_add_qml_module(libskywalker
         SOURCES time_utils.h
         SOURCES time_utils.cpp
         QML_FILES qml/AtmoRsvpEventDateLocation.qml
-        SOURCES community_enums.h
+        SOURCES
         QML_FILES qml/StackedAvatarRow.qml
         QML_FILES qml/AtmoEventRsvpRow.qml
         SOURCES post_hydrator.h
@@ -874,6 +874,8 @@ qt_add_qml_module(libskywalker
 
 target_link_libraries(libskywalker
     PRIVATE libatproto
+    PRIVATE libskybsky
+    PRIVATE libskycommunity
     PRIVATE libskytools
     PRIVATE libskywebtiles
     PRIVATE Qt6::Core

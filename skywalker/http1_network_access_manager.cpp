@@ -2,7 +2,7 @@
 // License: GPLv3
 #include "http1_network_access_manager.h"
 #include "network_utils.h"
-#include "skywalker.h"
+#include <sky_tools/app_definitions.h>
 
 namespace Skywalker {
 
@@ -16,7 +16,7 @@ QNetworkReply* Http1NetworkAccessManager::createRequest(Operation op, const QNet
         request.setAttribute(QNetworkRequest::Http2AllowedAttribute, false);
 
     // Required for www.itmagazine.ch
-    request.setRawHeader("User-Agent", Skywalker::getUserAgentString().toUtf8());
+    request.setRawHeader("User-Agent", AppDefinitions::getUserAgentString().toUtf8());
 
     return QNetworkAccessManager::createRequest(op, request, outgoing);
 }

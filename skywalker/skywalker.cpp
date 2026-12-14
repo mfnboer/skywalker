@@ -189,7 +189,7 @@ Skywalker::Skywalker(QObject* parent) :
         qWarning() << "Failed to get app instance!";
     }
 
-    qDebug() << getUserAgentString();
+    qDebug() << AppDefinitions::getUserAgentString();
 }
 
 Skywalker::Skywalker(const QString& did, ATProto::Client::SharedPtr bsky, QObject* parent) :
@@ -293,12 +293,6 @@ void Skywalker::initNonActiveUser()
     getUserPreferences();
 }
 
-QString Skywalker::getUserAgentString(const QString& comment)
-{
-    // NOTE: The "(%3)" part is needed for LinkCardReader
-    return QString("%1/%2 (%3)").arg(APP_NAME, VERSION, comment);
-}
-
 // NOTE: user can be handle or DID
 void Skywalker::loginWithPassword(const QString host, const QString user, QString password,
                                   bool rememberPassword, const QString authFactorToken,
@@ -308,7 +302,7 @@ void Skywalker::loginWithPassword(const QString host, const QString user, QStrin
 {
     qDebug() << "Login with password:" << user << "host:" << host;
     auto xrpc = std::make_unique<Xrpc::Client>(NetworkHolder::network(), host);
-    xrpc->setUserAgent(Skywalker::getUserAgentString());
+    xrpc->setUserAgent(AppDefinitions::getUserAgentString());
     mBsky = std::make_shared<ATProto::Client>(std::move(xrpc), this);
 
     mBsky->createSession(user, password, StringUtils::makeOptionalString(authFactorToken),
@@ -349,7 +343,7 @@ void Skywalker::loginWithOAuth(const QString host, QString handle, const QString
     qDebug() << "Login with OAuth:" << handle << "did:" << did << "host:" << host;
     const QString user = did.isEmpty() ? handle : did;
     auto xrpc = std::make_unique<Xrpc::Client>(NetworkHolder::network(), host);
-    xrpc->setUserAgent(Skywalker::getUserAgentString());
+    xrpc->setUserAgent(AppDefinitions::getUserAgentString());
     mBsky = std::make_shared<ATProto::Client>(std::move(xrpc), this);
 
     mBsky->oauthLogin(handle, did, OAuthController::getClientId(), OAuthController::REDIRECT_URL, OAuthController::getScope(),
@@ -526,7 +520,7 @@ bool Skywalker::resumeAndRefreshSession()
 
     const auto pdsDpopNonce = mUserSettings.getPdsDpopNonce(session->mDid);
     auto xrpc = std::make_unique<Xrpc::Client>(NetworkHolder::network(), "", pdsDpopNonce);
-    xrpc->setUserAgent(Skywalker::getUserAgentString());
+    xrpc->setUserAgent(AppDefinitions::getUserAgentString());
     xrpc->setOAuthNewTokensCb(mUserSettings.getTokenSetter(session->mDid));
 
     connect(xrpc.get(), &Xrpc::Client::pdsDpopNonceChanged, this,

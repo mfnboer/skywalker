@@ -3,7 +3,7 @@
 #pragma once
 #include "external_source.h"
 #include "profile.h"
-#include "strong_ref.h"
+#include <sky_bsky/strong_ref.h>
 #include <QObject>
 #include <QtQmlIntegration>
 

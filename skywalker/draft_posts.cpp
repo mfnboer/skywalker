@@ -12,6 +12,7 @@
 #include "temp_file_holder.h"
 #include "lexicon/lexicon.h"
 #include <atproto/lib/xjson.h>
+#include <sky_tools/app_definitions.h>
 #include <sky_tools/string_utils.h>
 
 namespace Skywalker {
@@ -2231,7 +2232,7 @@ ATProto::AppBskyDraft::Draft::SharedPtr DraftPosts::createBlueskyDraft(const Dra
     auto draft = std::make_shared<ATProto::AppBskyDraft::Draft>();
     draft->mDeviceId = mSkywalker->getUserSettings()->getDeviceId();
     const QString deviceName = FileUtils::getDeviceName();
-    draft->mDeviceName = QString("%1 (%2)").arg(deviceName, Skywalker::APP_NAME);
+    draft->mDeviceName = QString("%1 (%2)").arg(deviceName, AppDefinitions::APP_NAME);
 
     draft->mPosts.reserve(draftThread.size() + 1);
     const auto& post = createBlueskyDraftPost(draftPost, baseName, 0);

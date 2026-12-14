@@ -2,7 +2,7 @@
 // License: GPLv3
 #include "account_utils.h"
 #include "network_holder.h"
-#include "skywalker.h"
+#include <sky_tools/app_definitions.h>
 #include <sky_tools/string_utils.h>
 
 namespace Skywalker {
@@ -303,7 +303,7 @@ ATProto::Client* AccountUtils::bskyClientNotLoggedIn(const QString& host)
     {
         qDebug() << "Create client:" << host;
         auto xrpc = std::make_unique<Xrpc::Client>(NetworkHolder::network(), host);
-        xrpc->setUserAgent(Skywalker::getUserAgentString());
+        xrpc->setUserAgent(AppDefinitions::getUserAgentString());
         mBskyClientNotLoggedIn = std::make_shared<ATProto::Client>(std::move(xrpc), this);
         mHost = host;
     }

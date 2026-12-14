@@ -2,13 +2,14 @@
 // License: GPLv3
 #include "report_utils.h"
 #include "skywalker.h"
+#include <sky_tools/app_definitions.h>
 #include <sky_tools/string_utils.h>
 
 namespace Skywalker {
 
 QString ReportUtils::getModToolName()
 {
-    return QString("%1/%2").arg(Skywalker::APP_NAME, Skywalker::VERSION);
+    return QString("%1/%2").arg(AppDefinitions::APP_NAME, Skywalker::VERSION);
 }
 
 ReportUtils::ReportUtils(QObject* parent) :

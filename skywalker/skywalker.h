@@ -31,6 +31,7 @@
 #include <atproto/lib/plc_directory_client.h>
 #include <atproto/lib/profile_master.h>
 #include <atproto/lib/user_preferences.h>
+#include <sky_tools/app_definitions.h>
 #include <sky_tools/bsky_client_holder.h>
 #include <QObject>
 #include <QTimer>
@@ -93,9 +94,8 @@ class Skywalker : public IFeedPager
 public:
     using Ptr = std::unique_ptr<Skywalker>;
 
-    static constexpr const char* APP_NAME = "Skywalker";
-    static constexpr const char* VERSION = APP_VERSION;
-    static QString getUserAgentString(const QString& comment = "android");
+    static constexpr const char* APP_NAME = AppDefinitions::APP_NAME;
+    static constexpr const char* VERSION = AppDefinitions::VERSION;
 
     static constexpr int NOTIFICATION_PAGE_SIZE = 25;
     static constexpr int TIMELINE_PREPEND_PAGE_SIZE = 50;

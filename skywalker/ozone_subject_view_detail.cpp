@@ -2,7 +2,7 @@
 // License: GPLv3
 #include "ozone_subject_view_detail.h"
 #include "ozone_utils.h"
-#include "strong_ref.h"
+#include <sky_bsky/strong_ref.h>
 
 namespace Skywalker {
 

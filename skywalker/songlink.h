@@ -2,7 +2,7 @@
 // License: GPLv3
 #pragma once
 #include "songlink_links.h"
-#include "web_service_base.h"
+#include <sky_tools/web_service_base.h>
 #include <QNetworkAccessManager>
 #include <QObject>
 

@@ -4,6 +4,7 @@
 #include "definitions.h"
 #include "skywalker.h"
 #include <atproto/lib/xjson.h>
+#include <sky_tools/app_definitions.h>
 #include <QJsonDocument>
 
 namespace Skywalker {
@@ -14,7 +15,7 @@ Constellation::Constellation(QNetworkAccessManager* network) :
     WebServiceBase(CONSTELLATION_BASE_URL, network)
 {
     Q_ASSERT(network);
-    setUserAgent(QString("%1/%2 (@%3)").arg(Skywalker::APP_NAME, Skywalker::VERSION, SKYWALKER_HANDLE));
+    setUserAgent(QString("%1/%2 (@%3)").arg(AppDefinitions::APP_NAME, Skywalker::VERSION, SKYWALKER_HANDLE));
 }
 
 void Constellation::getBackLinks(const QString& subject, const QString& source, const std::vector<QString>& filterDids,
