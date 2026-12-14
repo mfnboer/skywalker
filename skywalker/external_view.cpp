@@ -95,15 +95,6 @@ QVariant ExternalView::getAtmoRsvpEvent() const
         return QVariant::fromValue(AtmoRsvpEvent{});
 
     auto event = AtmoRsvpEvent{mAtmoRsvpEventRecord};
-
-    for (const auto& did : event.getRsvpsGoingDids())
-    {
-        const auto* profile = AuthorCache::instance().get(did);
-
-        if (profile)
-            event.addGoingProfile(*profile);
-    }
-
     return QVariant::fromValue(event);
 }
 

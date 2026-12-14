@@ -19,6 +19,7 @@ RoundCornerMask {
     property externalsource externalSource
     property list<basicprofile> associatedProfiles: []
     property atmorsvpevent atmoRsvpEvent
+    property list<basicprofile> rsvpGoingProfiles: []
     property string webTileUri
     property basicprofile webTileOwner
     required property int contentVisibility // QEnums::ContentVisibility
@@ -231,7 +232,7 @@ RoundCornerMask {
                     StackedAvatarRow {
                         id: avas
                         userDid: card.userDid
-                        profilesToShow: atmoRsvpEvent.rsvpsGoingProfiles
+                        profilesToShow: rsvpGoingProfiles
                         avatarSize: guiSettings.avatarSmallWidth
                         spacing: -10
 
@@ -346,26 +347,17 @@ RoundCornerMask {
     }
 
     Loader {
-        readonly property list<string> didsToResolve: atmoRsvpEvent.getGoingDidsToResolve()
-
-        active: didsToResolve.length > 0
+        active: atmoRsvpEvent.rsvpsGoingDids.length > 0
 
         sourceComponent: ProfileUtils {
             skywalker: card.skywalker
 
-            onBasicProfileListOk: (profiles) => {
-                var updatedEvent = atmoRsvpEvent
-
-                for (const profile of profiles)
-                    updatedEvent.addGoingProfile(profile)
-
-                atmoRsvpEvent = updatedEvent
-            }
+            onBasicProfileListOk: (profiles) => rsvpGoingProfiles = profiles
         }
 
         onStatusChanged: {
             if (status == Loader.Ready)
-                item.getBasicProfileList(didsToResolve)
+                item.getBasicProfileList(atmoRsvpEvent.rsvpsGoingDids)
         }
     }
 

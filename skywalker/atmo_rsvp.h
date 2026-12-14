@@ -2,7 +2,6 @@
 // License: GPLv3
 #pragma once
 #include <sky_community/community_calendar.h>
-#include "profile.h"
 #include <atproto/lib/lexicon/rsvp_atmo.h>
 #include <QtQmlIntegration>
 
@@ -18,7 +17,6 @@ class AtmoRsvpEvent
     Q_PROPERTY(int rsvpsGoingCount READ getRsvpsGoingCount FINAL)
     Q_PROPERTY(int rsvpsInterestedCount READ getRsvpsInterestedCount FINAL)
     Q_PROPERTY(QStringList rsvpsGoingDids READ getRsvpsGoingDids FINAL)
-    Q_PROPERTY(BasicProfile::List rsvpsGoingProfiles READ getRsvpsGoingProfiles FINAL)
     QML_VALUE_TYPE(atmorsvpevent)
 
 public:
@@ -33,14 +31,9 @@ public:
     int getRsvpsGoingCount() const { return (mOutput && mOutput->mRsvpsGoingCount) ? *mOutput->mRsvpsGoingCount : 0; }
     int getRsvpsInterestedCount() const { return (mOutput && mOutput->mRsvpsInterestedCount) ? *mOutput->mRsvpsInterestedCount : 0; }
     QStringList getRsvpsGoingDids() const;
-    const BasicProfile::List& getRsvpsGoingProfiles() const { return mGoingProfiles; }
-
-    Q_INVOKABLE void addGoingProfile(BasicProfile profile) { mGoingProfiles.push_back(std::move(profile)); }
-    Q_INVOKABLE QStringList getGoingDidsToResolve() const;
 
 private:
     ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr mOutput;
-    BasicProfile::List mGoingProfiles;
 };
 
 class AtmoRsvpRsvp {

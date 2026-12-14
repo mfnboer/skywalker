@@ -23,29 +23,6 @@ QStringList AtmoRsvpEvent::getRsvpsGoingDids() const
     return going;
 }
 
-QStringList AtmoRsvpEvent::getGoingDidsToResolve() const
-{
-    auto didList = getRsvpsGoingDids();
-
-    if (didList.empty())
-        return {};
-
-    std::unordered_set<QString> resolvedDids;
-
-    for (const auto& profile : mGoingProfiles)
-        resolvedDids.insert(profile.getDid());
-
-    for (auto it = didList.begin(); it != didList.end(); )
-    {
-        if (resolvedDids.contains(*it))
-            it = didList.erase(it);
-        else
-            ++it;
-    }
-
-    return didList;
-}
-
 AtmoRsvpRsvp::AtmoRsvpRsvp(const ATProto::RsvpAtmo::RsvpListRecordsRecord::SharedPtr& record) :
     mRecord(record)
 {
