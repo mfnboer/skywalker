@@ -72,6 +72,13 @@ SkyPage {
             if (!loading)
                 show = true
         }
+
+        onTitleChanged: {
+            console.debug(title)
+
+            if (title.startsWith("QMLBRIDGE:"))
+                handleQmlBridge(title.slice(10))
+        }
     }
 
     BusyIndicator {
@@ -172,6 +179,33 @@ SkyPage {
         }
 
         return Qt.size(w, h)
+    }
+
+    function handleQmlBridge(json) {
+        console.debug("QML bridge:", json)
+        const envelope = JSON.parse(json)
+
+        if (!envelope) {
+            console.warn("Envelope missing:", json)
+            return
+        }
+
+        const payload = envelope.payload
+
+        if (!payload) {
+            console.warn("Payload missing:", json)
+            return
+        }
+
+        if (!payload.tilesHost || payload.tilesHost !== 1) {
+            console.warn("tilesHost=1 missing:", json)
+            return
+        }
+
+        if (payload.event === "link" && payload.url)
+            root.openLink(payload.url, "", "", "This will open in your browser.")
+        else
+            console.warn("Unknown QML bridge:", json)
     }
 
     // Catch the Android back button to propery close

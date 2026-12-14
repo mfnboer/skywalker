@@ -233,11 +233,10 @@ void WebTileServer::handle(QHttpServerRequest request, std::shared_ptr<ResponseP
 
     if (label.startsWith("host-"))
     {
-        serveHostPage(id, promise);
-        return;
+        if (serveHostPage(id, std::move(request), promise))
+            return;
     }
-
-    if (label.startsWith("tile-"))
+    else if (label.startsWith("tile-"))
     {
         serveTileResource(id, std::move(request), promise);
         return;
@@ -249,24 +248,71 @@ void WebTileServer::handle(QHttpServerRequest request, std::shared_ptr<ResponseP
     promise->finish();
 }
 
-void WebTileServer::serveHostPage(const QString& id, std::shared_ptr<ResponsePromise> promise)
+bool WebTileServer::serveHostPage(const QString& id, QHttpServerRequest request,
+                                  std::shared_ptr<ResponsePromise> promise)
 {
+    QByteArray html;
+    QString contentType;
     const QByteArray origin = tileOrigin(id);
-    const QByteArray html =
-        "<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'>"
-        "<style>html,body,iframe{margin:0;border:0;width:100%;height:100%}</style>"
-        "<iframe src='" + origin + "/' "
-        "sandbox='allow-downloads allow-forms allow-modals allow-same-origin allow-scripts'></iframe>";
+    const QString path = request.url().path();
+
+    if (path.startsWith("/.well-known/skywalker/"))
+    {
+        html = getSkywalkerScript(id, path);
+
+        if (html.isEmpty())
+            return false;
+
+        contentType = "text/javascript; charset=utf-8";
+    }
+
+    if (html.isEmpty())
+    {
+        html = QString(R"(
+            <!doctype html>
+            <html>
+            <head>
+                <meta name=viewport content='width=device-width,initial-scale=1'>
+                <style>html,body,iframe{margin:0;border:0;width:100%;height:100%}</style>
+            </head>
+            <body>
+                <iframe src='%1' sandbox='allow-downloads allow-forms allow-modals allow-same-origin allow-scripts'>
+                </iframe>
+                <script src="/.well-known/skywalker/message-listener.js"></script>
+            </body>
+            </html>
+        )").arg(origin).toLatin1();
+
+        contentType = "text/html; charset=utf-8";
+    }
 
     QHttpHeaders h;
-    h.append("content-type", "text/html; charset=utf-8");
-    h.append("content-security-policy", "default-src 'none'; style-src 'unsafe-inline'; frame-src " + origin);
+    h.append("content-type", contentType);
+    h.append("content-security-policy", "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; frame-src " + origin);
     h.append("referrer-policy", "no-referrer");
     h.append("cache-control", "no-store");
     QHttpServerResponse response(html);
     response.setHeaders(h);
     promise->addResult(std::move(response));
     promise->finish();
+    return true;
+}
+
+static QByteArray insertScript(const QByteArray& source)
+{
+    const QByteArray scriptTag = R"(<script src="/.well-known/skywalker/link-catcher.js"></script>)";
+    QByteArray result = source;
+    int idx = result.lastIndexOf("</body>");
+
+    if (idx == -1)
+        idx = result.lastIndexOf("</BODY>");
+
+    if (idx != -1)
+        result.insert(idx, scriptTag);
+    else
+        result.append(scriptTag);
+
+    return result;
 }
 
 void WebTileServer::serveTileResource(const QString& id, QHttpServerRequest request,
@@ -274,6 +320,7 @@ void WebTileServer::serveTileResource(const QString& id, QHttpServerRequest requ
 {
     const QString path = request.url().path();
 
+    // TODO: verify hashs
     getTileSource(id, path,
         [this, presence=getPresence(), id, request, promise](QByteArray source, QString contentType){
             if (!presence || promise->isCanceled())
@@ -308,7 +355,8 @@ void WebTileServer::serveTileResource(const QString& id, QHttpServerRequest requ
             }
             else
             {
-                QHttpServerResponse response(source);
+                const QByteArray body = contentType.startsWith("text/html") ? insertScript(source) : source;
+                QHttpServerResponse response(body);
                 response.setHeaders(h);
                 promise->addResult(std::move(response));
             }
@@ -331,7 +379,47 @@ void WebTileServer::serveTileResource(const QString& id, QHttpServerRequest requ
         });
 }
 
-void WebTileServer::getTileSource(const QString& tileId,const QString& path,
+QByteArray WebTileServer::getSkywalkerScript(const QString& tileId, const QString& path) const
+{
+    QByteArray script;
+
+    if (path == "/.well-known/skywalker/link-catcher.js")
+    {
+        script = QString(R"(
+            document.addEventListener('click', function(event) {
+                const anchor = event.target.closest('a');
+                if (!anchor || !anchor.href) return;
+                const url = new URL(anchor.href, window.location.href);
+                if (anchor.target === '_blank' || url.origin !== window.location.origin) {
+                    event.preventDefault();
+                    window.parent.postMessage({
+                        tilesHost: 1,
+                        event: 'link',
+                        url: url.href
+                    }, '%1');
+                }
+            }, true);
+        )").arg(hostOrigin(tileId)).toLatin1();
+    }
+    else if (path == "/.well-known/skywalker/message-listener.js")
+    {
+        script = R"(
+            window.addEventListener('message', function(event) {
+                if (event.data && event.data.tilesHost === 1) {
+                    const envelope = {
+                        ts: Date.now(),
+                        payload: event.data
+                    };
+                    document.title='QMLBRIDGE:' + JSON.stringify(envelope);
+                }
+            });
+        )";
+    }
+
+    return script;
+}
+
+void WebTileServer::getTileSource(const QString& tileId, const QString& path,
                                   const TileSourceCb& successCb, const ErrorCb& errorCb)
 {
     qDebug() << "Get tile source:" << tileId << "path:" << path;
@@ -348,9 +436,20 @@ void WebTileServer::getTileSource(const QString& tileId,const QString& path,
 
     const auto resource = getResource(*webTile, path);
 
-
     if (!resource)
     {
+        const auto script = getSkywalkerScript(tileId, path);
+
+        if (!script.isEmpty())
+        {
+            qDebug() << "Got script for:" << path;
+
+            if (successCb)
+                successCb(script, "text/javascript; charset=utf-8");
+
+            return;
+        }
+
         if (errorCb)
             errorCb(ATProto::ATProtoErrorMsg::NOT_FOUND, QString("Path not found: %1").arg(path));
 

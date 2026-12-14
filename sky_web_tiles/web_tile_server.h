@@ -50,12 +50,14 @@ private:
     using ResponsePromise = QPromise<QHttpServerResponse>;
     using TileSourceCb = std::function<void(QByteArray source, QString contentType)>;
 
+    QByteArray getSkywalkerScript(const QString& tileId, const QString& path) const;
     void getTileSource(const QString& tileId, const QString& path,
                        const TileSourceCb& successCb, const ErrorCb& errorCb);
     const WebTile* getWebTile(const QString& tileId) const;
     ATProto::IngDaslMasl::Resource::SharedPtr getResource(const WebTile& webTile, const QString& path) const;
     void handle(QHttpServerRequest request, std::shared_ptr<ResponsePromise> promise);
-    void serveHostPage(const QString& id, std::shared_ptr<ResponsePromise> promise);
+    bool serveHostPage(const QString& id, QHttpServerRequest request,
+                       std::shared_ptr<ResponsePromise> promise);
     void serveTileResource(const QString& id, QHttpServerRequest request,
                            std::shared_ptr<ResponsePromise> promise);
     QByteArray tileOrigin(const QString& id) const;
