@@ -23,7 +23,9 @@ defaults with e.g. `JOBS=4`, `QMAKE=/path/to/qmake`.
 
 Install the project's build dependencies, including a C++ compiler, CMake, and
 the Qt 6 development modules used by the project. Linux builds also require
-the Qt 6 DBus and Qt 6 Keychain development packages.
+the Qt 6 DBus and Qt 6 Keychain development packages. AppImage packaging also
+requires the matching Qt 6 SerialPort runtime library so linuxdeploy can bundle
+it.
 
 Download the x86_64 `linuxdeploy` and `linuxdeploy-plugin-qt` AppImages into
 this directory and make them executable. The upstream Qt plugin bundles
@@ -50,6 +52,16 @@ cp "$BUILD_DIR/appskywalker" "$APPDIR/usr/bin/"
 cp "$BUILD_DIR/skywalker/liblibskywalker.so" "$APPDIR/usr/lib/"
 cp "$BUILD_DIR/atproto/lib/liblibatproto.so" "$APPDIR/usr/lib/"
 
+# QtWebView loads its Linux backend dynamically, so linuxdeploy may not find it.
+QMAKE=/path/to/Qt/6/bin/qmake
+QT_WEBVIEW_PLUGIN="$("$QMAKE" -query QT_INSTALL_PLUGINS)/webview/libqtwebview_webengine.so"
+test -r "$QT_WEBVIEW_PLUGIN" || {
+  echo "Qt WebView backend plugin not found: $QT_WEBVIEW_PLUGIN" >&2
+  exit 1
+}
+mkdir -p "$APPDIR/usr/plugins/webview"
+cp "$QT_WEBVIEW_PLUGIN" "$APPDIR/usr/plugins/webview/"
+
 # AppStream metadata (developer, license, description, releases, ...)
 mkdir -p "$APPDIR/usr/share/metainfo"
 cp "$APPIMAGE_DIR/eu.thereforeiam.skywalker.metainfo.xml" "$APPDIR/usr/share/metainfo/"
@@ -59,7 +71,7 @@ Deploy Qt, QML, and system-library dependencies:
 
 ```sh
 cd "$APPIMAGE_DIR"
-NO_STRIP=1 QMAKE=/path/to/Qt/6/bin/qmake \
+NO_STRIP=1 QMAKE="$QMAKE" \
   QML_SOURCES_PATHS="$PWD/../skywalker/qml" \
   ./linuxdeploy-x86_64.AppImage \
     --appdir AppDir \
@@ -74,7 +86,8 @@ NO_STRIP=1 QMAKE=/path/to/Qt/6/bin/qmake \
 Set `QMAKE` to the Qt 6 `qmake` executable installed on your system; this is
 important if multiple Qt versions are installed. `NO_STRIP=1` disables binary
 stripping, which can avoid incompatibilities with some toolchains.
-`AppRun` sets the bundled Qt plugin and QML import paths and defaults to XCB.
+`AppRun` sets the bundled Qt plugin and QML import paths, includes the bundled
+library directory for plugins loaded dynamically, and defaults to XCB.
 
 ## Package metadata
 
