@@ -52,6 +52,7 @@ endif()
 
 target_link_libraries(libskywebtiles PRIVATE
     libatproto
+    libskytools
     Qt6::Quick
     Qt6::QuickControls2
     Qt6::Core

@@ -14,8 +14,8 @@ namespace Skywalker {
 class WebTileUtils : public QObject, public Presence
 {
     Q_OBJECT
-    Q_PROPERTY(QString userDid WRITE setUserDid FINAL)
-    Q_PROPERTY(BskyClientHolder bskyClient WRITE setBskyClient FINAL)
+    Q_PROPERTY(QString userDid READ getUserDid WRITE setUserDid FINAL)
+    Q_PROPERTY(BskyClientHolder bskyClient READ getBskyClient WRITE setBskyClient FINAL)
     QML_ELEMENT
 
 public:
@@ -25,7 +25,9 @@ public:
 
     explicit WebTileUtils(QObject* parent = nullptr);
 
+    const QString& getUserDid() const { return mUserDid; }
     void setUserDid(const QString& userDid) { mUserDid = userDid; }
+    const BskyClientHolder& getBskyClient() const { return mBskyClient; }
     void setBskyClient(const BskyClientHolder& bskyClient) { mBskyClient = bskyClient; }
 
     void getTileRecord(const QString& tileUri, const TileRecordCb& successCb, const ErrorCb& errorCb);
