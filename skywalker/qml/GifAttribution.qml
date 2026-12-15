@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.VectorImage
 import skywalker
 
 Item {
@@ -12,10 +13,10 @@ Item {
         anchors.fill: parent
         active: show && gifUtils.isKlipyLink(gifUri)
 
-        sourceComponent: Image {
+        sourceComponent: VectorImage {
             fillMode: Image.PreserveAspectFit
+            preferredRendererType: VectorImage.CurveRenderer
             source: "/images/klipy_watermark.svg"
-            asynchronous: true
         }
     }
     Loader {
@@ -23,10 +24,10 @@ Item {
         anchors.fill: parent
         active: show && gifUtils.isTenorLink(gifUri)
 
-        sourceComponent: Image {
+        sourceComponent: VectorImage {
             fillMode: Image.PreserveAspectFit
+            preferredRendererType: VectorImage.CurveRenderer
             source: "/images/via_tenor_logo_blue.svg"
-            asynchronous: true
         }
     }
     Loader {

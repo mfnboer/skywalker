@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Material
 import QtQuick.Layouts
+import QtQuick.VectorImage
 import skywalker
 
 Rectangle {
@@ -216,10 +217,10 @@ Rectangle {
                 height: width
                 active: [QEnums.NOTIFICATION_REASON_VERIFIED, QEnums.NOTIFICATION_REASON_UNVERIFIED].includes(notificationReason)
 
-                sourceComponent: Image {
+                sourceComponent: VectorImage {
                     fillMode: Image.PreserveAspectFit
+                    preferredRendererType: VectorImage.CurveRenderer
                     source: "/images/verified_check.svg"
-                    asynchronous: true
                 }
             }
             Loader {

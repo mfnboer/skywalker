@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.VectorImage
 import skywalker
 
 Row {
@@ -26,12 +27,12 @@ Row {
         width: 5
         height: ownerItem.height + 5
     }
-    Image {
+    VectorImage {
         anchors.verticalCenter: parent.verticalCenter
-        width: 34 * (sourceSize.width / sourceSize.height)
+        width: 34 //* (sourceSize.width / sourceSize.height)
         height: 34
+        preferredRendererType: VectorImage.CurveRenderer
         source: "/images/webtiles-logo.svg"
-        asynchronous: true
 
         SkyMouseArea {
             anchors.fill: parent

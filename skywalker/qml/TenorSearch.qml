@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.VectorImage
 import skywalker
 
 SkyPage {
@@ -33,15 +34,15 @@ SkyPage {
         z: guiSettings.footerZLevel
         color: guiSettings.backgroundColor
 
-        Image {
+        VectorImage {
             id: tenorAttribution
             x: 10
             y: 10
             width: parent.width - 20
             height: parent.height - 20
             fillMode: Image.PreserveAspectFit
+            preferredRendererType: VectorImage.CurveRenderer
             source: getLogo()
-            asynchronous: true
 
             function getLogo() {
                 if (useKlipy) {

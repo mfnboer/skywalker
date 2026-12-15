@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.VectorImage
 import sky_web_tiles
 import skywalker
 
@@ -30,6 +31,15 @@ Rectangle {
                 fillMode: Image.PreserveAspectCrop
                 image: imageUtils.createImageView(webTileRoot.thumb, "")
                 visible: webTileRoot.thumb
+
+                VectorImage {
+                    anchors.centerIn: parent
+                    height: parent.height / 3
+                    width: height
+                    fillMode: Image.PreserveAspectFit
+                    preferredRendererType: VectorImage.CurveRenderer
+                    source: "/images/play_circle_semi_transparent.svg"
+                }
             }
 
             function calcWidth() {

@@ -1,14 +1,15 @@
 import QtQuick
+import QtQuick.VectorImage
 import skywalker
 
-Image {
+VectorImage {
     property string userDid
     required property basicprofile author
 
     id: badge
     fillMode: Image.PreserveAspectFit
+    preferredRendererType: VectorImage.CurveRenderer
     source: author.verificationState.verifiedStatus === QEnums.VERIFIED_STATUS_VALID ? "/images/verified_check.svg" : "/images/verified_check_pink.svg"
-    asynchronous: true
 
     SkyMouseArea {
         anchors.fill: parent
