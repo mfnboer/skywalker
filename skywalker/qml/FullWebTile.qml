@@ -203,9 +203,21 @@ SkyPage {
         }
 
         if (payload.event === "link" && payload.url)
-            root.openLink(payload.url, "", "", "This will open in your browser.")
+            openLink(payload.url)
         else
             console.warn("Unknown QML bridge:", json)
+    }
+
+    function openLink(link) {
+        // A popup cannot be rendered over a WebView
+        webView.show = false
+        const linkText = `<a href="l" style="color: ${guiSettings.linkColor}; text-decoration: none">${link}</a>`
+
+        guiSettings.noticeOkCancel(page,
+            qsTr("Do you want to open the following website in your browser:") + "<br><br>" + linkText,
+            () => { root.getLinkUtils().openInBrowser(link, true); webView.show = true },
+            () => { webView.show = true },
+            () => { root.getLinkUtils().openInBrowser(link, true); webView.show = true })
     }
 
     // Catch the Android back button to propery close
