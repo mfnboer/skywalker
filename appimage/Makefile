@@ -8,6 +8,10 @@ APPDIR := $(HERE)/AppDir
 JOBS ?= 2
 QMAKE ?= /usr/bin/qmake6
 NO_STRIP ?= 1
+QT_INSTALL_LIBS := $(shell $(QMAKE) -query QT_INSTALL_LIBS 2>/dev/null)
+QT_INSTALL_PLUGINS := $(shell $(QMAKE) -query QT_INSTALL_PLUGINS 2>/dev/null)
+QT_SERIALPORT := $(QT_INSTALL_LIBS)/libQt6SerialPort.so.6
+QT_WEBVIEW_PLUGIN := $(QT_INSTALL_PLUGINS)/webview/libqtwebview_webengine.so
 
 DEBUG_BUILD_DIR := $(HERE)/build
 RELEASE_BUILD_DIR := $(HERE)/build-release
@@ -31,11 +35,15 @@ endef
 
 # $(1): build dir, $(2): output file name
 define package
+	test -r "$(QT_SERIALPORT)" || { echo "Qt SerialPort runtime library not found: $(QT_SERIALPORT). Install the matching Qt 6 SerialPort package." >&2; exit 1; }
+	test -r "$(QT_WEBVIEW_PLUGIN)" || { echo "Qt WebView backend plugin not found: $(QT_WEBVIEW_PLUGIN). Install the matching Qt 6 WebView package." >&2; exit 1; }
 	rm -rf $(APPDIR)
 	mkdir -p $(APPDIR)/usr/bin $(APPDIR)/usr/lib
 	cp $(1)/appskywalker $(APPDIR)/usr/bin/
 	cp $(1)/skywalker/liblibskywalker.so $(APPDIR)/usr/lib/
 	cp $(1)/atproto/lib/liblibatproto.so $(APPDIR)/usr/lib/
+	mkdir -p $(APPDIR)/usr/plugins/webview
+	cp "$(QT_WEBVIEW_PLUGIN)" $(APPDIR)/usr/plugins/webview/
 	mkdir -p $(APPDIR)/usr/share/metainfo
 	cp $(HERE)/$(METAINFO) $(APPDIR)/usr/share/metainfo/
 	cd $(HERE) && NO_STRIP=$(NO_STRIP) QMAKE=$(QMAKE) \
