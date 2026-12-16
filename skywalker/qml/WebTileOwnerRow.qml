@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.VectorImage
 import skywalker
 
 Row {
@@ -18,7 +17,6 @@ Row {
     }
     PostHeaderWithAvatar {
         id: ownerItem
-        anchors.verticalCenter: parent.verticalCenter
         width: parent.width - 34 - 15
         userDid: row.userDid
         author: owner
@@ -27,12 +25,10 @@ Row {
         width: 5
         height: ownerItem.height + 5
     }
-    VectorImage {
-        anchors.verticalCenter: parent.verticalCenter
-        width: 34 //* (sourceSize.width / sourceSize.height)
+    Image {
+        width: 34
         height: 34
-        preferredRendererType: VectorImage.CurveRenderer
-        source: "/images/webtiles-logo.svg"
+        source: "/images/webtiles-logo.png"
 
         SkyMouseArea {
             anchors.fill: parent
