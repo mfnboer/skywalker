@@ -1,3 +1,7 @@
+next
+====
+* Songlink button works again
+
 4.51.1
 ======
 * Fix moderation inbox

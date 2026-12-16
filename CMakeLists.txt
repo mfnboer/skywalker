@@ -25,6 +25,7 @@ qt_standard_project_setup()
 add_compile_definitions(APP_VERSION="${APP_VERSION}")
 add_compile_definitions(GIPHY_API_KEY="$ENV{GIPHY_API_KEY}")
 add_compile_definitions(KLIPY_API_KEY="$ENV{KLIPY_API_KEY}")
+add_compile_definitions(SONGLINK_API_KEY="$ENV{SONGLINK_API_KEY}")
 
 if(CMAKE_BUILD_TYPE MATCHES Release)
     add_compile_definitions(QT_NO_DEBUG_OUTPUT)
@@ -112,6 +113,7 @@ qt_add_qml_module(appskywalker
         images/youtubemusic-logo.png
         images/boomplay-logo.png
         images/napster-logo.png
+        images/bandcamp-logo.png
         images/webtiles-logo.svg
         images/play_circle_semi_transparent.svg
         sounds/camera-shutter-click.wav

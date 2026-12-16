@@ -7,6 +7,7 @@ namespace Skywalker {
 const std::unordered_map<QString, SonglinkLinks::SonglinkPlatform> SonglinkLinks::SONGLINK_PLATFORM_MAP = {
     { "spotify", { "Spotify", "/images/spotify-logo.png", { "open.spotify.com" }, { "/album/", "/track/" }, 1 } },
     { "tidal", { "TIDAL", "/images/tidal-logo.png", { "tidal.com", "listen.tidal.com" }, {}, 2 } },
+    { "bandcamp", { "Bandcamp", "/images/bandcamp-logo.png", { "bandcamp.com" }, { "/album/", "/track/" }, 3 } },
     { "youtubeMusic", { "YouTube Music", "/images/youtubemusic-logo.png", { "music.youtube.com" }, {}, 4 } },
     { "deezer", { "Deezer", "/images/deezer-logo.png", { "www.deezer.com", "dzr.page.link" }, {}, 5 } },
     { "soundcloud", { "SoundCloud", "/images/soundcloud-logo.png", { "soundcloud.com", "on.soundcloud.com" }, {}, 6 } },

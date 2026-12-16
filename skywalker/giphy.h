@@ -41,6 +41,7 @@ public:
     TenorOverviewModel* getOverviewModel() { return &mOverviewModel; }
 
 signals:
+    // clazy:excludeall=fully-qualified-moc-types
     void searchGifsFailed(const QString& error);
     void categories(const TenorCategoryList categories);
     void widthChanged();

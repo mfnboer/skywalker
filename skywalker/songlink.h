@@ -23,16 +23,19 @@ public:
     bool isInProgress() const { return mInProgress; }
 
 signals:
+    // clazy:excludeall=fully-qualified-moc-types
     void linksFound(SonglinkLinks);
     void failure(QString error);
     void inProgressChanged();
 
 private:
+    virtual QUrl buildUrl(const QString& endpoint, const Params& params) const override;
     void init();
     void setInProgress(bool inProgress);
     void processGetLinksReply(QNetworkReply* reply, const QString& musicLink);
 
     bool mInProgress = false;
+    const QString mApiKey;
     QString mCountryCode;
 };
 
