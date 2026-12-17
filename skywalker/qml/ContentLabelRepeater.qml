@@ -51,7 +51,6 @@ Repeater {
             anchors.left: labelerAvatar.right
             width: Math.min(implicitWidth, guiSettings.maxLabelWidth)
             backgroundColor: "transparent"
-            font.pointSize: guiSettings.labelFontSize
             font.italic: true
             text: getDisplayText(modelData)
         }

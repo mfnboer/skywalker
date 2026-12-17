@@ -15,7 +15,9 @@ class WebTileEnums : public QObject
 public:
     enum WebTileType
     {
-        WEB_TILE_TYPE_INSTALLED
+        WEB_TILE_TYPE_INSTALLED,
+        WEB_TILE_TYPE_CATEGORY,
+        WEB_TILE_TYPE_SEARCH
     };
     Q_ENUM(WebTileType)
 };

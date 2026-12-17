@@ -1,6 +1,7 @@
 // Copyright (C) 2026 Michel de Boer
 // License: GPLv3
 #pragma once
+#include "web_tile_client.h"
 #include <atproto/lib/lexicon/ing_dasl_masl.h>
 
 namespace Skywalker {
@@ -76,6 +77,7 @@ class WebTileView
     Q_PROPERTY(QString backgroundColor READ getBackgroundColor FINAL)
     Q_PROPERTY(WebTileSizing sizing READ getSizing FINAL)
     Q_PROPERTY(WebTileScreenShot::List screenShots READ getScreenShots FINAL)
+    Q_PROPERTY(QStringList categories READ getCategories FINAL)
     QML_VALUE_TYPE(webtileview)
 
 public:
@@ -88,6 +90,7 @@ public:
     QString getBackgroundColor() const { return (mTile && mTile->mBackgroundColor) ? *mTile->mBackgroundColor : ""; }
     WebTileSizing getSizing() const { return mTile ? WebTileSizing{mTile->mSizing} : WebTileSizing{}; }
     WebTileScreenShot::List getScreenShots() const { return mTile ? WebTileScreenShot::makeList(mTile->mScreenShots) : WebTileScreenShot::List{}; }
+    QStringList getCategories() const { return mTile ? mTile->mCategories : QStringList{}; }
 
     ATProto::IngDaslMasl::Resource::SharedPtr getResource(const QString& path) const;
 
@@ -95,7 +98,30 @@ private:
     ATProto::IngDaslMasl::Tile::SharedPtr mTile;
 };
 
-class WebTileRootView
+class WebTileAuthor
+{
+    Q_GADGET
+    Q_PROPERTY(QString did READ getDid FINAL)
+    Q_PROPERTY(QString handle READ getHandle FINAL)
+    Q_PROPERTY(QString displayName READ getDisplayName FINAL)
+    Q_PROPERTY(QString avatar READ getAvatar FINAL)
+    QML_VALUE_TYPE(webtileauthor)
+
+public:
+    WebTileAuthor() = default;
+    explicit WebTileAuthor(const WebTileClient::TileAuthor::SharedPtr& author);
+
+    Q_INVOKABLE bool isNull() const { return mAuthor == nullptr; }
+    QString getDid() const { return mAuthor ? mAuthor->mDid : ""; }
+    QString getHandle() const { return mAuthor ? mAuthor->mHandle : ""; }
+    QString getDisplayName() const { return (mAuthor && mAuthor->mDisplayName) ? *mAuthor->mDisplayName : ""; }
+    QString getAvatar() const { return (mAuthor && mAuthor->mAvatar) ? *mAuthor->mAvatar : ""; }
+
+private:
+    WebTileClient::TileAuthor::SharedPtr mAuthor;
+};
+
+class WebTileManifest
 {
     Q_GADGET
     Q_PROPERTY(QString uri READ getUri FINAL)
@@ -104,23 +130,27 @@ class WebTileRootView
     Q_PROPERTY(QDateTime createdAt READ getCreatedAt FINAL)
     Q_PROPERTY(QString thumb READ getThumb FINAL)
     Q_PROPERTY(QString ownerDid READ getOwnerDid FINAL)
-    QML_VALUE_TYPE(webtilerootview)
+    Q_PROPERTY(WebTileAuthor owner READ getOwner FINAL)
+    QML_VALUE_TYPE(webtilemanifest)
 
 public:
-    WebTileRootView() = default;
-    WebTileRootView(const QString& uri, const ATProto::IngDaslMasl::Masl::SharedPtr& root);
+    WebTileManifest() = default;
+    WebTileManifest(const QString& uri, const ATProto::IngDaslMasl::Masl::SharedPtr& manifest);
+    explicit WebTileManifest(const WebTileClient::TileDetails::SharedPtr& tile);
 
-    Q_INVOKABLE bool isNull() const { return mRoot == nullptr; }
+    Q_INVOKABLE bool isNull() const { return mManifest == nullptr; }
     QString getUri() const { return mUri; }
-    QString getCid() const { return mRoot ? mRoot->mCid : ""; }
-    WebTileView getTile() const { return mRoot ? WebTileView{mRoot->mTile} : WebTileView{}; }
-    QDateTime getCreatedAt() const { return mRoot ? mRoot->mCreatedAt : QDateTime{}; }
+    QString getCid() const { return mManifest ? mManifest->mCid : ""; }
+    WebTileView getTile() const { return mManifest ? WebTileView{mManifest->mTile} : WebTileView{}; }
+    QDateTime getCreatedAt() const { return mManifest ? mManifest->mCreatedAt : QDateTime{}; }
     QString getThumb() const;
     QString getOwnerDid() const;
+    WebTileAuthor getOwner() const { return mTileDetails ? WebTileAuthor{mTileDetails->mAuthor} : WebTileAuthor{}; }
 
 private:
     QString mUri;
-    ATProto::IngDaslMasl::Masl::SharedPtr mRoot;
+    ATProto::IngDaslMasl::Masl::SharedPtr mManifest;
+    WebTileClient::TileDetails::SharedPtr mTileDetails;
 };
 
 namespace WebTileSizingForeign

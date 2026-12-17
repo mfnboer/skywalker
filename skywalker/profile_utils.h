@@ -24,6 +24,8 @@ public:
 
     explicit ProfileUtils(QObject* parent = nullptr);
 
+    Q_INVOKABLE BasicProfile makeBasicProfile(const QString& did, const QString& handle,
+                                              const QString& name, const QString& avatar);
     Q_INVOKABLE void getBasicProfile(const QString& did);
     Q_INVOKABLE void getBasicProfileList(const QStringList& dids);
 

@@ -43,16 +43,31 @@ ATProto::IngDaslMasl::Resource::SharedPtr WebTileView::getResource(const QString
     return mTile->mResources.at(path);
 }
 
-WebTileRootView::WebTileRootView(const QString& uri, const ATProto::IngDaslMasl::Masl::SharedPtr& root) :
-    mUri(uri),
-    mRoot(root)
+WebTileAuthor::WebTileAuthor(const WebTileClient::TileAuthor::SharedPtr& author) :
+    mAuthor(author)
 {
 }
 
-QString WebTileRootView::getThumb() const
+WebTileManifest::WebTileManifest(const QString& uri, const ATProto::IngDaslMasl::Masl::SharedPtr& manifest) :
+    mUri(uri),
+    mManifest(manifest)
+{
+}
+
+WebTileManifest::WebTileManifest(const WebTileClient::TileDetails::SharedPtr& tile) :
+    mUri(tile->mUri),
+    mManifest(tile->mMasl),
+    mTileDetails(tile)
+{
+}
+
+QString WebTileManifest::getThumb() const
 {
     if (isNull())
         return {};
+
+    if (mTileDetails)
+        return mTileDetails->mScreenShotUrl.value_or("");
 
     const ATProto::ATUri atUri(mUri);
 
@@ -83,7 +98,7 @@ QString WebTileRootView::getThumb() const
     return thumb;
 }
 
-QString WebTileRootView::getOwnerDid() const
+QString WebTileManifest::getOwnerDid() const
 {
     if (isNull())
         return {};

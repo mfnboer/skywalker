@@ -36,6 +36,13 @@ void WebTileListModel::clear()
     BaseType::clear();
 }
 
+void WebTileListModel::reset(Type type, const QString& atId)
+{
+    clear();
+    mType = type;
+    mAtId = atId;
+}
+
 int WebTileListModel::addWebTiles(TileRecord::List tileRecords, const QString& cursor)
 {
     qDebug() << "Add web tiles:" << tileRecords.size() << "cursor:" << cursor;
@@ -44,13 +51,30 @@ int WebTileListModel::addWebTiles(TileRecord::List tileRecords, const QString& c
     beginInsertRows({}, mList.size(), newRowCount - 1);
 
     for (const auto& record : tileRecords)
-        mList.push_back(WebTileRootView{record->mUri, record->mEntity});
+        mList.push_back(WebTileManifest{record->mUri, record->mEntity});
 
     endInsertRows();
 
     qDebug() << "New web tiles size:" << mList.size();
     setCursor(cursor);
     return tileRecords.size();
+}
+
+int WebTileListModel::addWebTiles(WebTileClient::TileDetails::List tileList, const QString& cursor)
+{
+    qDebug() << "Add web tiles:" << tileList.size() << "cursor:" << cursor;
+    const size_t newRowCount = mList.size() + tileList.size();
+
+    beginInsertRows({}, mList.size(), newRowCount - 1);
+
+    for (const auto& tile : tileList)
+        mList.push_back(WebTileManifest{tile});
+
+    endInsertRows();
+
+    qDebug() << "New web tiles size:" << mList.size();
+    setCursor(cursor);
+    return tileList.size();
 }
 
 void WebTileListModel::setCursor(const QString& cursor)
@@ -71,7 +95,7 @@ void WebTileListModel::setEndOfList()
 QHash<int, QByteArray> WebTileListModel::roleNames() const
 {
     static const QHash<int, QByteArray> roles{
-        { int(Role::WebTileRoot), "webTileRoot" },
+        { int(Role::WebTileRoot), "webTileManifest" },
         { int(Role::EndOfList), "endOfList" }
     };
 

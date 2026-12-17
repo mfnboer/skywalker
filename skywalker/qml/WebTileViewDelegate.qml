@@ -6,17 +6,21 @@ import skywalker
 Rectangle {
     property string userDid
     property Skywalker skywalker: root.getSkywalker(userDid)
-    required property webtilerootview webTileRoot
+    required property int index
+    required property webtilemanifest webTileManifest
     required property bool endOfList
     property basicprofile webTileOwner
 
+    signal searchCategory(string category)
+
     id: view
-    height: tileColumn.height
+    height: tileColumn.y + tileColumn.height
     color: guiSettings.backgroundColor
 
     Column {
         id: tileColumn
         x: 10
+        y: index > 0 ? 0 : 10
         width: parent.width - 20
         spacing: 3
 
@@ -29,8 +33,8 @@ Rectangle {
                 anchors.fill: parent
                 dynamicCanvasColor: false
                 fillMode: Image.PreserveAspectCrop
-                image: imageUtils.createImageView(webTileRoot.thumb, "")
-                visible: webTileRoot.thumb
+                image: imageUtils.createImageView(webTileManifest.thumb, "")
+                visible: webTileManifest.thumb
 
                 VectorImage {
                     anchors.centerIn: parent
@@ -43,7 +47,7 @@ Rectangle {
             }
 
             function calcWidth() {
-                if (!webTileRoot.thumb)
+                if (!webTileManifest.thumb)
                     return 0
 
                 let w = tileColumn.width
@@ -60,7 +64,7 @@ Rectangle {
             width: parent.width
             leftPadding: 5
             rightPadding: 5
-            text: webTileRoot.tile.name
+            text: webTileManifest.tile.name
             font.bold: true
         }
 
@@ -68,9 +72,23 @@ Rectangle {
             width: parent.width
             leftPadding: 5
             rightPadding: 5
-            text: webTileRoot.tile.description
+            text: webTileManifest.tile.description
             wrapMode: Text.Wrap
             maximumLineCount: 3
+        }
+
+        Loader {
+            width: parent.width
+            active: webTileManifest.tile.categories.length > 0
+
+            sourceComponent: StringLabelFlow {
+                leftPadding: 5
+                rightPadding: 5
+                labels: webTileManifest.tile.categories
+                maxLabels: 10
+
+                onClicked: (category) => view.searchCategory(category)
+            }
         }
 
         WebTileOwnerRow {
@@ -78,11 +96,11 @@ Rectangle {
             userDid: view.userDid
             owner: webTileOwner
 
-            onCopyLink: skywalker.getShareUtils().copyWebTileLinkToClipboard(webTileRoot.uri)
-            onShare: skywalker.getShareUtils().shareWebTileUri(webTileRoot.uri)
+            onCopyLink: skywalker.getShareUtils().copyWebTileLinkToClipboard(webTileManifest.uri)
+            onShare: skywalker.getShareUtils().shareWebTileUri(webTileManifest.uri)
             onOpenInBrowser: {
                 const lu = root.getLinkUtils(userDid)
-                const link = lu.toHttpsLink(webTileRoot.uri)
+                const link = lu.toHttpsLink(webTileManifest.uri)
                 lu.openInBrowser(link, true)
             }
         }
@@ -112,7 +130,7 @@ Rectangle {
     SkyMouseArea {
         anchors.fill: parent
         z: -1
-        onClicked: root.viewFullWebTile(webTileRoot.uri)
+        onClicked: root.viewFullWebTile(webTileManifest.uri)
     }
 
     ImageUtils {
@@ -126,6 +144,13 @@ Rectangle {
     }
 
     Component.onCompleted: {
-        profileUtils.getBasicProfile(webTileRoot.ownerDid)
+        const owner = webTileManifest.owner
+
+        if (owner.isNull()) {
+            profileUtils.getBasicProfile(webTileManifest.ownerDid)
+        } else {
+            console.debug("Tile author available:", owner.handle)
+            webTileOwner = profileUtils.makeBasicProfile(owner.did, owner.handle, owner.displayName, owner.avatar)
+        }
     }
 }

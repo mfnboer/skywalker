@@ -1,11 +1,10 @@
 // Copyright (C) 2023 Michel de Boer
 // License: GPLv3
 #include "external_view.h"
-#include <sky_community/atmo_rsvp.h>
-#include "author_cache.h"
 #include "cached_image_provider.h"
 #include "content_filter.h"
 #include "profile.h"
+#include <sky_community/atmo_rsvp.h>
 
 namespace Skywalker
 {

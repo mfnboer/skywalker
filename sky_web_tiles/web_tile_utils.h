@@ -1,11 +1,12 @@
 // Copyright (C) 2026 Michel de Boer
 // License: GPLv3
 #pragma once
-#include <sky_tools/item_store.h>
+#include "web_tile_client.h"
 #include "web_tile_list_model.h"
 #include <atproto/lib/lexicon/ing_dasl_masl.h>
 #include <atproto/lib/repo_master.h>
 #include <sky_tools/bsky_client_holder.h>
+#include <sky_tools/item_store.h>
 #include <sky_tools/presence.h>
 #include <QtQml>
 
@@ -43,16 +44,28 @@ signals:
     void failure(QString error);
 
 private:
+
+    void getInstalledWebTileList(int modelId, int limit, int maxPages, int minEntries,  const QString& cursor);
+
     // tileAtUri has a DID, whereas tileUri may have a handle as authority
-    void getTileRecordContinue(const QString& tileUri, const ATProto::ATUri& tileAtUri, const TileRecordCb& successCb, const ErrorCb& errorCb);
-    void getWebTileListContinue(int modelId, int limit, int maxPages, int minEntries,  const QString& cursor,
+    void getInstalledTileRecordContinue(const QString& tileUri, const ATProto::ATUri& tileAtUri, const TileRecordCb& successCb, const ErrorCb& errorCb);
+    void getInstalledWebTileListContinue(int modelId, int limit, int maxPages, int minEntries,
                                 const std::vector<QString>& tileUris, std::optional<QString> newCursor);
+
+    void getCategoryWebTileList(const QString& category, int modelId, const QString& cursor);
+    void getSearchWebTileList(const QString& q, int modelId, const QString& cursor);
+
+    void processTiles(int modelId, WebTileClient::TilesOutput::SharedPtr output);
+    void processError(int modelId, const QString& error, const QString& message);
+
     ATProto::RepoMaster* repoMaster();
+    WebTileClient* webTileClient();
 
     QString mUserDid;
     BskyClientHolder mBskyClient;
     ItemStore<WebTileListModel::Ptr> mWebTileListModels;
     std::unique_ptr<ATProto::RepoMaster> mRepoMaster;
+    std::unique_ptr<WebTileClient> mWebTileClient;
 };
 
 }

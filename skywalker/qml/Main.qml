@@ -1023,7 +1023,7 @@ ApplicationWindow {
             }
 
             onWebTiles: {
-                viewWebTilesList(WebTileEnums.WEB_TILE_TYPE_INSTALLED)
+                viewWebTilesPage()
                 close()
             }
 
@@ -2555,11 +2555,10 @@ ApplicationWindow {
         skywalker.getStarterPackList(starterPacksModelId)
     }
 
-    function viewWebTilesList(webTileType) {
-        let component = guiSettings.createComponent("WebTileListView.qml")
+    function viewWebTilesPage() {
+        let component = guiSettings.createComponent("WebTilePage.qml")
         let page = component.createObject(root, {
-                userDid: skywalker.getUserDid(),
-                webTileType: webTileType
+                userDid: skywalker.getUserDid()
             })
         page.onClosed.connect(() => { popStack() }) // qmllint disable missing-property
         pushStack(page)

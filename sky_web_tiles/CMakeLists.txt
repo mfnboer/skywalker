@@ -38,6 +38,8 @@ qt_add_qml_module(libskywebtiles
         web_tile_view.h
         web_tile_view.cpp
         SOURCES web_tile_enums.h
+        SOURCES web_tile_client.h
+        SOURCES web_tile_client.cpp
 )
 
 if (NOT ANDROID)

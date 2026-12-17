@@ -5,17 +5,19 @@ ComboBox {
     property int radius: guiSettings.radius
     required property int editableIndex
     property string initialEditValue
+    property string placeHolderText
     property string borderColor: guiSettings.buttonColor
     property string textColor: guiSettings.textColor
     property bool indexChangeEnabled: true
     property bool valid: true
+    property int enterKeyType: Qt.EnterKeyDefault
     readonly property string textInputText: textInput.text
 
     signal inputTextChanged(var textInput)
     signal editingFinished(string text)
 
     id: comboBox
-    height: textInput.height
+    implicitHeight: textInput.implicitHeight + 10
     editable: currentIndex === editableIndex
 
     onCurrentIndexChanged: {
@@ -34,13 +36,13 @@ ComboBox {
 
     contentItem: WordsInput {
         id: textInput
-        width: parent.width
         leftPadding: 10
         verticalAlignment: Text.AlignVCenter
         color: comboBox.textColor
         enabled: comboBox.editable
         font.pointSize: guiSettings.scaledFont(9/8)
         inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+        EnterKey.type: comboBox.enterKeyType
         text: comboBox.displayText
         clip: true
 
@@ -64,6 +66,22 @@ ComboBox {
                 acceptedTimer.start()
             }
         }
+
+        AccessibleText {
+            id: placeHolder
+            width: textInput.width
+            height: textInput.height
+            padding: textInput.padding
+            leftPadding: textInput.leftPadding
+            rightPadding: textInput.rightPadding
+            verticalAlignment: textInput.verticalAlignment
+            font.pointSize: textInput.font.pointSize
+            color: guiSettings.placeholderTextColor
+            text: placeHolderText
+            visible: textInput.displayText.length === 0 && placeHolderText
+
+            Accessible.ignored: true
+        }
     }
 
     // For some reason the background item gets positioned too low??
@@ -83,6 +101,10 @@ ComboBox {
         onTriggered: currentIndex = editableIndex
     }
 
+    function setEditText(text) {
+        textInput.text = text
+        editingFinished(text)
+    }
 
     function setSelection(value) {
         indexChangeEnabled = false

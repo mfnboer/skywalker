@@ -69,6 +69,12 @@ ImageReader* ProfileUtils::imageReader()
     return mImageReader.get();
 }
 
+BasicProfile ProfileUtils::makeBasicProfile(const QString& did, const QString& handle,
+                                            const QString& name, const QString& avatar)
+{
+    return BasicProfile{did, handle, name, avatar};
+}
+
 void ProfileUtils::getBasicProfile(const QString& did)
 {
     if (did.isEmpty())
