@@ -77,6 +77,27 @@ int WebTileListModel::addWebTiles(WebTileClient::TileDetails::List tileList, con
     return tileList.size();
 }
 
+void WebTileListModel::removeWebTile(const QString& tileUri)
+{
+    qDebug() << "Remove web tile:" << tileUri;
+
+    for (int i = 0; i < (int)mList.size(); ++i)
+    {
+        const auto& manifest = mList[i];
+
+        if (manifest.getUri() == tileUri)
+        {
+            qDebug() << "Tile found:" << tileUri << "index:" << i;
+            beginRemoveRows({}, i, i);
+            mList.erase(mList.begin() + i);
+            endRemoveRows();
+            return;
+        }
+    }
+
+    qDebug() << "Tile not found:" << tileUri;
+}
+
 void WebTileListModel::setCursor(const QString& cursor)
 {
     BaseType::setCursor(cursor);

@@ -95,14 +95,8 @@ Rectangle {
             width: parent.width
             userDid: view.userDid
             owner: webTileOwner
-
-            onCopyLink: skywalker.getShareUtils().copyWebTileLinkToClipboard(webTileManifest.uri)
-            onShare: skywalker.getShareUtils().shareWebTileUri(webTileManifest.uri)
-            onOpenInBrowser: {
-                const lu = root.getLinkUtils(userDid)
-                const link = lu.toHttpsLink(webTileManifest.uri)
-                lu.openInBrowser(link, true)
-            }
+            tileUri: webTileManifest.uri
+            tileCid: webTileManifest.cid
         }
 
         Rectangle {

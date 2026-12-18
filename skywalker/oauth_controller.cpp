@@ -46,6 +46,8 @@ const QStringList SCOPE = {
 
     "repo:community.lexicon.calendar.rsvp",
 
+    "repo:ing.dasl.install",
+
     "blob:image/*",
     "blob:video/*",
 
@@ -200,7 +202,7 @@ QStringList OAuthController::getScope()
 std::optional<ATProto::OAuth::ScopeCheck> OAuthController::getScopeToCheckOnResume()
 {
     return {{
-        "repo:community.lexicon.calendar.rsvp",
+        "repo:ing.dasl.install",
         "Please login again to get the latest features."
     }};
 }

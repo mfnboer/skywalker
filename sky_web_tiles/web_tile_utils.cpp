@@ -1,6 +1,7 @@
 // Copyright (C) 2026 Michel de Boer
 // License: GPLv3
 #include "web_tile_utils.h"
+#include "installed_web_tile_cache.h"
 #include <sky_tools/network_holder.h>
 #include <sky_tools/string_utils.h>
 
@@ -62,6 +63,20 @@ int WebTileUtils::createWebTileListModel(WebTileListModel::Type type, const QStr
 {
     qDebug() << "Create web tile list model:" << type << "atId:" << atId;
     auto model = std::make_unique<WebTileListModel>(type, atId, mUserDid, this);
+
+    if (type == WebTileListModel::Type::WEB_TILE_TYPE_INSTALLED)
+    {
+        auto* cache = InstalledWebTileCache::instance(mUserDid, mBskyClient, this);
+        connect(cache, &InstalledWebTileCache::tileRemoved, model.get(),
+                &WebTileListModel::removeWebTile);
+
+        if (!mTileAddedListenerInstalled)
+        {
+            connect(cache, &InstalledWebTileCache::tileAdded, this, [this]{ refreshInstalledWebTileModels(); });
+            mTileAddedListenerInstalled = true;
+        }
+    }
+
     const int id = mWebTileListModels.put(std::move(model));
     return id;
 }
@@ -99,7 +114,11 @@ void WebTileUtils::getInstalledWebTileList(int modelId, int limit, int maxPages,
             tileUris.reserve(installRecords.size());
 
             for (const auto& record : installRecords)
+            {
                 tileUris.push_back(record->mEntity->mSubject->mUri);
+                auto* cache = InstalledWebTileCache::instance(mUserDid, mBskyClient, this);
+                cache->addTile(record->mEntity->mSubject->mUri, record->mUri);
+            }
 
             getInstalledWebTileListContinue(modelId, limit, maxPages, minEntries,
                                    tileUris, std::move(newCursor));
@@ -307,6 +326,158 @@ WebTileClient* WebTileUtils::webTileClient()
         mWebTileClient = std::make_unique<WebTileClient>(NetworkHolder::network());
 
     return mWebTileClient.get();
+}
+
+// If a user has more than 500 tiles installed then the check for an installed tile
+// may fail.
+void WebTileUtils::loadInstalledWebTiles(int maxPages, const QString& cursor)
+{
+    auto* cache = InstalledWebTileCache::instance(mUserDid, mBskyClient, this);
+    connect(cache, &InstalledWebTileCache::loaded, this, [this]{ emit installedWebTilesLoadedChanged(); });
+
+    if (cache->load(maxPages, cursor))
+        emit installedWebTilesLoadedChanged();
+}
+
+bool WebTileUtils::isWebTileInstalled(const QString& tileUri)
+{
+    auto* cache = InstalledWebTileCache::instance(mUserDid, mBskyClient, this);
+    return cache->isWebTileInstalled(tileUri);
+}
+
+void WebTileUtils::installWebTile(const QString& tileUri, const QString& tileCid)
+{
+    qDebug() << "Install:" << tileUri << tileCid;
+
+    if (mInstalling)
+    {
+        qDebug() << "Already installing";
+        return;
+    }
+
+    if (tileCid.isEmpty())
+    {
+        qDebug() << "Get cid from tile record";
+        repoMaster()->getRecordByUri<ATProto::IngDaslMasl::Masl>(tileUri,
+            [this, presence=getPresence()](auto record){
+                if (!presence)
+                    return;
+
+                if (!record->mCid)
+                {
+                    qWarning() << "No cid found for:" << record->mUri;
+                    emit failure("Could not install web tile, cid missing");
+                    return;
+                }
+
+                installWebTile(record->mUri, *record->mCid);
+            },
+            [this, presence=getPresence()](const QString& error, const QString& message){
+                if (!presence)
+                    return;
+
+                setInstalling(false);
+                qWarning() << "Failed to install:" << error << " - " << message;
+                emit failure(message);
+            });
+
+        return;
+    }
+
+    auto record = std::make_shared<ATProto::IngDaslMasl::Install>();
+    record->mCreatedAt = QDateTime::currentDateTimeUtc();
+    record->mSubject = std::make_shared<ATProto::ComATProtoRepo::StrongRef>();
+    record->mSubject->mUri = tileUri;
+    record->mSubject->mCid = tileCid;
+
+    setInstalling(true);
+    repoMaster()->createRecord(mUserDid, *record,
+        [this, presence=getPresence(), record](ATProto::ComATProtoRepo::StrongRef::SharedPtr ref){
+            if (!presence)
+                return;
+
+            setInstalling(false);
+            qDebug() << "Installed web tile:" << record->mSubject->mUri << "install:" << ref->mUri;
+            auto* cache = InstalledWebTileCache::instance(mUserDid, mBskyClient, this);
+            cache->addTile(record->mSubject->mUri, ref->mUri);
+            emit webTileInstalled(record->mSubject->mUri);
+        },
+        [this, presence=getPresence()](const QString& error, const QString& message){
+            if (!presence)
+                return;
+
+            setInstalling(false);
+            qWarning() << "Failed to install:" << error << " - " << message;
+            emit failure(message);
+        });
+}
+
+void WebTileUtils::uninstallWebTile(const QString& tileUri)
+{
+    qDebug() << "Uninstall web tile:" << tileUri;
+
+    if (mInstalling)
+    {
+        qDebug() << "Already installing";
+        return;
+    }
+
+
+    auto* cache = InstalledWebTileCache::instance(mUserDid, mBskyClient, this);
+    const auto& installUri = cache->getInstallUri(tileUri);
+
+    if (installUri.isEmpty())
+    {
+        qWarning() << "Tile is not installed:" << tileUri;
+        return;
+    }
+
+    setInstalling(true);
+    repoMaster()->deleteRecordByUri(mUserDid, ATProto::IngDaslMasl::Install::TYPE, installUri,
+        [this, presence=getPresence(), tileUri]{
+            if (!presence)
+                return;
+
+            setInstalling(false);
+            qDebug() << "Uninstalled tile:" << tileUri;
+            auto* cache = InstalledWebTileCache::instance(mUserDid, mBskyClient, this);
+            cache->removeTile(tileUri);
+            emit webTileUninstalled(tileUri);
+        },
+        [this, presence=getPresence()](const QString& error, const QString& message){
+            if (!presence)
+                return;
+
+            setInstalling(false);
+            qWarning() << "Failed to uninstall:" << error << " - " << message;
+            emit failure(message);
+        });
+}
+
+void WebTileUtils::refreshInstalledWebTileModels()
+{
+    qDebug() << "Refresh installed web tile models";
+
+    for (auto& [modelId, model] : mWebTileListModels.items())
+    {
+        if (model->getType() == WebTileEnums::WEB_TILE_TYPE_INSTALLED)
+            getWebTileList(modelId);
+    }
+}
+
+void WebTileUtils::setInstalling(bool installing)
+{
+    if (mInstalling != installing)
+    {
+        mInstalling = installing;
+        emit installingChanged();
+    }
+}
+
+bool WebTileUtils::getInstalledWebTilesLoaded() const
+{
+    auto* cache = InstalledWebTileCache::instance(mUserDid, mBskyClient, this);
+    return cache->isLoaded();
 }
 
 }

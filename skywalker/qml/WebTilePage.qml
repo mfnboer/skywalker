@@ -173,9 +173,11 @@ SkyPage {
             }
 
             SwipeView.onIsCurrentItemChanged: {
-                if (SwipeView.isCurrentItem && searchView.modelId < 0) {
+                if (SwipeView.isCurrentItem && searchView.modelId < 0)
                     searchView.modelId = webTileUtils.createWebTileListModel(WebTileEnums.WEB_TILE_TYPE_SEARCH, "")
-                }
+
+                if (SwipeView.isCurrentItem && searchView.count === 0)
+                    searchInput.forceFocus()
             }
         }
 
@@ -195,6 +197,11 @@ SkyPage {
         }
     }
 
+    BusyIndicator {
+        anchors.centerIn: parent
+        running: webTileUtils.installing
+    }
+
     function searchCategory(category) {
         tabBar.setCurrentIndex(0)
         categoryComboBox.setSelection(category)
@@ -208,6 +215,7 @@ SkyPage {
     }
 
     Component.onCompleted: {
+        webTileUtils.loadInstalledWebTiles()
         categoryComboBox.setSelection("all")
     }
 }

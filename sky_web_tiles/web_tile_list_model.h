@@ -32,6 +32,7 @@ public:
     using TileRecord = ATProto::RepoMaster::Record<ATProto::IngDaslMasl::Masl>;
     int addWebTiles(TileRecord::List tileRecords, const QString& cursor);
     int addWebTiles(WebTileClient::TileDetails::List tileList, const QString& cursor);
+    void removeWebTile(const QString& tileUri);
 
     void setCursor(const QString& cursor) override;
     void setEndOfList();

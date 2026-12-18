@@ -19,6 +19,7 @@ SkyListView {
 
     delegate: WebTileViewDelegate {
         width: view.width
+        id: tileView
 
         onSearchCategory: (category) => view.searchCategory(category)
     }
@@ -43,7 +44,8 @@ SkyListView {
     }
 
     function refresh() {
-        webTileUtils.getWebTileList(modelId)
+        if (modelId >= 0)
+            webTileUtils.getWebTileList(modelId)
     }
 
     Component.onDestruction: {

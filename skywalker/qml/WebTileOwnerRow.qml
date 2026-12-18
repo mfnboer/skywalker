@@ -1,13 +1,13 @@
 import QtQuick
+import sky_web_tiles
 import skywalker
 
 Row {
     required property string userDid
     required property basicprofile owner
-
-    signal copyLink
-    signal share
-    signal openInBrowser
+    required property string tileUri
+    property string tileCid
+    property Skywalker skywalker: root.getSkywalker()
 
     id: row
 
@@ -40,6 +40,7 @@ Row {
             active: false
 
             function open() {
+                webTileUtilsLoader.active = true
                 active = true
             }
 
@@ -49,26 +50,45 @@ Row {
             }
 
             sourceComponent: SkyMenu {
+                property bool installed: webTileUtilsLoader.item?.isWebTileInstalled(tileUri)
+                property bool installingEnabled: webTileUtilsLoader.item?.installedWebTilesLoaded
+
                 id: moreMenu
                 onClosed: parent.active = false
 
                 SkyMenuButton {
+                    text: installed ? qsTr("Uninstall") : qsTr("Install")
+                    svg: installed ? SvgOutline.webTilesOff : SvgOutline.webTiles
+                    popup: moreMenu
+                    enabled: installingEnabled
+                    onClicked: {
+                        if (installed)
+                            webTileUtilsLoader.item.uninstallWebTile(tileUri)
+                        else
+                            webTileUtilsLoader.item.installWebTile(tileUri, tileCid)
+                    }
+                }
+                SkyMenuButton {
                     text: qsTr("Copy mini link")
                     svg: SvgOutline.link
                     popup: moreMenu
-                    onClicked: copyLink()
+                    onClicked: skywalker.getShareUtils().copyWebTileLinkToClipboard(webTileManifest.uri)
                 }
                 SkyMenuButton {
                     text: qsTr("Share")
                     svg: SvgOutline.share
                     popup: moreMenu
-                    onClicked: share()
+                    onClicked: skywalker.getShareUtils().shareWebTileUri(webTileManifest.uri)
                 }
                 SkyMenuButton {
                     text: qsTr("Open in browser")
                     svg: SvgOutline.www
                     popup: moreMenu
-                    onClicked: openInBrowser()
+                    onClicked: {
+                        const lu = root.getLinkUtils(userDid)
+                        const link = lu.toHttpsLink(webTileManifest.uri)
+                        lu.openInBrowser(link, true)
+                    }
                 }
             }
         }
@@ -76,5 +96,46 @@ Row {
     Item {
         width: 5
         height: ownerItem.height + 5
+    }
+    Loader {
+        id: webTileUtilsLoader
+        active: false
+
+        sourceComponent: WebTileUtils {
+            id: webTileUtils
+            // NOTE: row.userDid may be empty
+            userDid: skywalker.getUserDid()
+            bskyClient: skywalker.getBskyClientHolder()
+
+            onInstalledWebTilesLoadedChanged: {
+                if (moreMenuLoader.item) {
+                    moreMenuLoader.item.installed = isWebTileInstalled(tileUri)
+                }
+            }
+
+            onWebTileInstalled: (tileUri) => {
+                if (tileUri === row.tileUri) {
+                    if (moreMenuLoader.item)
+                        moreMenuLoader.item.installed = true
+
+                    skywalker.showStatusMessage(qsTr("Mini installed"), QEnums.STATUS_LEVEL_INFO)
+                }
+            }
+
+            onWebTileUninstalled: (tileUri) => {
+                if (tileUri === row.tileUri) {
+                    if (moreMenuLoader.item)
+                        moreMenuLoader.item.installed = false
+
+                    skywalker.showStatusMessage(qsTr("Mini uninstalled"), QEnums.STATUS_LEVEL_INFO)
+                }
+            }
+
+            onFailure: (error) => skywalker.showStatusMessage(error, QEnums.STATUS_LEVEL_ERROR)
+
+            Component.onCompleted: {
+                loadInstalledWebTiles()
+            }
+        }
     }
 }

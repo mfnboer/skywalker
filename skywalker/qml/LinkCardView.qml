@@ -211,17 +211,11 @@ RoundCornerMask {
                 active: webTileUri
 
                 sourceComponent: WebTileOwnerRow {
+                    id: ownerRow
                     width: cardFooter.width
                     userDid: card.userDid
                     owner: webTileOwner
-
-                    onCopyLink: skywalker.getShareUtils().copyWebTileLinkToClipboard(webTileUri)
-                    onShare: skywalker.getShareUtils().shareWebTileUri(webTileUri)
-                    onOpenInBrowser: {
-                        const lu = root.getLinkUtils(userDid)
-                        const link = lu.toHttpsLink(webTileUri)
-                        lu.openInBrowser(link, true)
-                    }
+                    tileUri: webTileUri
                 }
             }
 

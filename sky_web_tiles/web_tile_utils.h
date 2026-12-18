@@ -17,6 +17,8 @@ class WebTileUtils : public QObject, public Presence
     Q_OBJECT
     Q_PROPERTY(QString userDid READ getUserDid WRITE setUserDid FINAL)
     Q_PROPERTY(BskyClientHolder bskyClient READ getBskyClient WRITE setBskyClient FINAL)
+    Q_PROPERTY(bool installing READ isInstalling NOTIFY installingChanged FINAL)
+    Q_PROPERTY(bool installedWebTilesLoaded READ getInstalledWebTilesLoaded NOTIFY installedWebTilesLoadedChanged FINAL)
     QML_ELEMENT
 
 public:
@@ -40,11 +42,22 @@ public:
     Q_INVOKABLE void getWebTileList(int modelId, int limit = 25, int maxPages = 1, int minEntries = 0,  const QString& cursor = {});
     Q_INVOKABLE void getWebTileListNextPage(int modelId, int limit = 25, int maxPages = 1, int minEntries = 0);
 
+    Q_INVOKABLE void loadInstalledWebTiles(int maxPages = 5, const QString& cursor = {});
+    Q_INVOKABLE bool isWebTileInstalled(const QString& tileUri);
+    Q_INVOKABLE void installWebTile(const QString& tileUri, const QString& tileCid);
+    Q_INVOKABLE void uninstallWebTile(const QString& tileUri);
+
+    bool isInstalling() const { return mInstalling; }
+    bool getInstalledWebTilesLoaded() const;
+
 signals:
     void failure(QString error);
+    void installingChanged();
+    void installedWebTilesLoadedChanged();
+    void webTileInstalled(QString tileUri);
+    void webTileUninstalled(QString tileUri);
 
 private:
-
     void getInstalledWebTileList(int modelId, int limit, int maxPages, int minEntries,  const QString& cursor);
 
     // tileAtUri has a DID, whereas tileUri may have a handle as authority
@@ -58,6 +71,12 @@ private:
     void processTiles(int modelId, WebTileClient::TilesOutput::SharedPtr output);
     void processError(int modelId, const QString& error, const QString& message);
 
+    void refreshInstalledWebTileModels();
+    void setInstalling(bool installing);
+
+    static void addInstalledWebTilesUser(WebTileUtils* user);
+    static void removeInstalledWebTilesUser(WebTileUtils* user);
+
     ATProto::RepoMaster* repoMaster();
     WebTileClient* webTileClient();
 
@@ -66,6 +85,8 @@ private:
     ItemStore<WebTileListModel::Ptr> mWebTileListModels;
     std::unique_ptr<ATProto::RepoMaster> mRepoMaster;
     std::unique_ptr<WebTileClient> mWebTileClient;
+    bool mInstalling = false;
+    bool mTileAddedListenerInstalled = false;
 };
 
 }
