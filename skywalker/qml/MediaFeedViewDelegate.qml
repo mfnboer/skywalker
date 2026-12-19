@@ -15,10 +15,11 @@ Rectangle {
     required property list<language> postLanguages
     required property string postIdentifiedLanguage
     required property date postIndexedDateTime
+    required property date postEditedDateTime
     required property double postIndexedSecondsAgo
     required property basicprofile postRepostedByAuthor
-    required property string postReasonRepostUri;
-    required property string postReasonRepostCid;
+    required property string postReasonRepostUri
+    required property string postReasonRepostCid
     required property list<imageview> postImages
     required property var postVideo // videoView
     required property var postExternal // externalview (var allows NULL)
@@ -28,12 +29,12 @@ Rectangle {
     required property int postFoldedType // QEnums::PostFoldedType
     required property int postThreadType // QEnums::ThreadPostType flags
     required property bool postIsPlaceHolder
-    required property int postGapId;
-    required property bool postHiddenPosts;
-    required property bool postNotFound;
-    required property bool postBlocked;
-    required property bool postNotSupported;
-    required property string postUnsupportedType;
+    required property int postGapId
+    required property bool postHiddenPosts
+    required property bool postNotFound
+    required property bool postBlocked
+    required property bool postNotSupported
+    required property string postUnsupportedType
     required property bool postIsReply
     required property bool postParentInThread
     required property basicprofile postReplyToAuthor
@@ -391,6 +392,7 @@ Rectangle {
             userDid: videoPage.userDid
             author: videoPage.author
             postIndexedSecondsAgo: videoPage.postIndexedSecondsAgo
+            isEdited: !isNaN(videoPage.postEditedDateTime.getTime())
         }
 
         // Reply to
@@ -426,6 +428,7 @@ Rectangle {
             postIsThread: videoPage.postIsThread
             postIsThreadReply: videoPage.postIsThreadReply
             postDateTime: videoPage.postIndexedDateTime
+            postEditedDateTime: videoPage.postEditedDateTime
             maxTextLines: videoPage.showFullPostText ? 1000 : 2
             bodyBackgroundColor: "transparent"
 

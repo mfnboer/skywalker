@@ -80,7 +80,7 @@ Column {
             postThreadPostIndex: 0
             postIsThread: false
             postIsThreadReply: false
-            postDateTime: postDateTime
+            postDateTime: quoteColumn.postDateTime
             initialShowMaxTextLines: maxTextLines
             bodyBackgroundColor: quoteColumn.postBackgroundColor
             showTranslateOption: false

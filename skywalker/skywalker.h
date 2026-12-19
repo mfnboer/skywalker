@@ -162,6 +162,7 @@ public:
     Q_INVOKABLE void getListFeedForGap(int modelId, int gapId, int autoGapFill = 0, bool userInitiated = false) override;
     Q_INVOKABLE bool updateListFeed(int modelId, int autoGapFill, int limit) override;
 
+    Q_INVOKABLE void getPostVersionsFeed(int modelId);
     Q_INVOKABLE void getQuotesFeed(int modelId, int limit = 50, int maxPages = 5, int minEntries = 10, const QString& cursor = {});
     Q_INVOKABLE void getQuotesFeedNextPage(int modelId, int maxPages = 5, int minEntries = 10);
     Q_INVOKABLE void getQuoteChain(int modelId);
@@ -220,6 +221,7 @@ public:
     Q_INVOKABLE void removeOzoneSubjectListModel(int id);
     Q_INVOKABLE int createPostFeedModel(const GeneratorView& generatorView);
     Q_INVOKABLE int createPostFeedModel(const ListViewBasic& listView);
+    Q_INVOKABLE int createPostVersionsFeedModel(const QString& postUri);
     Q_INVOKABLE int createQuotePostFeedModel(const QString& quoteUri, const QString& sortOrder);
     Q_INVOKABLE int createQuoteChainPostFeedModel(const QString& quoteUri);
     Q_INVOKABLE int createAlsoLikedPostFeedModel(const QString& postUri);

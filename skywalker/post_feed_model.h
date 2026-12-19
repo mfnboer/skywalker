@@ -36,7 +36,7 @@ public:
     using GapFilledCb = std::function<void(int added, int gapId)>;
     using FeedVariant = std::variant<GeneratorView,
                                      ListViewBasic,
-                                     QString, /* quote uri */
+                                     QString, /* post uri */
                                      QEnums::HideReasonType>;
 
     explicit PostFeedModel(const QString& feedName, const FeedVariant* feedVariant,
@@ -74,8 +74,8 @@ public:
     Q_INVOKABLE const ListViewBasic getListView() const { return mListView; }
     void setFeedVariant(const ListViewBasic& view) { mListView = view; }
 
-    const QString& getQuoteUri() const { return mQuoteUri; }
-    void setFeedVariant(const QString& quoteUri) { mQuoteUri = quoteUri; }
+    const QString& getPostUri() const { return mPostUri; }
+    void setFeedVariant(const QString& postUri) { mPostUri = postUri; }
 
     Q_INVOKABLE QEnums::HideReasonType getHideReason() const { return mHideReason.value_or(QEnums::HIDE_REASON_NONE); }
     void setFeedVariant(QEnums::HideReasonType reason) { mHideReason = reason; }
@@ -104,6 +104,8 @@ public:
     void addFeed(ATProto::AppBskyFeed::GetQuotesOutput::SharedPtr&& feed, const AddedCb& addedCb = {});
 
     void addQuoteChain(std::deque<Post> feed, const AddedCb& addedCb = {});
+
+    void setPostViewList(ATProto::AppBskyFeed::PostView::List&& list, const AddedCb& addedCb = {});
 
     // Returns new gap id if the gap was not fully filled, i.e. there is a new gap.
     // Returns 0 otherwise.
@@ -227,6 +229,8 @@ private:
     using PageCreatedCb = std::function<void(Page::SharedPtr)>;
     void createPage(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& feed, const PageCreatedCb& pageCreatedCb);
     void createPage(ATProto::AppBskyFeed::GetQuotesOutput::SharedPtr&& feed, const PageCreatedCb& pageCreatedCb);
+    void createPage(ATProto::AppBskyFeed::PostView::List&& list, const PageCreatedCb& pageCreatedCb);
+    Page::SharedPtr makePage(ATProto::AppBskyFeed::PostView::List&& list);
     void createPageQuoteChain(TimelineFeed&& feed, const PageCreatedCb& pageCreatedCb);
     void createPageFilteredPosts(const std::deque<Post>& posts,
                                  const ContentFilterStats::Details& hideDetails,
@@ -261,7 +265,13 @@ private:
     QString mFeedName;
     GeneratorView mGeneratorView;
     ListViewBasic mListView;
-    QString mQuoteUri; // posts quoting this post, or first post of a quote chain
+
+    // uri of a post
+    // * for posts quoting this post
+    // * first post of a quote chain
+    // * get post versions
+    QString mPostUri;
+
     std::optional<QEnums::HideReasonType> mHideReason;
 
     std::vector<FilteredPostFeedModel::Ptr> mFilteredPostFeedModels;

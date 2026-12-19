@@ -2427,6 +2427,58 @@ bool Skywalker::updateListFeed(int modelId, int autoGapFill, int limit)
     return true;
 }
 
+void Skywalker::getPostVersionsFeed(int modelId)
+{
+    Q_ASSERT(mBsky);
+    qDebug() << "Get post versions model:" << modelId;
+
+    auto* model = getPostFeedModel(modelId);
+
+    if (!model)
+    {
+        qWarning() << "Model does not exist:" << modelId;
+        return;
+    }
+
+    if (model->isGetFeedInProgress())
+    {
+        qDebug() << "Get feed still in progress";
+        return;
+    }
+
+    const QString& postUri = model->getPostUri();
+    model->setGetFeedInProgress(true);
+
+    mBsky->getPostVersions(postUri,
+        [this, modelId](ATProto::AppBskyFeed::GetPostVersionsOutput::SharedPtr output){
+            auto* model = getPostFeedModel(modelId);
+
+            if (!model)
+            {
+                qWarning() << "Model does not exist:" << modelId;
+                return;
+            }
+
+            model->setGetFeedInProgress(false);
+            model->setPostViewList(std::move(output->mVersions));
+        },
+        [this, modelId](const QString& error, const QString& msg){
+            // TODO: refactor duplicate code
+            qDebug() << "getPostVersionsFeed FAILED:" << error << " - " << msg;
+            auto* model = getPostFeedModel(modelId);
+
+            if (model)
+            {
+                model->setGetFeedInProgress(false);
+                model->setFeedError(msg);
+            }
+            else
+            {
+                qWarning() << "Model does not exist:" << modelId;
+            }
+        });
+}
+
 void Skywalker::getQuotesFeed(int modelId, int limit, int maxPages, int minEntries, const QString& cursor)
 {
     Q_ASSERT(mBsky);
@@ -2452,7 +2504,7 @@ void Skywalker::getQuotesFeed(int modelId, int limit, int maxPages, int minEntri
         return;
     }
 
-    const QString& quoteUri = model->getQuoteUri();
+    const QString& quoteUri = model->getPostUri();
     model->setGetFeedInProgress(true);
 
     mBsky->getQuotes(quoteUri, {}, limit, StringUtils::makeOptionalString(cursor), model->getSortOrder(),
@@ -2538,7 +2590,7 @@ void Skywalker::getQuoteChain(int modelId)
         return;
     }
 
-    const QString& quoteUri = model->getQuoteUri();
+    const QString& quoteUri = model->getPostUri();
     model->setGetFeedInProgress(true);
     model->clear();
 
@@ -2662,7 +2714,7 @@ void Skywalker::getAlsoLikedFeed(int modelId, const QString& cursor)
         return;
     }
 
-    const QString& postUri = model->getQuoteUri();
+    const QString& postUri = model->getPostUri();
     model->setGetFeedInProgress(true);
 
     getForYou()->alsoLiked(postUri, StringUtils::makeOptionalString(cursor),
@@ -4051,6 +4103,18 @@ int Skywalker::createPostFeedModel(const ListViewBasic& listView)
     model->enableLanguageFilter(true);
     model->setContentFilterStatsEnabled(mUserSettings.getContentFilterStatsEnabled());
     model->setReverseFeed(mUserSettings.getFeedReverse(mUserDid, listView.getUri()));
+    const int id = addModelToStore<PostFeedModel>(std::move(model), mPostFeedModels);
+    return id;
+}
+
+int Skywalker::createPostVersionsFeedModel(const QString& postUri)
+{
+    const PostFeedModel::FeedVariant feedVariant{postUri};
+    auto model = std::make_unique<PostFeedModel>(tr("Edit history"), &feedVariant,
+                                                 mUserDid, ListStore::NULL_STORE,
+                                                 mContentFilter, mMutedWords, *mFocusHashtags,
+                                                 mSeenHashtags, mUserPreferences, mUserSettings,
+                                                 mFollowsActivityStore, mBsky, this);
     const int id = addModelToStore<PostFeedModel>(std::move(model), mPostFeedModels);
     return id;
 }

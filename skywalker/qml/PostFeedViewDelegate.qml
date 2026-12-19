@@ -20,6 +20,7 @@ Rectangle {
     required property list<language> postLanguages
     required property string postIdentifiedLanguage
     required property date postIndexedDateTime
+    required property date postEditedDateTime
     required property double postIndexedSecondsAgo
     required property basicprofile postRepostedByAuthor
     required property string postReasonRepostUri;
@@ -103,6 +104,7 @@ Rectangle {
     property bool threadBarVisible: !swipeMode
     property bool showBlockDetails: false
     property bool origFollowingAuthor: false
+    property bool showEditedIndication: true
     readonly property bool postBlockedByUser: postBlocked && postBlockedAuthor.viewer.valid && !postBlockedAuthor.viewer.blockedBy &&
                                                (postBlockedAuthor.viewer.blocking || !postBlockedAuthor.viewer.blockingByList.isNull())
     readonly property bool noPostRendering: postNotFound || postNotSupported || postLocallyDeleted || postBlocked || postBlockedByUser || postHiddenPosts || postFoldedType === QEnums.FOLDED_POST_FIRST
@@ -559,7 +561,10 @@ Rectangle {
                         userDid: postEntry.userDid
                         author: postEntry.author
                         postIndexedSecondsAgo: postEntry.postIndexedSecondsAgo
+                        isEdited: showEditedIndication && !isNaN(postEntry.postEditedDateTime.getTime())
                         filteredContentLabel: postEntry.filteredPostContentLabel
+
+                        onEditedClicked: root.viewPostVersions(postEntry.postUri, postEntry.userDid)
                     }
                 }
 
@@ -669,6 +674,7 @@ Rectangle {
                     postRecord: postEntry.postRecord
                     postRecordWithMedia: postEntry.postRecordWithMedia
                     postDateTime: postEntry.postIndexedDateTime
+                    postEditedDateTime: postEntry.postEditedDateTime
                     detailedView: ((postThreadType & QEnums.THREAD_ENTRY) && !postEntry.unrollThread) || (postEntry.unrollThread && postEntry.endOfFeed)
                     initialShowMaxTextLines: postEntry.unrollThread ? maxTextLines : 25
                     bodyBackgroundColor: postEntry.color.toString()

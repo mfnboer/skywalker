@@ -70,6 +70,7 @@ public:
         PostIdentifiedLanguage,
         PostIndexedDateTime,
         PostIndexedSecondsAgo,
+        PostEditedDateTime,
         PostRepostedByAuthor,
         PostReasonRepostUri,
         PostReasonRepostCid,

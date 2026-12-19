@@ -13,6 +13,7 @@ Item {
     required property string postPlainText
     required property list<language> postLanguages
     required property date postIndexedDateTime
+    required property date postEditedDateTime
     required property double postIndexedSecondsAgo
     required property basicprofile postRepostedByAuthor
     required property string postReasonRepostUri;

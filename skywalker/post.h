@@ -81,6 +81,7 @@ public:
     QString getAuthorDid() const { return getAuthor().getDid(); }
     QDateTime getIndexedAt() const;
     void setOverrideIndexedAt(QDateTime dateTime) { mOverrideIndexedAt = dateTime; }
+    QDateTime getEditedAt() const;
     bool isRepost() const;
     std::optional<BasicProfile> getRepostedBy() const;
     QString getReasonRepostUri() const;

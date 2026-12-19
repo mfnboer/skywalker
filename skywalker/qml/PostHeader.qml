@@ -7,8 +7,11 @@ Column {
     property string userDid
     required property basicprofile author
     required property double postIndexedSecondsAgo
+    property bool isEdited: false
     property contentlabel filteredContentLabel
     readonly property list<contentlabel> labelsToShow: guiSettings.filterContentLabelsToShow(author, author.labels, userDid)
+
+    signal editedClicked
 
     id: postHeader
 
@@ -34,8 +37,11 @@ Column {
                 id: durationText
                 Layout.alignment: Qt.AlignVCenter
                 durationSeconds: postIndexedSecondsAgo
+                isEdited: postHeader.isEdited
                 Accessible.ignored: true
                 visible: postIndexedSecondsAgo >= 0
+
+                onEditedClicked: postHeader.editedClicked()
             }
         }
     }

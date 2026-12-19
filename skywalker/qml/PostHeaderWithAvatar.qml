@@ -7,10 +7,13 @@ Item {
     property string userDid
     required property basicprofile author
     property double postIndexedSecondsAgo: -1
+    property bool isEdited: false
     property bool showPronouns: false
     property contentlabel filteredContentLabel
     readonly property list<contentlabel> labelsToShow: guiSettings.filterContentLabelsToShow(author, author.labels, userDid)
     property int avatarSize: 34
+
+    signal editedClicked
 
     id: postHeader
     implicitHeight: labelLoader.y + (labelLoader.item ? labelLoader.item.height : 0)
@@ -51,8 +54,11 @@ Item {
                 id: durationText
                 Layout.alignment: Qt.AlignVCenter
                 durationSeconds: postIndexedSecondsAgo
+                isEdited: postHeader.isEdited
                 Accessible.ignored: true
                 visible: postIndexedSecondsAgo >= 0
+
+                onEditedClicked: postHeader.editedClicked()
             }
         }
     }

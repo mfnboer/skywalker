@@ -2328,6 +2328,16 @@ ApplicationWindow {
         root.pushStack(view, StackView.Immediate)
     }
 
+    function viewPostVersions(postUri, viewByDid = "") {
+        const sw = getSkywalker(viewByDid)
+        const modelId = sw.createPostVersionsFeedModel(postUri, SortOrder.TOP)
+        sw.getPostVersionsFeed(modelId)
+        let component = guiSettings.createComponent("PostVersionsView.qml")
+        let view = component.createObject(root, { userDid: viewByDid, modelId: modelId })
+        view.onClosed.connect(() => { popStack() }) // qmllint disable missing-property
+        root.pushStack(view)
+    }
+
     function viewQuotePostFeed(quoteUri, viewByDid = "") {
         const sw = getSkywalker(viewByDid)
         const modelId = sw.createQuotePostFeedModel(quoteUri, SortOrder.TOP)

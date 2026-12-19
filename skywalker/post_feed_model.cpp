@@ -529,6 +529,22 @@ void PostFeedModel::addQuoteChain(std::deque<Post> feed, const AddedCb& addedCb)
         });
 }
 
+void PostFeedModel::setPostViewList(ATProto::AppBskyFeed::PostView::List&& list, const AddedCb& addedCb)
+{
+    qDebug() << "Set posts:" << list.size();
+    clear();
+    createPage(std::forward<ATProto::AppBskyFeed::PostView::List>(list),
+        [this, presence=getPresence(), addedCb](auto page){
+            if (!presence)
+                return;
+
+            int added = addPage(std::move(page));
+
+            if (addedCb)
+                addedCb(added);
+        });
+}
+
 void PostFeedModel::chronoCheckAddPage(Page& page)
 {
     if (!isChronological())
@@ -1734,11 +1750,39 @@ void PostFeedModel::createPage(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& fee
 
 void PostFeedModel::createPage(ATProto::AppBskyFeed::GetQuotesOutput::SharedPtr&& feed, const PageCreatedCb& pageCreatedCb)
 {
+    auto page = makePage(std::forward<ATProto::AppBskyFeed::PostView::List>(feed->mPosts));
+
+    if (feed->mCursor && !feed->mCursor->isEmpty())
+    {
+        page->mCursorNextPage = *feed->mCursor;
+    }
+    else
+    {
+        if (!page->mFeed.empty())
+            page->mFeed.back().setEndOfFeed(true);
+    }
+
+    page->chronoCheck();
+    hydratePage(page, pageCreatedCb);
+}
+
+void PostFeedModel::createPage(ATProto::AppBskyFeed::PostView::List&& list, const PageCreatedCb& pageCreatedCb)
+{
+    auto page = makePage(std::forward<ATProto::AppBskyFeed::PostView::List>(list));
+
+    if (!page->mFeed.empty())
+        page->mFeed.back().setEndOfFeed(true);
+
+    hydratePage(page, pageCreatedCb);
+}
+
+PostFeedModel::Page::SharedPtr PostFeedModel::makePage(ATProto::AppBskyFeed::PostView::List&& list)
+{
     auto page = std::make_shared<Page>();
 
-    for (size_t i = 0; i < feed->mPosts.size(); ++i)
+    for (size_t i = 0; i < list.size(); ++i)
     {
-        const auto& feedEntry = feed->mPosts[i];
+        const auto& feedEntry = list[i];
 
         if (ATProto::holdsNonNull<ATProto::AppBskyFeed::Record::Post::SharedPtr>(feedEntry->mRecord))
         {
@@ -1760,18 +1804,7 @@ void PostFeedModel::createPage(ATProto::AppBskyFeed::GetQuotesOutput::SharedPtr&
         }
     }
 
-    if (feed->mCursor && !feed->mCursor->isEmpty())
-    {
-        page->mCursorNextPage = *feed->mCursor;
-    }
-    else
-    {
-        if (!page->mFeed.empty())
-            page->mFeed.back().setEndOfFeed(true);
-    }
-
-    page->chronoCheck();
-    hydratePage(page, pageCreatedCb);
+    return page;
 }
 
 void PostFeedModel::createPageQuoteChain(TimelineFeed&& feed, const PageCreatedCb& pageCreatedCb)

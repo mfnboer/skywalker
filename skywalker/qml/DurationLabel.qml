@@ -4,21 +4,30 @@ import skywalker
 
 SkyLabel {
     required property real durationSeconds
+    property bool isEdited: false
     readonly property real minOldSeconds: 5 * 24 * 3600
     readonly property bool isOld: durationSeconds >= minOldSeconds
     readonly property real oldDays: (durationSeconds - minOldSeconds) / (24 * 3600)
 
+    signal editedClicked
+
     labelFontHeight: guiSettings.appFontHeight * 7/8
     labelHeight: labelFontHeight + 2
-    text: guiSettings.durationToString(durationSeconds)
+    text: (isEdited ? "✏️ " : "") + guiSettings.durationToString(durationSeconds)
     font.pointSize: guiSettings.scaledFont(7/8)
     color: isOld ? guiSettings.textColor : Material.color(Material.Grey)
     backgroundColor: getBackgroundColor()
 
     SkyMouseArea {
         anchors.fill: parent
-        enabled: parent.isOld
-        onClicked: root.getSkywalker().showStatusMessage(qsTr("Post is more than 5 days old"), QEnums.STATUS_LEVEL_INFO)
+        enabled: parent.isOld || parent.isEdited
+        onClicked: {
+            if (isOld)
+                root.getSkywalker().showStatusMessage(qsTr("Post is more than 5 days old"), QEnums.STATUS_LEVEL_INFO)
+
+            if (isEdited)
+                editedClicked()
+        }
     }
 
     function getBackgroundColor() {

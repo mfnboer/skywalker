@@ -315,6 +315,14 @@ QDateTime Post::getIndexedAt() const
     return mPost->mIndexedAt;
 }
 
+QDateTime Post::getEditedAt() const
+{
+    if (!mPost)
+        return {};
+
+    return mPost->mEditedAt.value_or(QDateTime{});
+}
+
 QDateTime Post::getTimelineTimestamp() const
 {
     if (!mTimelineTimestamp.isNull())

@@ -15,6 +15,7 @@ Column {
     required property string postUnknownEmbedType
     required property list<imageview> postImages
     required property date postDateTime
+    required property date postEditedDateTime
     required property list<language> postLanguageLabels
     required property list<contentlabel> postContentLabels
     property contentlabel filteredContentLabel
@@ -335,6 +336,7 @@ Column {
         id: dateTimeLoader
         width: parent.width
         postDateTime: postBody.postDateTime
+        postEditedDateTime: postBody.postEditDsateTime
         detailedView: postBody.detailedView
         postVisible: postBody.postVisible()
     }

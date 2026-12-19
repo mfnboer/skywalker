@@ -599,6 +599,8 @@ QVariant AbstractPostFeedModel::data(const QModelIndex& index, int role) const
         return post.getCid();
     case Role::PostIndexedDateTime:
         return post.getIndexedAt();
+    case Role::PostEditedDateTime:
+        return post.getEditedAt();
     case Role::PostIndexedSecondsAgo:
         return double((QDateTime::currentDateTimeUtc() - post.getIndexedAt()) / 1s);
     case Role::PostHasUnknownEmbed:
@@ -1009,6 +1011,7 @@ QHash<int, QByteArray> AbstractPostFeedModel::roleNames() const
         { int(Role::PostLanguages), "postLanguages" },
         { int(Role::PostIdentifiedLanguage), "postIdentifiedLanguage" },
         { int(Role::PostIndexedDateTime), "postIndexedDateTime" },
+        { int(Role::PostEditedDateTime), "postEditedDateTime" },
         { int(Role::PostIndexedSecondsAgo), "postIndexedSecondsAgo" },
         { int(Role::PostRepostedByAuthor), "postRepostedByAuthor" },
         { int(Role::PostReasonRepostUri), "postReasonRepostUri" },
