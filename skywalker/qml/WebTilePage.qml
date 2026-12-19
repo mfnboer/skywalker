@@ -76,9 +76,10 @@ SkyPage {
                 initialEditValue: otherCategory
                 placeHolderText: qsTr("Enter category")
                 enterKeyType: Qt.EnterKeySearch
+                restoreIndexAfterEdit: false
 
                 onCurrentIndexChanged: {
-                    if (currentIndex !== editableIndex)
+                    if (currentIndex !== editableIndex && currentIndex > 0)
                         otherCategory = ""
                 }
 
@@ -94,6 +95,7 @@ SkyPage {
                         otherCategory = text
 
                     categoryView.search(otherCategory.toLowerCase())
+                    tabBar.forceActiveFocus()
                 }
 
                 function getCategory() {
@@ -145,7 +147,10 @@ SkyPage {
                 width: parent.width - 20
                 placeHolderText: qsTr("Search title, description, author")
 
-                onSearch: (text) => searchView.search(text)
+                onSearch: (text) => {
+                    searchView.search(text)
+                    tabBar.forceActiveFocus()
+                }
             }
 
             WebTileListView {

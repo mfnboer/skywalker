@@ -11,6 +11,7 @@ ComboBox {
     property bool indexChangeEnabled: true
     property bool valid: true
     property int enterKeyType: Qt.EnterKeyDefault
+    property bool restoreIndexAfterEdit: true
     readonly property string textInputText: textInput.text
 
     signal inputTextChanged(var textInput)
@@ -63,7 +64,7 @@ ComboBox {
                 // When the user pressed the ENTER KEY on Android, then the currentIndex
                 // gets set to -1 after onAccepted is done. I don't now why. With
                 // this timer we set it back to the editable entry.
-                acceptedTimer.start()
+                acceptedTimer.go(text)
             }
         }
 
@@ -96,9 +97,25 @@ ComboBox {
     }
 
     Timer {
+        property string editText
+
         id: acceptedTimer
         interval: 100
-        onTriggered: currentIndex = editableIndex
+        onTriggered: {
+            // HACK
+            // The index went to -1. For the combo box on WebTilePage that is
+            // fine, but we need to sestore the input text...
+            // If we restore the index, then the keyboard pops up??
+            if (restoreIndexAfterEdit)
+                currentIndex = editableIndex
+            else
+                textInput.text = editText
+        }
+
+        function go(text) {
+            editText = text
+            start()
+        }
     }
 
     function setEditText(text) {

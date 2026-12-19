@@ -1,7 +1,8 @@
 next
 ====
 * Search web tiles
-* Open external links in web tiles
+* Install web tiles
+* Option to open external links in web tiles
 * Songlink button works again
 
 4.51.1
