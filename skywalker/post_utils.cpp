@@ -682,7 +682,7 @@ void PostUtils::continuePost(const PostAttachmentLinkCard& card, ATProto::AppBsk
 static void addPlayIconToImage(QImage& image)
 {
     qDebug() << "Add play icon";
-    const int size = image.height() / 3;
+    const int size = std::min(image.height(), image.width()) / 3;
     const int x = (image.width() - size) / 2;
     const int y = (image.height() - size) / 2;
     const QRectF rect(x, y, size, size);

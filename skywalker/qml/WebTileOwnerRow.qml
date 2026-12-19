@@ -72,13 +72,13 @@ Row {
                     text: qsTr("Copy mini link")
                     svg: SvgOutline.link
                     popup: moreMenu
-                    onClicked: skywalker.getShareUtils().copyWebTileLinkToClipboard(webTileManifest.uri)
+                    onClicked: skywalker.getShareUtils().copyWebTileLinkToClipboard(tileUri)
                 }
                 SkyMenuButton {
                     text: qsTr("Share")
                     svg: SvgOutline.share
                     popup: moreMenu
-                    onClicked: skywalker.getShareUtils().shareWebTileUri(webTileManifest.uri)
+                    onClicked: skywalker.getShareUtils().shareWebTileUri(tileUri)
                 }
                 SkyMenuButton {
                     text: qsTr("Open in browser")
@@ -86,7 +86,7 @@ Row {
                     popup: moreMenu
                     onClicked: {
                         const lu = root.getLinkUtils(userDid)
-                        const link = lu.toHttpsLink(webTileManifest.uri)
+                        const link = lu.toHttpsLink(tileUri)
                         lu.openInBrowser(link, true)
                     }
                 }

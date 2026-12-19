@@ -13,6 +13,7 @@ public:
     using updateTimelineCb = std::function<void(bool gapFilled)>;
 
     explicit IFeedPager(QObject* parent = nullptr) : QObject(parent) {}
+    virtual ~IFeedPager() = default;
 
     virtual bool isGetTimelineInProgress() const = 0;
     virtual void getTimeline(int limit, int maxPages = 20, int minEntries = 10, const QString& cursor = {}) = 0;
