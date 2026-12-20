@@ -96,7 +96,7 @@ Item {
     }
 
     function selectExpiresDate() {
-        if (isNaN(expiresAt.getTime()))
+        if (!TimeUtils.isValidDateTime(expiresAt))
             setExpiresAtDays(1)
 
         let component = guiSettings.createComponent("DatePicker.qml")
@@ -112,7 +112,7 @@ Item {
     }
 
     Component.onCompleted: {
-        if (!isNaN(expiresAt.getTime()))
+        if (TimeUtils.isValidDateTime(expiresAt))
             untilButton.checked = true
         else
             foreverButton.checked = true

@@ -20,7 +20,7 @@ Loader {
             color: Material.color(Material.Grey)
             text: qsTr(`${postEditedDateTime.toLocaleString(Qt.locale(), Locale.ShortFormat)} (edited)`)
             font.pointSize: guiSettings.scaledFont(7/8)
-            visible: postEditedDateTime && !isNaN(postEditedDateTime.getTime())
+            visible: TimeUtils.isValidDateTime(postEditedDateTime)
         }
         AccessibleText {
             width: parent.width

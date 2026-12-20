@@ -93,10 +93,10 @@ SkyDialog {
                 AccessibleText {
                     color: Material.color(Material.Grey)
                     font.pointSize: guiSettings.scaledFont(7/8)
-                    text: !isNaN(label.expiresAt.getTime()) ?
+                    text: TimeUtils.isValidDateTime(label.expiresAt) ?
                               qsTr(`till ${label.expiresAt.toLocaleString(Qt.locale(), Locale.ShortFormat)}`) :
                               ""
-                    visible: !isNaN(label.expiresAt.getTime())
+                    visible: TimeUtils.isValidDateTime(label.expiresAt)
                 }
             }
 

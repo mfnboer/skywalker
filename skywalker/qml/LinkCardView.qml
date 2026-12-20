@@ -15,7 +15,7 @@ RoundCornerMask {
     property string thumbUrl
     property date createdAt
     property date updatedAt
-    readonly property date documentDate: isNaN(updatedAt.getTime()) ? createdAt : updatedAt
+    readonly property date documentDate: !TimeUtils.isValidDateTime(updatedAt) ? createdAt : updatedAt
     property int readingTime: 0 // minutes
     property externalsource externalSource
     property list<basicprofile> associatedProfiles: []
@@ -134,7 +134,7 @@ RoundCornerMask {
         }
 
         Loader {
-            active: !isNaN(card.documentDate.getTime()) || card.readingTime > 0
+            active: TimeUtils.isValidDateTime(card.documentDate) || card.readingTime > 0
             sourceComponent: Row {
                 x: 5
                 width: externalColumn.width - 10
@@ -143,8 +143,8 @@ RoundCornerMask {
                 AccessibleText {
                     color: guiSettings.messageTimeColor
                     font.pointSize: guiSettings.scaledFont(7/8)
-                    text: !isNaN(card.documentDate.getTime()) ? card.documentDate.toLocaleDateString(Qt.locale(), Locale.ShortFormat) : ""
-                    visible: !isNaN(card.documentDate.getTime())
+                    text: TimeUtils.isValidDateTime(card.documentDate) ? card.documentDate.toLocaleDateString(Qt.locale(), Locale.ShortFormat) : ""
+                    visible: TimeUtils.isValidDateTime(card.documentDate)
                 }
 
                 AccessibleText {
@@ -260,7 +260,7 @@ RoundCornerMask {
         // atmo.rsvp rsvp buttons
         Loader {
             active: !atmoRsvpEvent.isNull() &&
-                    (isNaN(atmoRsvpEvent.event.startsAt.getTime()) || atmoRsvpEvent.event.startsAt > new Date())
+                    (!TimeUtils.isValidDateTime(atmoRsvpEvent.event.startsAt) || atmoRsvpEvent.event.startsAt > new Date())
 
             sourceComponent: AtmoEventRsvpRow {
                 width: externalColumn.width
@@ -278,7 +278,7 @@ RoundCornerMask {
 
         Loader {
             anchors.horizontalCenter: parent.horizontalCenter
-            active: isLiveExternal && !isNaN(liveExpiresAt.getTime())
+            active: isLiveExternal && TimeUtils.isValidDateTime(liveExpiresAt)
 
             sourceComponent: AccessibleText {
                 font.italic: true

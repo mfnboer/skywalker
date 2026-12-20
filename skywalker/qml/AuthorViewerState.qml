@@ -68,7 +68,7 @@ Row {
         const blocksWithExpiry = root.getSkywalker(userDid).getUserSettings().blocksWithExpiry
         const expiresAt = blocksWithExpiry.getExpiry(blockingUri)
 
-        if (!isNaN(expiresAt.getTime()))
+        if (TimeUtils.isValidDateTime(expiresAt))
             return qsTr(`blocked till ${expiresIndication(expiresAt)}`)
 
         return qsTr("blocked")
@@ -78,7 +78,7 @@ Row {
         const mutesWithExpiry = root.getSkywalker(userDid).getUserSettings().mutesWithExpiry
         const expiresAt = mutesWithExpiry.getExpiry(did)
 
-        if (!isNaN(expiresAt.getTime()))
+        if (TimeUtils.isValidDateTime(expiresAt))
             return qsTr(`muted till ${expiresIndication(expiresAt)}`)
 
         return qsTr("muted")

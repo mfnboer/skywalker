@@ -14,6 +14,7 @@ class TimeUtils : public QObject
     QML_SINGLETON
 
 public:
+    Q_INVOKABLE static bool isValidDateTime(const QDateTime& dt);
     Q_INVOKABLE static QString formatInZone(const QDateTime& dt, const QString& ianaId, const QString& format);
     Q_INVOKABLE static bool isLocalTime(const QDateTime& dt, const QString& ianaId);
 };

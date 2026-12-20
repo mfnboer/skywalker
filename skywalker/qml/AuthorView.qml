@@ -733,7 +733,7 @@ SkyPage {
                 topPadding: 10
                 wrapMode: Text.Wrap
                 text: qsTr(`${statusIcon} Last activity: ${guiSettings.dateTimeIndication(lastActive)}`)
-                visible: !isNaN(lastActive.getTime())
+                visible: TimeUtils.isValidDateTime(lastActive)
             }
 
             AccessibleText {
@@ -1668,7 +1668,7 @@ SkyPage {
                        blocking = uri
                        authorFeedView.clear()
 
-                        if (isNaN(expiresAt.getTime()))
+                        if (!TimeUtils.isValidDateTime(expiresAt))
                             skywalker.showStatusMessage(qsTr("Blocked"), QEnums.STATUS_LEVEL_INFO, 2)
                         else
                             skywalker.showStatusMessage(qsTr(`Blocked till ${guiSettings.expiresIndication(expiresAt)}`), QEnums.STATUS_LEVEL_INFO, 2)
@@ -1689,7 +1689,7 @@ SkyPage {
             authorMutedReposts = false
             authorFeedView.clear()
 
-            if (isNaN(expiresAt.getTime()))
+            if (!TimeUtils.isValidDateTime(expiresAt))
                 skywalker.showStatusMessage(qsTr("Muted"), QEnums.STATUS_LEVEL_INFO, 2)
             else
                 skywalker.showStatusMessage(qsTr(`Muted till ${guiSettings.expiresIndication(expiresAt)}`), QEnums.STATUS_LEVEL_INFO, 2)
@@ -2155,7 +2155,7 @@ SkyPage {
         const blocksWithExpiry = skywalker.getUserSettings().blocksWithExpiry
         const expiresAt = blocksWithExpiry.getExpiry(blocking)
 
-        if (!isNaN(expiresAt.getTime()))
+        if (TimeUtils.isValidDateTime(expiresAt))
             return qsTr(`blocked by you till ${guiSettings.expiresIndication(expiresAt)}`)
 
         return qsTr("blocked by you")
@@ -2165,7 +2165,7 @@ SkyPage {
         const mutesWithExpiry = skywalker.getUserSettings().mutesWithExpiry
         const expiresAt = mutesWithExpiry.getExpiry(author.did)
 
-        if (!isNaN(expiresAt.getTime()))
+        if (TimeUtils.isValidDateTime(expiresAt))
             return qsTr(`You muted this account till ${guiSettings.expiresIndication(expiresAt)}`)
 
         return qsTr("You muted this account")

@@ -12,7 +12,7 @@ Column {
     Row {
         width: parent.width
         spacing: 5
-        visible: !isNaN(atmoRsvpEvent.event.startsAt.getTime())
+        visible: TimeUtils.isValidDateTime(atmoRsvpEvent.event.startsAt)
 
         SkySvg {
             width: iconWidth

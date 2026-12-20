@@ -392,7 +392,7 @@ Rectangle {
             userDid: videoPage.userDid
             author: videoPage.author
             postIndexedSecondsAgo: videoPage.postIndexedSecondsAgo
-            isEdited: !isNaN(videoPage.postEditedDateTime.getTime())
+            isEdited: TimeUtils.isValidDateTime(videoPage.postEditedDateTime)
         }
 
         // Reply to

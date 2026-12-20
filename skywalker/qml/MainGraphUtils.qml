@@ -13,7 +13,7 @@ GraphUtils {
     onGetListFailed: (error) => skywalker.showStatusMessage(error, QEnums.STATUS_LEVEL_ERROR)
 
     onBlockOk: (uri, expiresAt) => {
-        if (isNaN(expiresAt.getTime()))
+        if (!TimeUtils.isValidDateTime(expiresAt))
             skywalker.showStatusMessage(qsTr("Blocked"), QEnums.STATUS_LEVEL_INFO, 2)
         else
             skywalker.showStatusMessage(qsTr(`Blocked till ${guiSettings.expiresIndication(expiresAt)}`), QEnums.STATUS_LEVEL_INFO, 2)
@@ -31,7 +31,7 @@ GraphUtils {
     onUnfollowFailed: (error) => { skywalker.showStatusMessage(error, QEnums.STATUS_LEVEL_ERROR) }
 
     onMuteOk: (expiresAt) => {
-        if (isNaN(expiresAt.getTime()))
+        if (!TimeUtils.isValidDateTime(expiresAt))
             skywalker.showStatusMessage(qsTr("Muted"), QEnums.STATUS_LEVEL_INFO, 2)
         else
             skywalker.showStatusMessage(qsTr(`Muted till ${guiSettings.expiresIndication(expiresAt)}`), QEnums.STATUS_LEVEL_INFO, 2)

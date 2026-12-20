@@ -153,7 +153,7 @@ SkyPage {
                         color: Material.color(Material.Grey)
                         font.pointSize: guiSettings.scaledFont(7/8)
                         text: qsTr(`Reversed: ${guiSettings.dateTimeIndication(modelData.reversedAt)}`)
-                        visible: !isNaN(modelData.reversedAt.getTime())
+                        visible: TimeUtils.isValidDateTime(modelData.reversedAt)
                     }
 
                     Item {

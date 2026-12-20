@@ -228,7 +228,7 @@ Item {
     }
 
     function dateTimeIndication(date) {
-        if (isNaN(date.getTime()))
+        if (!TimeUtils.isValidDateTime(date))
             return ""
 
         if (isToday(date))

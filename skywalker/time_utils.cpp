@@ -6,6 +6,12 @@
 
 namespace Skywalker {
 
+bool TimeUtils::isValidDateTime(const QDateTime& dt)
+{
+    qDebug() << dt;
+    return dt.isValid();
+}
+
 QString TimeUtils::formatInZone(const QDateTime& dt, const QString& ianaId, const QString& format)
 {
     if (!ianaId.isEmpty())

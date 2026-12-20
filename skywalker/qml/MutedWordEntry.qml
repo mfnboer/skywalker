@@ -26,7 +26,7 @@ ColumnLayout {
         font.pointSize: guiSettings.scaledFont(7/8)
         color: Material.color(Material.Grey)
         text: getExpiresIndication(entry.expiresAt)
-        visible: !isNaN(entry.expiresAt.getTime())
+        visible: TimeUtils.isValidDateTime(entry.expiresAt)
     }
 
     AccessibleText {
@@ -40,7 +40,7 @@ ColumnLayout {
     }
 
     function getExpiresIndication(expiresAt) {
-        if (isNaN(expiresAt.getTime()))
+        if (!TimeUtils.isValidDateTime(expiresAt))
             return ""
 
         const today = new Date()
