@@ -17,7 +17,7 @@ Column {
     required property string postUnknownEmbedType
     required property list<imageview> postImages
     required property date postDateTime
-    required property date postEditedDateTime
+    property date postEditedDateTime: new Date(undefined) // TODO
     required property list<language> postLanguageLabels
     required property string postIdentifiedLanguage
     required property list<contentlabel> postContentLabels
