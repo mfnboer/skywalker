@@ -393,6 +393,8 @@ Rectangle {
             author: videoPage.author
             postIndexedSecondsAgo: videoPage.postIndexedSecondsAgo
             isEdited: TimeUtils.isValidDateTime(videoPage.postEditedDateTime)
+
+            onEditedClicked: root.viewPostVersions(videoPage.postUri, videoPage.userDid)
         }
 
         // Reply to

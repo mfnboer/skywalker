@@ -43,7 +43,10 @@ Item {
             userDid: recordView.userDid
             author: recordView.recordAuthor
             postIndexedSecondsAgo: (new Date() - record.postDateTime) / 1000
+            isEdited: TimeUtils.isValidDateTime(record.postEditedDateTime)
             visible: (record.available || showBlockDetails) && (!postBodyLoader.item || postBodyLoader.item.postIsShown)
+
+            onEditedClicked: root.viewPostVersions(record.postUri, userDid)
         }
 
         // Reply to
@@ -81,6 +84,7 @@ Item {
                 postVideo: record.video
                 postExternal: record.external
                 postDateTime: record.postDateTime
+                postEditedDateTime: record.postEditedDateTime
                 bodyBackgroundColor: recordView.backgroundColor
                 moving: recordView.moving
 

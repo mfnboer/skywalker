@@ -336,7 +336,7 @@ Column {
         id: dateTimeLoader
         width: parent.width
         postDateTime: postBody.postDateTime
-        postEditedDateTime: postBody.postEditDsateTime
+        postEditedDateTime: postBody.postEditedDateTime
         detailedView: postBody.detailedView
         postVisible: postBody.postVisible()
     }

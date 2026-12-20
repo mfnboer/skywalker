@@ -8,7 +8,6 @@ namespace Skywalker {
 
 bool TimeUtils::isValidDateTime(const QDateTime& dt)
 {
-    qDebug() << dt;
     return dt.isValid();
 }
 

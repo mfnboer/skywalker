@@ -25,6 +25,7 @@ class RecordView
     Q_PROPERTY(TextMetaInfo postTextMetaInfo READ getTextMetaInfo CONSTANT FINAL)
     Q_PROPERTY(BasicProfile author READ getAuthor CONSTANT FINAL)
     Q_PROPERTY(QDateTime postDateTime READ getIndexedAt CONSTANT FINAL)
+    Q_PROPERTY(QDateTime postEditedDateTime READ getEditedAt CONSTANT FINAL)
     Q_PROPERTY(bool postIsReply READ isReply CONSTANT FINAL)
     Q_PROPERTY(bool postIsQuote READ isQuote CONSTANT FINAL)
     Q_PROPERTY(QEnums::TripleBool postIsThread READ isThread CONSTANT FINAL)
@@ -79,6 +80,7 @@ public:
     BasicProfile getAuthor() const;
     QString getAuthorDid() const { return getAuthor().getDid(); }
     QDateTime getIndexedAt() const;
+    QDateTime getEditedAt() const;
     bool hasUnknownEmbed() const;
     QString getUnknownEmbedType() const;
     QList<ImageView> getImages() const;

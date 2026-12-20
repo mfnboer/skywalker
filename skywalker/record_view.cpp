@@ -184,8 +184,11 @@ BasicProfile RecordView::getAuthor() const
 QDateTime RecordView::getIndexedAt() const
 {
     return mPrivate->mRecord ? mPrivate->mRecord->mIndexedAt : QDateTime();
+}
 
-    return {};
+QDateTime RecordView::getEditedAt() const
+{
+    return (mPrivate->mRecord && mPrivate->mRecord->mEditedAt) ? *mPrivate->mRecord->mEditedAt : QDateTime();
 }
 
 ATProto::AppBskyEmbed::EmbedViewUnion* RecordView::getEmbedView() const

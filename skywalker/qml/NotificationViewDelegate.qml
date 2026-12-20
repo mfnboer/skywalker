@@ -31,6 +31,7 @@ Rectangle {
     required property var notificationReasonPostRecord // recordview
     required property var notificationReasonPostRecordWithMedia // record_with_media_view
     required property date notificationReasonPostTimestamp
+    required property date notificationReasonPostEditedTimestamp
     required property bool notificationReasonPostNotFound
     required property list<language> notificationReasonPostLanguages
     required property string notificationReasonPostIdentifiedLanguage
@@ -47,6 +48,7 @@ Rectangle {
     required property string notificationPostPlainText
     required property textmetainfo notificationPostTextMetaInfo
     required property date notificationPostTimestamp
+    required property date notificationPostEditedTimestamp
     required property bool notificationPostHasUnknownEmbed
     required property string notificationPostUnknownEmbedType
     required property list<imageview> notificationPostImages
@@ -351,7 +353,10 @@ Rectangle {
                     userDid: owner.did
                     author: notificationPostAuthor
                     postIndexedSecondsAgo: notificationSecondsAgo
+                    isEdited: TimeUtils.isValidDateTime(notificationPostEditedTimestamp)
                     visible: !showAvatarAsIcon()
+
+                    onEditedClicked: root.viewPostVersions(notificationPostUri, owner.did)
                 }
 
                 // Reply to
@@ -395,6 +400,7 @@ Rectangle {
                     postRecord: notificationPostRecord
                     postRecordWithMedia: notificationPostRecordWithMedia
                     postDateTime: notificationPostTimestamp
+                    postEditedDateTime: notificationPostEditedTimestamp
                     bodyBackgroundColor: notification.color
                     moving: notification.ListView.view.fastMoving
 
@@ -685,6 +691,7 @@ Rectangle {
                     postIsThread: false
                     postIsThreadReply: false
                     postDateTime: notificationReasonPostTimestamp
+                    postEditedDateTime: notificationReasonPostEditedTimestamp
                     postVideo: notificationReasonPostVideo
                     postExternal: notificationReasonPostExternal
                     postRecord: notificationReasonPostRecord

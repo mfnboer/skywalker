@@ -579,7 +579,10 @@ Rectangle {
                         userDid: postEntry.userDid
                         author: postEntry.author
                         postIndexedSecondsAgo: postEntry.postIndexedSecondsAgo
+                        isEdited: showEditedIndication && TimeUtils.isValidDateTime(postEntry.postEditedDateTime)
                         filteredContentLabel: postEntry.filteredPostContentLabel
+
+                        onEditedClicked: root.viewPostVersions(postEntry.postUri, postEntry.userDid)
                     }
                 }
 

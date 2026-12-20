@@ -877,6 +877,8 @@ QVariant NotificationListModel::data(const QModelIndex& index, int role) const
     }
     case Role::NotificationReasonPostTimestamp:
         return notification.getReasonPost(mReasonPostCache).getTimelineTimestamp();
+    case Role::NotificationReasonPostEditedTimestamp:
+        return notification.getReasonPost(mReasonPostCache).getEditedAt();
     case Role::NotificationReasonPostNotFound:
         return notification.getReasonPost(mReasonPostCache).isNotFound();
     case Role::NotificationReasonPostLabels:
@@ -933,6 +935,11 @@ QVariant NotificationListModel::data(const QModelIndex& index, int role) const
     {
         const auto& post = notification.getNotificationPost(mPostCache);
         return post.isNotFound() ? notification.getTimestamp() : post.getTimelineTimestamp();
+    }
+    case Role::NotificationPostEditedTimestamp:
+    {
+        const auto& post = notification.getNotificationPost(mPostCache);
+        return post.isNotFound() ? QDateTime{} : post.getEditedAt();
     }
     case Role::NotificationPostHasUnknownEmbed:
         return notification.getNotificationPost(mPostCache).hasUnknownEmbed();
@@ -1251,6 +1258,7 @@ QHash<int, QByteArray> NotificationListModel::roleNames() const
         { int(Role::NotificationReasonPostLanguages), "notificationReasonPostLanguages" },
         { int(Role::NotificationReasonPostIdentifiedLanguage), "notificationReasonPostIdentifiedLanguage" },
         { int(Role::NotificationReasonPostTimestamp), "notificationReasonPostTimestamp" },
+        { int(Role::NotificationReasonPostEditedTimestamp), "notificationReasonPostEditedTimestamp" },
         { int(Role::NotificationReasonPostExternal), "notificationReasonPostExternal" },
         { int(Role::NotificationReasonPostRecord), "notificationReasonPostRecord" },
         { int(Role::NotificationReasonPostRecordWithMedia), "notificationReasonPostRecordWithMedia" },
@@ -1270,6 +1278,7 @@ QHash<int, QByteArray> NotificationListModel::roleNames() const
         { int(Role::NotificationPostLanguages), "notificationPostLanguages" },
         { int(Role::NotificationPostIdentifiedLanguage), "notificationPostIdentifiedLanguage" },
         { int(Role::NotificationPostTimestamp), "notificationPostTimestamp" },
+        { int(Role::NotificationPostEditedTimestamp), "notificationPostEditedTimestamp" },
         { int(Role::NotificationPostHasUnknownEmbed), "notificationPostHasUnknownEmbed" },
         { int(Role::NotificationPostUnknownEmbedType), "notificationPostUnknownEmbedType" },
         { int(Role::NotificationPostImages), "notificationPostImages" },
