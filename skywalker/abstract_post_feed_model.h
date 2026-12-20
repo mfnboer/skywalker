@@ -189,6 +189,7 @@ public:
     const Post& firstPost() const;
 
     const Post& getPost(int visibleIndex) const;
+    Post& getPost(int visibleIndex);
     Q_INVOKABLE void unfoldPosts(int startVisibleIndex);
 
     // Get the timestamp of the last (oldest) post in the feed

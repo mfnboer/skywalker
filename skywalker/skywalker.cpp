@@ -28,6 +28,7 @@
 #include "ozone_report_list_model.h"
 #include "ozone_subject_list_model.h"
 #include "photo_picker.h"
+#include "post_edit_history.h"
 #include "post_language_cache.h"
 #include "post_thread_cache.h"
 #include "post_thread_model.h"
@@ -2461,6 +2462,8 @@ void Skywalker::getPostVersionsFeed(int modelId)
 
             model->setGetFeedInProgress(false);
             model->setPostViewList(std::move(output->mVersions));
+            PostEditHistory editHistory{*model};
+            editHistory.markEditedAltTexts();
         },
         [this, modelId](const QString& error, const QString& msg){
             // TODO: refactor duplicate code

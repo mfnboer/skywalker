@@ -80,6 +80,9 @@ public:
     Q_INVOKABLE bool hasHtmlAlt() const { return !mHtmlAlt.isEmpty(); }
     void setHtmlAlt(const QString& htmlAlt) { mHtmlAlt = htmlAlt; }
 
+    Q_INVOKABLE bool hasEditedAltText() const { return mEditedAltText; }
+    void setEditedAltText(bool edited) { mEditedAltText = edited; }
+
     const ATProto::AppBskyEmbed::VideoView::SharedPtr& getATProtoView() const { return mVideoView; }
 
 private:
@@ -88,6 +91,7 @@ private:
     bool mIsGif = false;
     QString mAlt;
     QString mHtmlAlt;
+    bool mEditedAltText = false;
 
     // Only for draft posts
     int mStartMs = 0;

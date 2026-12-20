@@ -403,6 +403,14 @@ Column {
                 visible: videoView.alt && !isFullViewMode
             }
 
+            Loader {
+                active: videoView.hasEditedAltText() && !isFullViewMode
+
+                sourceComponent: SkyLabel {
+                    text: qsTr("ALT text edited")
+                }
+            }
+
             SkyLabel {
                 anchors.right: parent.right
                 anchors.rightMargin: 10

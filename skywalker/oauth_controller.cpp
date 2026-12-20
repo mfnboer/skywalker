@@ -81,6 +81,7 @@ const QStringList SCOPE = {
     "rpc:app.bsky.feed.getListFeed?aud=*",
     "rpc:app.bsky.feed.getPostThread?aud=*",
     "rpc:app.bsky.feed.getPosts?aud=*",
+    "rpc:app.bsky.feed.getPostVersions?aud=*",
     "rpc:app.bsky.feed.getQuotes?aud=*",
     "rpc:app.bsky.feed.getRepostedBy?aud=*",
     "rpc:app.bsky.feed.getSuggestedFeeds?aud=*",
@@ -202,7 +203,7 @@ QStringList OAuthController::getScope()
 std::optional<ATProto::OAuth::ScopeCheck> OAuthController::getScopeToCheckOnResume()
 {
     return {{
-        "repo:ing.dasl.install",
+        "rpc:app.bsky.feed.getPostVersions?aud=*",
         "Please login again to get the latest features."
     }};
 }

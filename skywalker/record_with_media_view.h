@@ -41,13 +41,17 @@ public:
     void setImages(const QList<ImageView>& images) { mImages = images; }
     void setVideo(const VideoView& video) { mVideo = video; }
     void setExternal(const ExternalView& external) { mExternal = external; }
+    void setEditedAltTexts(const std::vector<bool>& editedAltTexts) { mEditedAltTexts = editedAltTexts; }
 
 private:
+    bool hasEditedAltText(int index) const;
+
     ATProto::AppBskyEmbed::RecordWithMediaView::SharedPtr mView;
     RecordView::SharedPtr mRecordView;
     QList<ImageView> mImages;
     VideoView mVideo;
     ExternalView mExternal;
+    std::vector<bool> mEditedAltTexts;
 
     // Only set for external having an atmo.rsvp link
     ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr mAtmoRsvpEventRecord;

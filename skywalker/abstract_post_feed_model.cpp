@@ -380,6 +380,12 @@ const Post& AbstractPostFeedModel::getPost(int visibleIndex) const
     return mList.at(toPhysicalIndex(visibleIndex));
 }
 
+Post& AbstractPostFeedModel::getPost(int visibleIndex)
+{
+    const Post& post = const_cast<const AbstractPostFeedModel*>(this)->getPost(visibleIndex);
+    return const_cast<Post&>(post);
+}
+
 void AbstractPostFeedModel::unfoldPosts(int startVisibleIndex)
 {
     qDebug() << "Unfold posts:" << startVisibleIndex;

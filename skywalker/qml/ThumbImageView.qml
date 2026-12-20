@@ -16,4 +16,12 @@ ImageAutoRetry {
         backgroundColor: imageView.hasHtmlAlt() ? guiSettings.hideReasonLabelColor : "black"
         visible: imageView.alt && enableAlt
     }
+
+    Loader {
+        active: imageView.hasEditedAltText()
+
+        sourceComponent: SkyLabel {
+            text: qsTr("ALT text edited")
+        }
+    }
 }

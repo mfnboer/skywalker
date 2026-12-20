@@ -57,6 +57,14 @@ QString RecordWithMediaView::getUnknownEmbedType() const
     return std::get<ATProto::UnknownVariant::SharedPtr>(mView->mMedia)->mType;
 }
 
+bool RecordWithMediaView::hasEditedAltText(int index) const
+{
+    if (index < 0 || index > (int)mEditedAltTexts.size() - 1)
+        return false;
+
+    return mEditedAltTexts[index];
+}
+
 QList<ImageView> RecordWithMediaView::getImages() const
 {
     if (!mImages.empty())
@@ -70,8 +78,13 @@ QList<ImageView> RecordWithMediaView::getImages() const
         const auto& imagesView = std::get<ATProto::AppBskyEmbed::ImagesView::SharedPtr>(mView->mMedia);
         QList<ImageView> images;
 
-        for (const auto& img : imagesView->mImages)
-            images.append(ImageView(img));
+        for (int i = 0; i < (int)imagesView->mImages.size(); ++i)
+        {
+            const auto& img = imagesView->mImages[i];
+            ImageView view(img);
+            view.setEditedAltText(hasEditedAltText(i));
+            images.append(view);
+        }
 
         return images;
     }
@@ -80,12 +93,17 @@ QList<ImageView> RecordWithMediaView::getImages() const
         const auto& galleryView = std::get<ATProto::AppBskyEmbed::GalleryView::SharedPtr>(mView->mMedia);
         QList<ImageView> images;
 
-        for (const auto& item : galleryView->mItems)
+        for (int i = 0; i < (int)galleryView->mItems.size(); ++i)
         {
+            const auto& item = galleryView->mItems[i];
             const auto* image = std::get_if<ATProto::AppBskyEmbed::GalleryViewImage::SharedPtr>(&item);
 
             if (image)
-                images.push_back(ImageView(*image));
+            {
+                ImageView view(*image);
+                view.setEditedAltText(hasEditedAltText(i));
+                images.push_back(view);
+            }
         }
 
         return images;
@@ -125,7 +143,9 @@ VideoView::Ptr RecordWithMediaView::getVideoView() const
         return {};
 
     const auto& video = std::get<ATProto::AppBskyEmbed::VideoView::SharedPtr>(mView->mMedia);
-    return std::make_unique<VideoView>(video);
+    auto view = std::make_unique<VideoView>(video);
+    view->setEditedAltText(hasEditedAltText(0));
+    return view;
 }
 
 bool RecordWithMediaView::hasVideo() const

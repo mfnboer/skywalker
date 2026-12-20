@@ -859,6 +859,8 @@ qt_add_qml_module(libskywalker
         QML_FILES qml/WebTilePage.qml
         QML_FILES qml/StringLabelFlow.qml
         QML_FILES qml/PostVersionsView.qml
+        SOURCES post_edit_history.h
+        SOURCES post_edit_history.cpp
 )
 
 target_link_libraries(libskywalker

@@ -115,6 +115,8 @@ public:
     RecordView::SharedPtr getRecordViewFromRecordOrRecordWithMedia() const;
     bool isQuotePost() const;
 
+    void setEditedAltTexts(const std::vector<bool>& edited) { mEditedAltTexts = edited; }
+
     int getReplyCount() const;
     void setOverrideReplyCount(int count) { mOverrideReplyCount = count; }
     int getRepostCount() const;
@@ -202,6 +204,8 @@ public:
     QJsonObject toJson() const;
 
 private:
+    bool hasEditedAltText(int index) const;
+
     // null is place holder for more posts (gap)
     ATProto::AppBskyFeed::PostView::SharedPtr mPost;
 
@@ -275,6 +279,8 @@ private:
 
     // Only set for external having an atmo.rsvp link
     ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr mAtmoRsvpEventRecord;
+
+    std::vector<bool> mEditedAltTexts;
 
     static int sNextGapId;
 };

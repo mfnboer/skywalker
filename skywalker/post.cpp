@@ -615,6 +615,14 @@ QString Post::getUnknownEmbedType() const
     return embed->mType;
 }
 
+bool Post::hasEditedAltText(int index) const
+{
+    if (index < 0 || index > (int)mEditedAltTexts.size() - 1)
+        return false;
+
+    return mEditedAltTexts[index];
+}
+
 QList<ImageView> Post::getImages() const
 {
     if (!mPost || !mPost->mEmbed)
@@ -625,8 +633,13 @@ QList<ImageView> Post::getImages() const
         const auto& imagesView = std::get<ATProto::AppBskyEmbed::ImagesView::SharedPtr>(*mPost->mEmbed);
         QList<ImageView> images;
 
-        for (const auto& img : imagesView->mImages)
-            images.push_back(ImageView(img));
+        for (int i = 0; i < (int)imagesView->mImages.size(); ++i)
+        {
+            const auto& img = imagesView->mImages[i];
+            ImageView view(img);
+            view.setEditedAltText(hasEditedAltText(i));
+            images.push_back(view);
+        }
 
         return images;
     }
@@ -635,12 +648,17 @@ QList<ImageView> Post::getImages() const
         const auto& galleryView = std::get<ATProto::AppBskyEmbed::GalleryView::SharedPtr>(*mPost->mEmbed);
         QList<ImageView> images;
 
-        for (const auto& item : galleryView->mItems)
+        for (int i = 0; i < (int)galleryView->mItems.size(); ++i)
         {
+            const auto& item = galleryView->mItems[i];
             const auto* image = std::get_if<ATProto::AppBskyEmbed::GalleryViewImage::SharedPtr>(&item);
 
             if (image)
-                images.push_back(ImageView(*image));
+            {
+                ImageView view(*image);
+                view.setEditedAltText(hasEditedAltText(i));
+                images.push_back(view);
+            }
         }
 
         return images;
@@ -726,7 +744,9 @@ VideoView::Ptr Post::getVideoView() const
         return {};
 
     const auto& video = std::get<ATProto::AppBskyEmbed::VideoView::SharedPtr>(*mPost->mEmbed);
-    return std::make_unique<VideoView>(video);
+    auto view = std::make_unique<VideoView>(video);
+    view->setEditedAltText(hasEditedAltText(0));
+    return view;
 }
 
 bool Post::hasVideo(bool includingRecordWithMedia) const
@@ -831,7 +851,9 @@ RecordWithMediaView::Ptr Post::getRecordWithMediaView() const
 
     const auto& recordView = std::get<ATProto::AppBskyEmbed::RecordWithMediaView::SharedPtr>(*mPost->mEmbed);
     const QString tileUri = tileRef ? tileRef->mUri : "";
-    return std::make_unique<RecordWithMediaView>(recordView, mAtmoRsvpEventRecord, tileUri);
+    auto recordWithMediaView = std::make_unique<RecordWithMediaView>(recordView, mAtmoRsvpEventRecord, tileUri);
+    recordWithMediaView->setEditedAltTexts(mEditedAltTexts);
+    return recordWithMediaView;
 }
 
 RecordView::SharedPtr Post::getRecordViewFromRecordOrRecordWithMedia() const

@@ -44,6 +44,9 @@ public:
     Q_INVOKABLE bool hasHtmlAlt() const { return !mHtmlAlt.isEmpty(); }
     void setHtmlAlt(const QString& htmlAlt) { mHtmlAlt = htmlAlt; }
 
+    void setEditedAltText(bool edited) { mEditedAltText = edited; }
+    Q_INVOKABLE bool hasEditedAltText() const { return mEditedAltText; }
+
 private:
     std::variant<ATProto::AppBskyEmbed::ImagesViewImage::SharedPtr,
                  ATProto::AppBskyEmbed::GalleryViewImage::SharedPtr> mViewImage;
@@ -53,6 +56,7 @@ private:
     QString mHtmlAlt;
     int mWidth = 0;
     int mHeight = 0;
+    bool mEditedAltText = false;
 
     // Only for draft posts
     QString mMemeTopText;
