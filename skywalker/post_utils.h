@@ -120,6 +120,9 @@ signals:
     void postOk(QString uri, QString cid);
     void postFailed(QString error);
     void postProgress(QString msg);
+    void postUpdateOk(QString uri, QString cid);
+    void postUpdateFailed(QString error);
+    void postUpdateProgress(QString msg);
     void threadgateOk();
     void threadgateFailed(QString error);
     void undoThreadgateOk();

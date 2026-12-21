@@ -1703,42 +1703,91 @@ SkyPage {
             page.closed()
         }
 
+        function setThreadGateOnPost(uri, cid) {
+            const restrictionListUris = page.getReplyRestrictionListUris()
+            const allowNobody = !page.allowReplyMentioned && !page.allowReplyFollower && !page.allowReplyFollowing && restrictionListUris.length === 0
+            postUtils.addThreadgate(uri, cid, page.allowReplyMentioned, page.allowReplyFollower, page.allowReplyFollowing, restrictionListUris, allowNobody, [])
+        }
+
         onPostOk: (uri, cid) => {
             postedUris.push(uri)
 
-            // TODO updating post
             if (!page.allowQuoting)
                 postUtils.addPostgate(uri, true, [])
 
-            if (page.sendingThreadPost > -1) {
+            if (page.sendingThreadPost > -1)
                 sendNextThreadPost(uri, cid)
+            else if (page.restrictReply)
+                setThreadGateOnPost(uri, cid)
+            else
+                postDone()
+        }
+
+        onPostFailed: (error) => page.postFailed(error)
+        onPostProgress: (msg) => page.postProgress(msg)
+
+        onPostUpdateOk: (uri, cid) => {
+            const firstPost = editPostData[0]
+
+            console.debug("Post updated:", uri, cid)
+            console.debug("Orig post   :", firstPost.uri, firstPost.cid)
+
+            postedUris.push(uri)
+
+            if (page.allowQuoting !== !firstPost.embeddingDisabled) {
+                if (!page.allowQuoting)
+                    postUtils.addPostgate(uri, true, [])
+                else
+                    postUtils.undoPostgate(uri)
             }
-            else if (page.restrictReply) {
-                const restrictionListUris = page.getReplyRestrictionListUris()
-                const allowNobody = !page.allowReplyMentioned && !page.allowReplyFollower && !page.allowReplyFollowing && restrictionListUris.length === 0
-                postUtils.addThreadgate(uri, cid, page.allowReplyMentioned, page.allowReplyFollower, page.allowReplyFollowing, restrictionListUris, allowNobody, [])
-            }
-            else {
+
+            // NOTE: the CID is used to identify posts inside the post feed model.
+            // The CID changes when the post got edited. Inside the model we still have
+            // the original post with the original CID
+            if (page.restrictReply !== firstPost.restrictReplies) {
+                if (page.restrictReply)
+                    setThreadGateOnPost(uri, firstPost.cid)
+                else
+                    postUtils.undoThreadgate(firstPost.threadgateUri, firstPost.cid)
+            } else if (page.restrictReply) {
+                if (page.allowReplyMentioned !== firstPost.allowMention ||
+                    page.allowReplyFollower !== firstPost.allowFollower ||
+                    page.allowReplyFollowing !== firstPost.allowFollowing ||
+                    page.getReplyRestrictionListUris() !== firstPost.allowLists)
+                {
+                    setThreadGateOnPost(uri, firstPost.cid)
+                }
+            } else {
                 postDone()
             }
         }
 
-        onPostFailed: (error) => page.postFailed(error)
+        onPostUpdateFailed: (error) => page.postFailed(error)
+        onPostUpdateProgress: (msg) => page.postProgress(msg)
 
-        onThreadgateOk: {
-            threadGateCreated = true
-
+        function nextPostAction() {
             if (page.sendingThreadPost > -1)
                 sendNextThreadPost(threadFirstPostUri, threadFirstPostCid)
             else
                 postDone()
         }
 
+        onThreadgateOk: {
+            threadGateCreated = true
+            nextPostAction()
+        }
+
         onThreadgateFailed: (error) => page.postFailed(error)
 
-        onPostgateFailed: (error) => skywalker.showStatusMessage(error, QEnums.STATUS_LEVEL_ERROR)
+        onUndoThreadgateOk: {
+            threadGateCreated = false
+            nextPostAction()
+        }
 
-        onPostProgress: (msg) => page.postProgress(msg)
+        onUndoThreadgateFailed: (error) => page.postFailed(error)
+
+        onPostgateFailed: (error) => skywalker.showStatusMessage(error, QEnums.STATUS_LEVEL_ERROR)
+        onUndoPostgateFailed: (error) => skywalker.showStatusMessage(error, QEnums.STATUS_LEVEL_ERROR)
 
         onPhotoPicked: (imgSource, gifTempFileName) => {
             page.photoPicked(imgSource, gifTempFileName)

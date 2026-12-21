@@ -259,7 +259,7 @@ void PostUtils::updatePost(const QString& uri, const QString& text, const QStrin
     if (!postMaster())
         return;
 
-    emit postProgress(tr("Updating post"));
+    emit postUpdateProgress(tr("Updating post"));
 
     const auto embeddedFacets = NamedLink::toFacetList(embeddedLinks);
     bool updating = postMaster()->createPostUpdate(uri, text, language, embeddedFacets,
@@ -272,13 +272,13 @@ void PostUtils::updatePost(const QString& uri, const QString& text, const QStrin
                 return;
 
             qWarning() << "Failed to get post record:" << uri << error << " - " << msg;
-            emit postFailed(tr("Failed to update post") + ": " + msg);
+            emit postUpdateFailed(tr("Failed to update post") + ": " + msg);
         });
 
     if (!updating)
     {
         qWarning() << "Updating post failed:" << uri;
-        emit postFailed(tr("Failed to update post"));
+        emit postUpdateFailed(tr("Failed to update post"));
     }
 }
 
@@ -292,7 +292,7 @@ void PostUtils::continueUpdatePost(const QString& uri, ATProto::AppBskyFeed::Rec
             if (altTexts.size() > 1 || !postMaster()->updateVideoAltText(*post, altTexts.first()))
             {
                 qWarning() << "Failed to update alt texts:" << uri;
-                emit postFailed(tr("Failed to update alt texts"));
+                emit postUpdateFailed(tr("Failed to update alt texts"));
                 return;
             }
         }
@@ -301,20 +301,20 @@ void PostUtils::continueUpdatePost(const QString& uri, ATProto::AppBskyFeed::Rec
     bool updating = postMaster()->updatePost(uri, *post,
         [this, presence=getPresence()](const QString& uri, const QString& cid){
             if (presence)
-                emit postOk(uri, cid);
+                emit postUpdateOk(uri, cid);
         },
         [this, presence=getPresence(), uri](const QString& error, const QString& msg){
             if (!presence)
                 return;
 
             qWarning() << "Failed to update post:" << uri << error << " - " << msg;
-            emit postFailed(tr("Failed to update post") + ": " + msg);
+            emit postUpdateFailed(tr("Failed to update post") + ": " + msg);
         });
 
     if (!updating)
     {
         qWarning() << "Updating post failed:" << uri;
-        emit postFailed(tr("Failed to update post"));
+        emit postUpdateFailed(tr("Failed to update post"));
     }
 }
 
