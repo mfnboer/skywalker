@@ -307,8 +307,8 @@ void PostUtils::continueUpdatePost(const QString& uri, const QString& cid,
 
             const QDateTime now = QDateTime::currentDateTimeUtc();
             mSkywalker->makeLocalModelChange(
-                [cid, now, post](LocalPostModelChanges* model){
-                    model->updateEditedPost(cid, now, post);
+                [cid, newCid, now, post](LocalPostModelChanges* model){
+                    model->updateEditedPost(cid, now, newCid, post);
                 });
 
             emit postUpdateOk(uri, newCid);

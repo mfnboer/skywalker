@@ -1256,7 +1256,7 @@ void AbstractPostFeedModel::feedbackTransientChanged()
     changeData({ int(Role::PostFeedbackTransient) });
 }
 
-void AbstractPostFeedModel::editedPostChanged(const QString& cid, const QDateTime& editedAt,
+void AbstractPostFeedModel::editedPostChanged(const QString& cid, const QString& editedCid, const QDateTime& editedAt,
                                               const ATProto::AppBskyFeed::Record::Post::SharedPtr& editedPost)
 {
     const int index = findPost(cid);
@@ -1275,9 +1275,11 @@ void AbstractPostFeedModel::editedPostChanged(const QString& cid, const QDateTim
         return;
     }
 
-    post.setEditedPost(editedPost, editedAt);
+    post.setEditedPost(editedPost, editedCid, editedAt);
+    storeCid(editedCid);
 
     const QList<int> roles = {
+        int(Role::PostCid),
         int(Role::PostText),
         int(Role::PostPlainText),
         int(Role::PostLanguages),
@@ -1316,12 +1318,12 @@ void AbstractPostFeedModel::postAndRecordChanged(const QString& postUri, Role ro
         const auto& post = mList[i];
 
         if (post.getUri() == postUri)
-            emit dataChanged(createIndex(i, 0), createIndex(i, 0), { int(role) });
+            emit dataChanged(createIndex(toVisibleIndex(i), 0), createIndex(toVisibleIndex(i), 0), { int(role) });
 
         const auto postRecord = post.getRecordView();
 
         if (postRecord && postRecord->getUri() == postUri)
-            emit dataChanged(createIndex(i, 0), createIndex(i, 0), { int(Role::PostRecord) });
+            emit dataChanged(createIndex(toVisibleIndex(i), 0), createIndex(toVisibleIndex(i), 0), { int(Role::PostRecord) });
 
         const auto recordWithMedia = post.getRecordWithMediaView();
 
@@ -1330,7 +1332,7 @@ void AbstractPostFeedModel::postAndRecordChanged(const QString& postUri, Role ro
             const auto record = recordWithMedia->getRecordPtr();
 
             if (record && record->getUri() == postUri)
-                emit dataChanged(createIndex(i, 0), createIndex(i, 0), { int(Role::PostRecordWithMedia) });
+                emit dataChanged(createIndex(toVisibleIndex(i), 0), createIndex(toVisibleIndex(i), 0), { int(Role::PostRecordWithMedia) });
         }
     }
 }
@@ -1352,18 +1354,18 @@ void AbstractPostFeedModel::authorAdded(const QString& did)
         const auto& post = mList[i];
 
         if (post.getReplyToAuthorDid() == did)
-            emit dataChanged(createIndex(i, 0), createIndex(i, 0), { int(Role::PostReplyToAuthor) });
+            emit dataChanged(createIndex(toVisibleIndex(i), 0), createIndex(toVisibleIndex(i), 0), { int(Role::PostReplyToAuthor) });
 
         if (post.getBlockedAuthor().getDid() == did)
-            emit dataChanged(createIndex(i, 0), createIndex(i, 0), { int(Role::PostBlockedAuthor), int(Role::Author) });
+            emit dataChanged(createIndex(toVisibleIndex(i), 0), createIndex(toVisibleIndex(i), 0), { int(Role::PostBlockedAuthor), int(Role::Author) });
 
         const auto postRecord = post.getRecordView();
 
         if (postRecord && postRecord->getReplyToAuthorDid() == did)
-            emit dataChanged(createIndex(i, 0), createIndex(i, 0), { int(Role::PostRecord) });
+            emit dataChanged(createIndex(toVisibleIndex(i), 0), createIndex(toVisibleIndex(i), 0), { int(Role::PostRecord) });
 
         if (postRecord && postRecord->getBlockedAuthor().getDid() == did)
-            emit dataChanged(createIndex(i, 0), createIndex(i, 0), { int(Role::PostRecord) });
+            emit dataChanged(createIndex(toVisibleIndex(i), 0), createIndex(toVisibleIndex(i), 0), { int(Role::PostRecord) });
 
         const auto recordWithMedia = post.getRecordWithMediaView();
 
@@ -1372,10 +1374,10 @@ void AbstractPostFeedModel::authorAdded(const QString& did)
             const auto record = recordWithMedia->getRecordPtr();
 
             if (record && record->getReplyToAuthorDid() == did)
-                emit dataChanged(createIndex(i, 0), createIndex(i, 0), { int(Role::PostRecordWithMedia) });
+                emit dataChanged(createIndex(toVisibleIndex(i), 0), createIndex(toVisibleIndex(i), 0), { int(Role::PostRecordWithMedia) });
 
             if (record && record->getBlockedAuthor().getDid() == did)
-                emit dataChanged(createIndex(i, 0), createIndex(i, 0), { int(Role::PostRecordWithMedia) });
+                emit dataChanged(createIndex(toVisibleIndex(i), 0), createIndex(toVisibleIndex(i), 0), { int(Role::PostRecordWithMedia) });
         }
     }
 }
@@ -1395,12 +1397,12 @@ void AbstractPostFeedModel::listAdded(const QString& uri)
         const auto& post = mList[i];
 
         if (post.getBlockedAuthor().getBlockingByListUri() == uri)
-            emit dataChanged(createIndex(i, 0), createIndex(i, 0), { int(Role::PostBlockedAuthor) });
+            emit dataChanged(createIndex(toVisibleIndex(i), 0), createIndex(toVisibleIndex(i), 0), { int(Role::PostBlockedAuthor) });
 
         const auto postRecord = post.getRecordView();
 
         if (postRecord && postRecord->getBlockedAuthor().getBlockingByListUri() == uri)
-            emit dataChanged(createIndex(i, 0), createIndex(i, 0), { int(Role::PostRecord) });
+            emit dataChanged(createIndex(toVisibleIndex(i), 0), createIndex(toVisibleIndex(i), 0), { int(Role::PostRecord) });
 
         const auto recordWithMedia = post.getRecordWithMediaView();
 
@@ -1409,7 +1411,7 @@ void AbstractPostFeedModel::listAdded(const QString& uri)
             const auto record = recordWithMedia->getRecordPtr();
 
             if (record && record->getBlockedAuthor().getBlockingByListUri() == uri)
-                emit dataChanged(createIndex(i, 0), createIndex(i, 0), { int(Role::PostRecordWithMedia) });
+                emit dataChanged(createIndex(toVisibleIndex(i), 0), createIndex(toVisibleIndex(i), 0), { int(Role::PostRecordWithMedia) });
         }
     }
 }

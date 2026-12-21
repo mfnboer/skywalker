@@ -69,7 +69,7 @@ void FilteredPostBaseModel::setEndOfFeed(bool endOfFeed)
         if (!post.isPlaceHolder())
         {
             post.setEndOfFeed(true);
-            const auto index = createIndex(i, 0);
+            const auto index = createIndex(toVisibleIndex(i), 0);
             emit dataChanged(index, index, { int(Role::EndOfFeed) });
             break;
         }

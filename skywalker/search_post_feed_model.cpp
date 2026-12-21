@@ -120,7 +120,7 @@ void SearchPostFeedModel::addFeed(ATProto::AppBskyFeed::SearchPostsV2Output::Sha
                 if (mCursor.isEmpty() && !mList.empty())
                 {
                     mList.back().setEndOfFeed(true);
-                    const auto index = createIndex(mList.size() - 1, 0);
+                    const auto index = createIndex(toVisibleIndex(mList.size() - 1), 0);
                     emit dataChanged(index, index, { int(Role::EndOfFeed) });
 
                     setEndOfFeed(true);

@@ -172,6 +172,9 @@ const QString& Post::getCid() const
     if (!mOverrideCid.isEmpty())
         return mOverrideCid;
 
+    if (mEditedCid)
+        return *mEditedCid;
+
     return mPost ? mPost->mCid : mCid;
 }
 
@@ -717,7 +720,7 @@ QList<ImageView> Post::getImages() const
 
             for (const auto& item : editedGallery->mItems)
             {
-                if (!ATProto::holdsNonNull<ATProto::AppBskyEmbed::GalleryImage::SharedPtr>(item))
+                if (ATProto::holdsNonNull<ATProto::AppBskyEmbed::GalleryImage::SharedPtr>(item))
                     editedImages.push_back(std::get<ATProto::AppBskyEmbed::GalleryImage::SharedPtr>(item));
             }
 
@@ -1438,10 +1441,12 @@ bool Post::isThreadReply() const
 }
 
 void Post::setEditedPost(const ATProto::AppBskyFeed::Record::Post::SharedPtr& editedPost,
+                         const QString editedCid,
                          const std::optional<QDateTime>& editedAt)
 {
     qDebug() << "Set edited:" << editedAt << "text:" << editedPost->mText << "old:" << getText();
     mEditedAt = editedAt;
+    mEditedCid = editedCid;
     mEditedPost = editedPost;
 
     // Will be recomputed when languages are retrieved

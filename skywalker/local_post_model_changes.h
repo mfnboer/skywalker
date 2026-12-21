@@ -77,7 +77,7 @@ public:
     void updateBookmarkTransient(const QString& cid, bool transient);
     void updateFeedback(const QString& cid, QEnums::FeedbackType feedback);
     void updateFeedbackTransient(const QString& cid, QEnums::FeedbackType transient);
-    void updateEditedPost(const QString& cid, const QDateTime& editedAt,
+    void updateEditedPost(const QString& cid, const QDateTime& editedAt, const QString& editedCid,
                           const ATProto::AppBskyFeed::Record::Post::SharedPtr& editedPost);
 
     /**
@@ -111,7 +111,7 @@ protected:
     virtual void bookmarkTransientChanged() = 0;
     virtual void feedbackChanged() = 0;
     virtual void feedbackTransientChanged() = 0;
-    virtual void editedPostChanged(const QString& cid, const QDateTime& editedAt,
+    virtual void editedPostChanged(const QString& cid, const QString& editedCid, const QDateTime& editedAt,
                                    const ATProto::AppBskyFeed::Record::Post::SharedPtr& editedPost) = 0;
     virtual void detachedRecordChanged() = 0;
     virtual void reAttachedRecordChanged() = 0;

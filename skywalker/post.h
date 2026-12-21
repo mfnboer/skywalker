@@ -204,6 +204,7 @@ public:
     bool isThreadReply() const;
 
     void setEditedPost(const ATProto::AppBskyFeed::Record::Post::SharedPtr& editedPost,
+                       const QString editedCid,
                        const std::optional<QDateTime>& editedAt);
 
     void setAtmoRsvpEventRecord(ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr record) { mAtmoRsvpEventRecord = record; }
@@ -292,6 +293,7 @@ private:
 
     // Set when locally edited
     ATProto::AppBskyFeed::Record::Post::SharedPtr mEditedPost;
+    std::optional<QString> mEditedCid;
     std::optional<QDateTime> mEditedAt;
 
     static int sNextGapId;

@@ -622,7 +622,7 @@ int PostFeedModel::addPage(Page::SharedPtr page)
         {
             // Set end of feed indication on existing row.
             mList.back().setEndOfFeed(true);
-            const auto index = createIndex(mList.size() - 1, 0);
+            const auto index = createIndex(toVisibleIndex(mList.size() - 1), 0);
             emit dataChanged(index, index, { int(Role::EndOfFeed) });
         }
     }

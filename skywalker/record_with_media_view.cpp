@@ -134,7 +134,7 @@ QList<ImageView> RecordWithMediaView::getImages() const
 
             for (const auto& item : editedGallery->mItems)
             {
-                if (!ATProto::holdsNonNull<ATProto::AppBskyEmbed::GalleryImage::SharedPtr>(item))
+                if (ATProto::holdsNonNull<ATProto::AppBskyEmbed::GalleryImage::SharedPtr>(item))
                     editedImages.push_back(std::get<ATProto::AppBskyEmbed::GalleryImage::SharedPtr>(item));
             }
 
