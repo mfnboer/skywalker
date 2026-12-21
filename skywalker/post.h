@@ -203,6 +203,9 @@ public:
     QEnums::TripleBool isThread(bool forceCheck = false) const;
     bool isThreadReply() const;
 
+    void setEditedPost(const ATProto::AppBskyFeed::Record::Post::SharedPtr& editedPost,
+                       const std::optional<QDateTime>& editedAt);
+
     void setAtmoRsvpEventRecord(ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr record) { mAtmoRsvpEventRecord = record; }
 
     QJsonObject toJson() const;
@@ -286,6 +289,10 @@ private:
 
     std::vector<bool> mEditedAltTexts;
     bool mEditedLanguage = false;
+
+    // Set when locally edited
+    ATProto::AppBskyFeed::Record::Post::SharedPtr mEditedPost;
+    std::optional<QDateTime> mEditedAt;
 
     static int sNextGapId;
 };

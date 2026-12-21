@@ -70,10 +70,16 @@ QString ImageView::getAlt() const
     if (!mHtmlAlt.isEmpty())
         return mHtmlAlt;
 
-    if (ATProto::isNullVariant(mViewImage))
+    if (ATProto::isNullVariant(mViewImage) || mOverrideAlt)
         return mAlt;
 
     return std::visit([](auto&& viewImage){ return viewImage->mAlt; }, mViewImage);
+}
+
+void ImageView::setAlt(const QString& alt)
+{
+    mAlt = alt;
+    mOverrideAlt = true;
 }
 
 const ATProto::AppBskyEmbed::AspectRatio* ImageView::getAspectRatio() const

@@ -1256,6 +1256,42 @@ void AbstractPostFeedModel::feedbackTransientChanged()
     changeData({ int(Role::PostFeedbackTransient) });
 }
 
+void AbstractPostFeedModel::editedPostChanged(const QString& cid, const QDateTime& editedAt,
+                                              const ATProto::AppBskyFeed::Record::Post::SharedPtr& editedPost)
+{
+    const int index = findPost(cid);
+
+    if (index < 0)
+    {
+        qDebug() << "Could not find edited post:" << getFeedName() << "cid:" << cid;
+        return;
+    }
+
+    auto& post = getPost(index);
+
+    if (post.isPlaceHolder())
+    {
+        qWarning() << "Post does not exist:" << getFeedName() << "cid:" << cid;
+        return;
+    }
+
+    post.setEditedPost(editedPost, editedAt);
+
+    const QList<int> roles = {
+        int(Role::PostText),
+        int(Role::PostPlainText),
+        int(Role::PostLanguages),
+        int(Role::PostIdentifiedLanguage),
+        int(Role::PostIsLanguageEdited),
+        int(Role::PostEditedDateTime),
+        int(Role::PostImages),
+        int(Role::PostVideo),
+        int(Role::PostRecordWithMedia)
+    };
+
+    emit dataChanged(createIndex(index, 0), createIndex(index, 0), roles);
+}
+
 // Easier would be to do this:
 //
 // changeData({ int(Role::PostIsThread), int(Role::PostRecord), int(Role::PostRecordWithMedia) });

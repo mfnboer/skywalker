@@ -2571,7 +2571,8 @@ SkyPage {
 
         if (editCorrectionMode && editPostData.length > 0) {
             const altTexts = postItem.videoAltText ? [postItem.videoAltText] : postItem.altTexts
-            postUtils.updatePost(editPostData[0].uri, postText, altTexts, postItem.embeddedLinks, postItem.language)
+            postUtils.updatePost(editPostData[0].uri, editPostData[0].cid,
+                                 postText, altTexts, postItem.embeddedLinks, postItem.language)
         } else if (postItem.card) {
             postUtils.post(postText,
                            postItem.card,

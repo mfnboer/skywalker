@@ -105,6 +105,12 @@ void PostLanguageCache::putPost(const Post& post)
     mRequestPostUriMap[requestId] = uri;
 }
 
+void PostLanguageCache::remove(const QString& postUri)
+{
+    mCache.remove(postUri);
+    mFetchingUris.erase(postUri);
+}
+
 PostLanguageCache::LanguageInfo* PostLanguageCache::getLanguageInfo(const QString& postUri) const
 {
     return contains(postUri) ? mCache[postUri] : nullptr;

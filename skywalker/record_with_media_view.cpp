@@ -75,6 +75,7 @@ QList<ImageView> RecordWithMediaView::getImages() const
 
     if (ATProto::holdsNonNull<ATProto::AppBskyEmbed::ImagesView::SharedPtr>(mView->mMedia))
     {
+        // Images
         const auto& imagesView = std::get<ATProto::AppBskyEmbed::ImagesView::SharedPtr>(mView->mMedia);
         QList<ImageView> images;
 
@@ -86,10 +87,28 @@ QList<ImageView> RecordWithMediaView::getImages() const
             images.append(view);
         }
 
+        // Update alt text when locally edited
+        if (mEditedRecord &&
+            ATProto::holdsNonNull<ATProto::AppBskyEmbed::Images::SharedPtr>(mEditedRecord->mMedia))
+        {
+            const auto& editedImages = std::get<ATProto::AppBskyEmbed::Images::SharedPtr>(mEditedRecord->mMedia);
+
+            if ((int)editedImages->mImages.size() == images.size())
+            {
+                for (int i = 0; i < images.size(); ++i)
+                    images[i].setAlt(editedImages->mImages[i]->mAlt);
+            }
+            else
+            {
+                qWarning() << "Edited images mismatch";
+            }
+        }
+
         return images;
     }
     else if (ATProto::holdsNonNull<ATProto::AppBskyEmbed::GalleryView::SharedPtr>(mView->mMedia))
     {
+        // Gallery images
         const auto& galleryView = std::get<ATProto::AppBskyEmbed::GalleryView::SharedPtr>(mView->mMedia);
         QList<ImageView> images;
 
@@ -103,6 +122,30 @@ QList<ImageView> RecordWithMediaView::getImages() const
                 ImageView view(*image);
                 view.setEditedAltText(hasEditedAltText(i));
                 images.push_back(view);
+            }
+        }
+
+        // Update alt text when locally edited
+        if (mEditedRecord &&
+            ATProto::holdsNonNull<ATProto::AppBskyEmbed::Gallery::SharedPtr>(mEditedRecord->mMedia))
+        {
+            const auto& editedGallery = std::get<ATProto::AppBskyEmbed::Gallery::SharedPtr>(mEditedRecord->mMedia);
+            ATProto::AppBskyEmbed::GalleryImage::List editedImages;
+
+            for (const auto& item : editedGallery->mItems)
+            {
+                if (!ATProto::holdsNonNull<ATProto::AppBskyEmbed::GalleryImage::SharedPtr>(item))
+                    editedImages.push_back(std::get<ATProto::AppBskyEmbed::GalleryImage::SharedPtr>(item));
+            }
+
+            if ((int)editedImages.size() == images.size())
+            {
+                for (int i = 0; i < images.size(); ++i)
+                    images[i].setAlt(editedImages[i]->mAlt);
+            }
+            else
+            {
+                qWarning() << "Edited gallery images mismatch";
             }
         }
 
@@ -145,6 +188,15 @@ VideoView::Ptr RecordWithMediaView::getVideoView() const
     const auto& video = std::get<ATProto::AppBskyEmbed::VideoView::SharedPtr>(mView->mMedia);
     auto view = std::make_unique<VideoView>(video);
     view->setEditedAltText(hasEditedAltText(0));
+
+    // Update alt text when locally edited
+    if (mEditedRecord &&
+        ATProto::holdsNonNull<ATProto::AppBskyEmbed::Video::SharedPtr>(mEditedRecord->mMedia))
+    {
+        auto video = std::get<ATProto::AppBskyEmbed::Video::SharedPtr>(mEditedRecord->mMedia);
+        view->setAlt(video->mAlt.value_or(""));
+    }
+
     return view;
 }
 

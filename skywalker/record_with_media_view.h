@@ -42,6 +42,7 @@ public:
     void setVideo(const VideoView& video) { mVideo = video; }
     void setExternal(const ExternalView& external) { mExternal = external; }
     void setEditedAltTexts(const std::vector<bool>& editedAltTexts) { mEditedAltTexts = editedAltTexts; }
+    void setEditedRecord(const ATProto::AppBskyEmbed::RecordWithMedia::SharedPtr& record) { mEditedRecord = record; }
 
 private:
     bool hasEditedAltText(int index) const;
@@ -52,6 +53,9 @@ private:
     VideoView mVideo;
     ExternalView mExternal;
     std::vector<bool> mEditedAltTexts;
+
+    // Set when locally edited
+    ATProto::AppBskyEmbed::RecordWithMedia::SharedPtr mEditedRecord;
 
     // Only set for external having an atmo.rsvp link
     ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr mAtmoRsvpEventRecord;

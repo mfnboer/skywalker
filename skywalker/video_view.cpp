@@ -12,5 +12,21 @@ QString VideoView::getThumbUrl() const
     return provider->createImageUrl(thumbUrl);
 }
 
+QString VideoView::getAlt() const
+{
+    if (!mHtmlAlt.isEmpty())
+        return mHtmlAlt;
+
+    if (!mVideoView || !mVideoView->mAlt || mOverrideAlt)
+        return mAlt;
+
+    return mVideoView->mAlt.value_or("");
+}
+
+void VideoView::setAlt(const QString& alt)
+{
+    mAlt = alt;
+    mOverrideAlt = true;
+}
 
 }

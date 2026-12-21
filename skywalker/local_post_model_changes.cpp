@@ -168,6 +168,12 @@ void LocalPostModelChanges::updateFeedbackTransient(const QString& cid, QEnums::
     feedbackTransientChanged();
 }
 
+void LocalPostModelChanges::updateEditedPost(const QString& cid, const QDateTime& editedAt,
+                                             const ATProto::AppBskyFeed::Record::Post::SharedPtr& editedPost)
+{
+    editedPostChanged(cid, editedAt, editedPost);
+}
+
 bool LocalPostModelChanges::updateDetachedRecord(const QString& cid, const QString& postUri)
 {
     if (postUri.isEmpty())

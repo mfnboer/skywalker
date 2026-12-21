@@ -251,10 +251,11 @@ void PostUtils::post(const QString& text, const PostAttachment& attachment,
         });
 }
 
-void PostUtils::updatePost(const QString& uri, const QString& text, const QStringList& altTexts,
+void PostUtils::updatePost(const QString& uri, const QString& cid,
+                           const QString& text, const QStringList& altTexts,
                            const NamedLink::List& embeddedLinks, const QString& language)
 {
-    qDebug() << "Updating post:" << uri;
+    qDebug() << "Updating post:" << uri << cid;
 
     if (!postMaster())
         return;
@@ -263,9 +264,9 @@ void PostUtils::updatePost(const QString& uri, const QString& text, const QStrin
 
     const auto embeddedFacets = NamedLink::toFacetList(embeddedLinks);
     bool updating = postMaster()->createPostUpdate(uri, text, language, embeddedFacets,
-        [this, presence=getPresence(), uri, altTexts](auto post){
+        [this, presence=getPresence(), uri, cid, altTexts](auto post){
             if (presence)
-                continueUpdatePost(uri, post, altTexts);
+                continueUpdatePost(uri, cid, post, altTexts);
         },
         [this, presence=getPresence(), uri](const QString& error, const QString& msg){
             if (!presence)
@@ -282,7 +283,8 @@ void PostUtils::updatePost(const QString& uri, const QString& text, const QStrin
     }
 }
 
-void PostUtils::continueUpdatePost(const QString& uri, ATProto::AppBskyFeed::Record::Post::SharedPtr post,
+void PostUtils::continueUpdatePost(const QString& uri, const QString& cid,
+                                   ATProto::AppBskyFeed::Record::Post::SharedPtr post,
                                    const QStringList& altTexts)
 {
     if (!altTexts.empty())
@@ -299,9 +301,17 @@ void PostUtils::continueUpdatePost(const QString& uri, ATProto::AppBskyFeed::Rec
     }
 
     bool updating = postMaster()->updatePost(uri, *post,
-        [this, presence=getPresence()](const QString& uri, const QString& cid){
-            if (presence)
-                emit postUpdateOk(uri, cid);
+        [this, presence=getPresence(), cid, post](const QString& uri, const QString& newCid){
+            if (!presence)
+                return;
+
+            const QDateTime now = QDateTime::currentDateTimeUtc();
+            mSkywalker->makeLocalModelChange(
+                [cid, now, post](LocalPostModelChanges* model){
+                    model->updateEditedPost(cid, now, post);
+                });
+
+            emit postUpdateOk(uri, newCid);
         },
         [this, presence=getPresence(), uri](const QString& error, const QString& msg){
             if (!presence)

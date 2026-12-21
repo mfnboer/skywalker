@@ -50,7 +50,7 @@ public:
     const ATProto::AppBskyEmbed::AspectRatio* getAspectRatio() const { return mVideoView ? mVideoView->mAspectRatio.get() : nullptr; }
     int getWidth() const { auto* r = getAspectRatio(); return r ? r->mWidth : 0;  }
     int getHeight() const { auto* r = getAspectRatio(); return r ? r->mHeight : 0;  }
-    QString getAlt() const { return !mHtmlAlt.isEmpty() ? mHtmlAlt : (mVideoView && mVideoView->mAlt ? *mVideoView->mAlt : mAlt); }
+    QString getAlt() const;
 
     QEnums::VideoPresentation getPresentation() const
     {
@@ -82,6 +82,7 @@ public:
 
     Q_INVOKABLE bool hasEditedAltText() const { return mEditedAltText; }
     void setEditedAltText(bool edited) { mEditedAltText = edited; }
+    void setAlt(const QString& alt);
 
     const ATProto::AppBskyEmbed::VideoView::SharedPtr& getATProtoView() const { return mVideoView; }
 
@@ -92,6 +93,7 @@ private:
     QString mAlt;
     QString mHtmlAlt;
     bool mEditedAltText = false;
+    bool mOverrideAlt = false;
 
     // Only for draft posts
     int mStartMs = 0;

@@ -47,6 +47,8 @@ public:
     void setEditedAltText(bool edited) { mEditedAltText = edited; }
     Q_INVOKABLE bool hasEditedAltText() const { return mEditedAltText; }
 
+    void setAlt(const QString& alt);
+
 private:
     std::variant<ATProto::AppBskyEmbed::ImagesViewImage::SharedPtr,
                  ATProto::AppBskyEmbed::GalleryViewImage::SharedPtr> mViewImage;
@@ -57,6 +59,7 @@ private:
     int mWidth = 0;
     int mHeight = 0;
     bool mEditedAltText = false;
+    bool mOverrideAlt = false;
 
     // Only for draft posts
     QString mMemeTopText;

@@ -25,6 +25,7 @@ public:
     void put(const QString& postUri, const QString& languageCode);
     void addTranslation(const QString& postUri, const QString& text, const QString& toLanguageCode);
     void putPost(const Post& post);
+    void remove(const QString& postUri);
     LanguageInfo* getLanguageInfo(const QString& postUri) const;
     bool contains(const QString& postUri) const;
 

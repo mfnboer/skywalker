@@ -193,6 +193,9 @@ QString Post::getText() const
     if (!mPost)
         return NO_STRING;
 
+    if (mEditedPost)
+        return mEditedPost->mText;
+
     if (ATProto::holdsNonNull<ATProto::AppBskyFeed::Record::Post::SharedPtr>(mPost->mRecord))
     {
         const auto& record = std::get<ATProto::AppBskyFeed::Record::Post::SharedPtr>(mPost->mRecord);
@@ -216,6 +219,14 @@ QString Post::getFormattedText(const std::set<QString>& emphasizeHashtags, const
 
     if (!mPost)
         return NO_STRING;
+
+    if (mEditedPost)
+    {
+        return ATProto::RichTextMaster::getFormattedPostText(
+            *mEditedPost,
+            linkColor.isEmpty() ? UserSettings::getCurrentLinkColor() : linkColor,
+            emphasizeHashtags);
+    }
 
     if (ATProto::holdsNonNull<ATProto::AppBskyFeed::Record::Post::SharedPtr>(mPost->mRecord))
     {
@@ -321,6 +332,9 @@ QDateTime Post::getEditedAt() const
 {
     if (!mPost)
         return {};
+
+    if (mEditedAt)
+        return *mEditedAt;
 
     return mPost->mEditedAt.value_or(QDateTime{});
 }
@@ -644,6 +658,7 @@ QList<ImageView> Post::getImages() const
     
     if (ATProto::holdsNonNull<ATProto::AppBskyEmbed::ImagesView::SharedPtr>(*mPost->mEmbed))
     {
+        // Images
         const auto& imagesView = std::get<ATProto::AppBskyEmbed::ImagesView::SharedPtr>(*mPost->mEmbed);
         QList<ImageView> images;
 
@@ -655,10 +670,28 @@ QList<ImageView> Post::getImages() const
             images.push_back(view);
         }
 
+        // Update alt text when locally edited
+        if (mEditedPost && mEditedPost->mEmbed &&
+            ATProto::holdsNonNull<ATProto::AppBskyEmbed::Images::SharedPtr>(*mEditedPost->mEmbed))
+        {
+            const auto& editedImages = std::get<ATProto::AppBskyEmbed::Images::SharedPtr>(*mEditedPost->mEmbed);
+
+            if ((int)editedImages->mImages.size() == images.size())
+            {
+                for (int i = 0; i < images.size(); ++i)
+                    images[i].setAlt(editedImages->mImages[i]->mAlt);
+            }
+            else
+            {
+                qWarning() << "Edited images mismatch";
+            }
+        }
+
         return images;
     }
     else if (ATProto::holdsNonNull<ATProto::AppBskyEmbed::GalleryView::SharedPtr>(*mPost->mEmbed))
     {
+        // Gallery images
         const auto& galleryView = std::get<ATProto::AppBskyEmbed::GalleryView::SharedPtr>(*mPost->mEmbed);
         QList<ImageView> images;
 
@@ -672,6 +705,30 @@ QList<ImageView> Post::getImages() const
                 ImageView view(*image);
                 view.setEditedAltText(hasEditedAltText(i));
                 images.push_back(view);
+            }
+        }
+
+        // Update alt text when locally edited
+        if (mEditedPost && mEditedPost->mEmbed &&
+            ATProto::holdsNonNull<ATProto::AppBskyEmbed::Gallery::SharedPtr>(*mEditedPost->mEmbed))
+        {
+            const auto& editedGallery = std::get<ATProto::AppBskyEmbed::Gallery::SharedPtr>(*mEditedPost->mEmbed);
+            ATProto::AppBskyEmbed::GalleryImage::List editedImages;
+
+            for (const auto& item : editedGallery->mItems)
+            {
+                if (!ATProto::holdsNonNull<ATProto::AppBskyEmbed::GalleryImage::SharedPtr>(item))
+                    editedImages.push_back(std::get<ATProto::AppBskyEmbed::GalleryImage::SharedPtr>(item));
+            }
+
+            if ((int)editedImages.size() == images.size())
+            {
+                for (int i = 0; i < images.size(); ++i)
+                    images[i].setAlt(editedImages[i]->mAlt);
+            }
+            else
+            {
+                qWarning() << "Edited gallery images mismatch";
             }
         }
 
@@ -760,6 +817,15 @@ VideoView::Ptr Post::getVideoView() const
     const auto& video = std::get<ATProto::AppBskyEmbed::VideoView::SharedPtr>(*mPost->mEmbed);
     auto view = std::make_unique<VideoView>(video);
     view->setEditedAltText(hasEditedAltText(0));
+
+    // Update alt text when locally edited
+    if (mEditedPost && mEditedPost->mEmbed &&
+        ATProto::holdsNonNull<ATProto::AppBskyEmbed::Video::SharedPtr>(*mEditedPost->mEmbed))
+    {
+        auto video = std::get<ATProto::AppBskyEmbed::Video::SharedPtr>(*mEditedPost->mEmbed);
+        view->setAlt(video->mAlt.value_or(""));
+    }
+
     return view;
 }
 
@@ -867,6 +933,14 @@ RecordWithMediaView::Ptr Post::getRecordWithMediaView() const
     const QString tileUri = tileRef ? tileRef->mUri : "";
     auto recordWithMediaView = std::make_unique<RecordWithMediaView>(recordView, mAtmoRsvpEventRecord, tileUri);
     recordWithMediaView->setEditedAltTexts(mEditedAltTexts);
+
+    if (mEditedPost && mEditedPost->mEmbed &&
+        ATProto::holdsNonNull<ATProto::AppBskyEmbed::RecordWithMedia::SharedPtr>(*mEditedPost->mEmbed))
+    {
+        auto editedRecord = std::get<ATProto::AppBskyEmbed::RecordWithMedia::SharedPtr>(*mEditedPost->mEmbed);
+        recordWithMediaView->setEditedRecord(editedRecord);
+    }
+
     return recordWithMediaView;
 }
 
@@ -1139,10 +1213,17 @@ const LanguageList& Post::getLanguages() const
     if (!mPost)
         return mLanguages;
 
-    if (!ATProto::holdsNonNull<ATProto::AppBskyFeed::Record::Post::SharedPtr>(mPost->mRecord))
+    ATProto::AppBskyFeed::Record::Post::SharedPtr record;
+
+    if (mEditedPost)
+        record = mEditedPost;
+    else if (ATProto::holdsNonNull<ATProto::AppBskyFeed::Record::Post::SharedPtr>(mPost->mRecord))
+        record = std::get<ATProto::AppBskyFeed::Record::Post::SharedPtr>(mPost->mRecord);
+    else
         return mLanguages;
 
-    const auto& record = std::get<ATProto::AppBskyFeed::Record::Post::SharedPtr>(mPost->mRecord);
+    Q_ASSERT(record);
+
     const_cast<Post*>(this)->mLanguages = LanguageUtils::getLanguages(record->mLanguages);
     return mLanguages;
 }
@@ -1354,6 +1435,19 @@ bool Post::isThreadReply() const
     // NOTE: this is not fool proof as there could be replies from other authors
     // between the root and the parent of this post.
     return isReply() && did == getReplyToAuthorDid() && did == getReplyRootAuthorDid();
+}
+
+void Post::setEditedPost(const ATProto::AppBskyFeed::Record::Post::SharedPtr& editedPost,
+                         const std::optional<QDateTime>& editedAt)
+{
+    qDebug() << "Set edited:" << editedAt << "text:" << editedPost->mText << "old:" << getText();
+    mEditedAt = editedAt;
+    mEditedPost = editedPost;
+
+    // Will be recomputed when languages are retrieved
+    mLanguages = {};
+    auto& cache = PostLanguageCache::instance();
+    cache.remove(getUri());
 }
 
 QJsonObject Post::toJson() const
