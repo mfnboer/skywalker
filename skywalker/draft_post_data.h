@@ -24,6 +24,7 @@ class DraftPostData : public QObject
     Q_PROPERTY(QList<ImageView> images READ images WRITE setImages NOTIFY imagesChanged FINAL)
     Q_PROPERTY(VideoView video READ video WRITE setVideo NOTIFY videoChanged FINAL)
     Q_PROPERTY(QDateTime indexedAt READ indexedAt WRITE setIndexedAt NOTIFY indexedAtChanged FINAL)
+    Q_PROPERTY(QDateTime editedAt READ editedAt WRITE setEditedAt NOTIFY editedAtChanged FINAL)
     Q_PROPERTY(QString replyToUri READ replyToUri WRITE setReplyToUri NOTIFY replyToUriChanged FINAL)
     Q_PROPERTY(QString replyToCid READ replyToCid WRITE setReplyToCid NOTIFY replyToCidChanged FINAL)
     Q_PROPERTY(QString replyRootUri READ replyRootUri WRITE setReplyRootUri NOTIFY replyRootUriChanged FINAL)
@@ -75,6 +76,8 @@ public:
     void setVideo(const VideoView& video);
     QDateTime indexedAt() const;
     void setIndexedAt(const QDateTime &newIndexedAt);
+    QDateTime editedAt() const;
+    void setEditedAt(const QDateTime& newEditedAt);
     QString replyToUri() const;
     void setReplyToUri(const QString &newReplyToUri);
     QString replyToCid() const;
@@ -141,6 +144,7 @@ signals:
     void imagesChanged();
     void videoChanged();
     void indexedAtChanged();
+    void editedAtChanged();
     void replyToUriChanged();
     void replyToCidChanged();
     void replyRootUriChanged();
@@ -179,6 +183,7 @@ private:
     QList<ImageView> mImages;
     VideoView mVideo;
     QDateTime mIndexedAt;
+    QDateTime mEditedAt;
     QString mReplyToUri;
     QString mReplyToCid;
     QString mReplyRootUri;
@@ -307,6 +312,19 @@ inline void DraftPostData::setIndexedAt(const QDateTime &newIndexedAt)
         return;
     mIndexedAt = newIndexedAt;
     emit indexedAtChanged();
+}
+
+inline QDateTime DraftPostData::editedAt() const
+{
+    return mEditedAt;
+}
+
+inline void DraftPostData::setEditedAt(const QDateTime& newEditedAt)
+{
+    if (mEditedAt == newEditedAt)
+        return;
+    mEditedAt = newEditedAt;
+    emit editedAtChanged();
 }
 
 inline QString DraftPostData::replyToUri() const

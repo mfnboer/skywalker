@@ -28,6 +28,8 @@ Item {
     required property bool isThread
     required property bool isQuotePost
     required property double indexedSecondsAgo
+    required property date indexedDateTime
+    required property date editedDateTime
     property UserSettings userSettings: skywalker.getUserSettings()
     property int feedback: QEnums.FEEDBACK_NONE
     property int feedbackTransient: QEnums.FEEDBACK_NONE
@@ -38,6 +40,11 @@ Item {
     property var recordWithMedia: null // record_with_media_view
     property bool feedAcceptsInteractions: false
     property bool limitedStats: false
+
+    property bool canCorrectionEdit:
+        (new Date() - indexedDateTime) < root.getPostUtils().CORRECTION_EDIT_INTERVAL_MS &&
+        !TimeUtils.isValidDateTime(editedDateTime)
+
     property string color: guiSettings.statsColor
     property int topPadding: 0
 
@@ -285,6 +292,23 @@ Item {
                     popup: moreMenu
                     visible: authorIsUser && !isUnrolledThread && root.isActiveUser(skywalker.getUserDid())
                     onClicked: editPost()
+
+                    Loader {
+                        active: canCorrectionEdit
+                        anchors.right: parent.right
+                        anchors.rightMargin: 10
+                        anchors.verticalCenter: parent.verticalCenter
+
+                        sourceComponent: DurationCountDown {
+                            endTime: {
+                                let till = new Date()
+                                till.setTime(indexedDateTime.getTime() + root.getPostUtils().CORRECTION_EDIT_INTERVAL_MS)
+                                return till
+                            }
+
+                            onExpired: canCorrectionEdit = false
+                        }
+                    }
                 }
                 SkyMenuButton {
                     text: qsTr("Delete")

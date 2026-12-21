@@ -251,6 +251,73 @@ void PostUtils::post(const QString& text, const PostAttachment& attachment,
         });
 }
 
+void PostUtils::updatePost(const QString& uri, const QString& text, const QStringList& altTexts,
+                           const NamedLink::List& embeddedLinks, const QString& language)
+{
+    qDebug() << "Updating post:" << uri;
+
+    if (!postMaster())
+        return;
+
+    emit postProgress(tr("Updating post"));
+
+    const auto embeddedFacets = NamedLink::toFacetList(embeddedLinks);
+    bool updating = postMaster()->createPostUpdate(uri, text, language, embeddedFacets,
+        [this, presence=getPresence(), uri, altTexts](auto post){
+            if (presence)
+                continueUpdatePost(uri, post, altTexts);
+        },
+        [this, presence=getPresence(), uri](const QString& error, const QString& msg){
+            if (!presence)
+                return;
+
+            qWarning() << "Failed to get post record:" << uri << error << " - " << msg;
+            emit postFailed(tr("Failed to update post") + ": " + msg);
+        });
+
+    if (!updating)
+    {
+        qWarning() << "Updating post failed:" << uri;
+        emit postFailed(tr("Failed to update post"));
+    }
+}
+
+void PostUtils::continueUpdatePost(const QString& uri, ATProto::AppBskyFeed::Record::Post::SharedPtr post,
+                                   const QStringList& altTexts)
+{
+    if (!altTexts.empty())
+    {
+        if (!postMaster()->updateImageAltTexts(*post, altTexts))
+        {
+            if (altTexts.size() > 1 || !postMaster()->updateVideoAltText(*post, altTexts.first()))
+            {
+                qWarning() << "Failed to update alt texts:" << uri;
+                emit postFailed(tr("Failed to update alt texts"));
+                return;
+            }
+        }
+    }
+
+    bool updating = postMaster()->updatePost(uri, *post,
+        [this, presence=getPresence()](const QString& uri, const QString& cid){
+            if (presence)
+                emit postOk(uri, cid);
+        },
+        [this, presence=getPresence(), uri](const QString& error, const QString& msg){
+            if (!presence)
+                return;
+
+            qWarning() << "Failed to update post:" << uri << error << " - " << msg;
+            emit postFailed(tr("Failed to update post") + ": " + msg);
+        });
+
+    if (!updating)
+    {
+        qWarning() << "Updating post failed:" << uri;
+        emit postFailed(tr("Failed to update post"));
+    }
+}
+
 void PostUtils::post(const QString& text, const QStringList& imageFileNames, const QStringList& altTexts,
                      const QString& replyToUri, const QString& replyToCid,
                      const QString& replyRootUri, const QString& replyRootCid,

@@ -105,6 +105,7 @@ Rectangle {
     property bool showBlockDetails: false
     property bool origFollowingAuthor: false
     property bool showEditedIndication: true
+    property bool showLanguageLabels: false
     readonly property bool postBlockedByUser: postBlocked && postBlockedAuthor.viewer.valid && !postBlockedAuthor.viewer.blockedBy &&
                                                (postBlockedAuthor.viewer.blocking || !postBlockedAuthor.viewer.blockingByList.isNull())
     readonly property bool noPostRendering: postNotFound || postNotSupported || postLocallyDeleted || postBlocked || postBlockedByUser || postHiddenPosts || postFoldedType === QEnums.FOLDED_POST_FIRST
@@ -685,6 +686,7 @@ Rectangle {
                     swipeMode: postEntry.swipeMode
                     showRecord: postEntry.showRecord
                     showTranslateOption: !postEntry.unrollThread || postEntry.isLastPost
+                    showLanguageLabels: postEntry.showLanguageLabels
                     moving: postEntry.ListView.view.fastMoving
                     hidden: postEntry.hidden
 
@@ -801,6 +803,8 @@ Rectangle {
                         recordWithMedia: postRecordWithMedia
                         feedAcceptsInteractions: postEntry.feedAcceptsInteractions
                         indexedSecondsAgo: postIndexedSecondsAgo
+                        indexedDateTime: postIndexedDateTime
+                        editedDateTime: postEditedDateTime
 
                         onReply: {
                             const lang = postLanguages.length > 0 ? postLanguages[0].shortCode : ""

@@ -53,6 +53,7 @@ Item {
     readonly property string accentColor: userSettings ? userSettings.accentColor : (isLightMode ? "blue" : "#58a6ff")
     readonly property string activeBorderColor: isLightMode ? "#006600" : "#009900"
     readonly property string activeColor: isLightMode ? "#009900" : "#006600"
+    readonly property string alertColor: "red"
     readonly property string avatarDefaultColor: accentColor
     property string backgroundColor: userSettings ? userSettings.backgroundColor : Material.background
     readonly property string badgeBorderColor: backgroundColor
@@ -217,7 +218,7 @@ Item {
         return Math.round(duration) + qsTr("yr", "years")
     }
 
-    function videoDurationToString(durationMs) {
+    function durationMsToString(durationMs) {
         const minutes = Math.floor(durationMs / 60000)
         const seconds = String(Math.ceil((durationMs - minutes * 60000) / 1000)).padStart(2, '0')
         return `${minutes}:${seconds}`

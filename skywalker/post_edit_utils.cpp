@@ -6,7 +6,6 @@
 #include "draft_posts.h"
 #include "file_utils.h"
 #include "gif_utils.h"
-#include "post_thread_model.h"
 #include "shared_image_provider.h"
 #include "skywalker.h"
 #include "temp_file_holder.h"
@@ -165,22 +164,12 @@ void PostEditUtils::saveState(int postThreadModelId, const Post& post)
     mEntryPost = post;
 }
 
-bool PostEditUtils::checkPostStats(int postThreadModelId)
+void PostEditUtils::getStats(const PostThreadModel* model, int& reply, int& repost, int& quote, int& like) const
 {
-    auto* model = mSkywalker->getPostThreadModel(postThreadModelId);
-
-    if (!model)
-    {
-        qWarning() << "Model not found:" << postThreadModelId;
-
-        // The post edit procedure will property fail later.
-        return true;
-    }
-
-    int reply = 0;
-    int repost = 0;
-    int quote = 0;
-    int like = 0;
+    reply = 0;
+    repost = 0;
+    quote = 0;
+    like = 0;
 
     for (int i = 0; i < model->rowCount(); ++i)
     {
@@ -204,6 +193,28 @@ bool PostEditUtils::checkPostStats(int postThreadModelId)
     }
 
     qDebug() << "Stats reply:" << reply << "repost:" << repost << "quote:" << quote << "like:" << like;
+}
+
+bool PostEditUtils::checkPostStats(int postThreadModelId)
+{
+    auto* model = mSkywalker->getPostThreadModel(postThreadModelId);
+
+    if (!model || model->rowCount() == 0)
+    {
+        qWarning() << "Model not found:" << postThreadModelId;
+
+        // The post edit procedure will probably fail later.
+        return true;
+    }
+
+    if (model->getPost(0).canCorrectEdit())
+        return true;
+
+    int reply = 0;
+    int repost = 0;
+    int quote = 0;
+    int like = 0;
+    getStats(model, reply, repost, quote, like);
 
     if (reply + repost + quote + like == 0)
         return true;
@@ -236,8 +247,15 @@ void PostEditUtils::getEditPostData(int postThreadModelId, const QList<DraftPost
     if (postData.size() >= model->rowCount())
     {
         qDebug() << "Got all posts for editing, modelId:" << postThreadModelId;
+
+        int reply = 0;
+        int repost = 0;
+        int quote = 0;
+        int like = 0;
+        getStats(model, reply, repost, quote, like);
+
         mSkywalker->removePostThreadModel(postThreadModelId);
-        emit editPostDataOk(postData);
+        emit editPostDataOk(postData, reply, repost, quote, like);
         return;
     }
 
@@ -258,6 +276,7 @@ void PostEditUtils::getEditPostDataContinue(int postThreadModelId, const Post& p
     auto* data = new DraftPostData(this);
     data->setUri(post.getUri());
     data->setCid(post.getCid());
+    data->setEditedAt(post.getEditedAt());
     DraftPosts::setDraftPost(data, post);
     setGif(data, post);
     removePostThreadCounter(data);

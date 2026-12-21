@@ -102,7 +102,7 @@ SkyPage {
             backgroundColor: "black"
             backgroundOpacity: 0.6
             color: "white"
-            text: guiSettings.videoDurationToString(durationControl.duration)
+            text: guiSettings.durationMsToString(durationControl.duration)
         }
 
         SvgButton {
@@ -149,14 +149,14 @@ SkyPage {
             x: durationControl.first.handle.x - 5
             y: 0
             font.pointSize: guiSettings.scaledFont(6/8)
-            text: guiSettings.videoDurationToString(durationControl.first.value)
+            text: guiSettings.durationMsToString(durationControl.first.value)
         }
 
         AccessibleText {
             x: durationControl.second.handle.x - 5
             y: 0
             font.pointSize: guiSettings.scaledFont(6/8)
-            text: guiSettings.videoDurationToString(durationControl.second.value)
+            text: guiSettings.durationMsToString(durationControl.second.value)
         }
 
         Rectangle {

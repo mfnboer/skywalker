@@ -446,6 +446,8 @@ Rectangle {
                         record: notificationPostRecord
                         recordWithMedia: notificationPostRecordWithMedia
                         indexedSecondsAgo: notificationSecondsAgo
+                        indexedDateTime: notificationPostTimestamp
+                        editedDateTime: notificationPostEditedTimestamp
 
                         function replyToNotification(postByDid = "") {
                             const lang = notificationPostLanguages.length > 0 ?

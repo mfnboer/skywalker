@@ -30,17 +30,21 @@ SkyListView {
     headerPositioning: ListView.OverlayHeader
 
     delegate: PostFeedViewDelegate {
+        required property bool postIsLanguageEdited
+
         width: postFeedView.width
         extraHeaderHeight: versionHeader.height
         showEditedIndication: false
+        showLanguageLabels: model.hasPostWithEditedLanguage()
 
         Column {
             id: versionHeader
             width: parent.width
+            leftPadding: 10
+            rightPadding: 10
 
             AccessibleText {
                 width: parent.width
-                leftPadding: 10
                 topPadding: 10
                 font.bold: true
                 text: index < count - 1 ? qsTr("Edited post") : qsTr("Original post")
@@ -49,10 +53,13 @@ SkyListView {
                 readonly property date postDate: index < count - 1 ? postEditedDateTime : postIndexedDateTime
 
                 width: parent.width
-                leftPadding: 10
                 color: Material.color(Material.Grey)
                 font.pointSize: guiSettings.scaledFont(7/8)
                 text: postDate.toLocaleString(Qt.locale(), Locale.ShortFormat)
+            }
+            SkyLabel {
+                text: qsTr("Language changed")
+                visible: postIsLanguageEdited
             }
         }
     }

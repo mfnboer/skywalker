@@ -27,10 +27,12 @@ class PostUtils : public WrappedSkywalker, public Presence
 {
     Q_OBJECT
     Q_PROPERTY(int MAX_POST_GRAPHEMES MEMBER MAX_POST_GRAPHEMES CONSTANT)
+    Q_PROPERTY(int CORRECTION_EDIT_INTERVAL_MS MEMBER CORRECTION_EDIT_INTERVAL_MS CONSTANT)
     QML_ELEMENT
 
 public:
     static constexpr int MAX_POST_GRAPHEMES = ATProto::AppBskyFeed::Record::Post::MAX_TEXT_GRAPHEMES;
+    static constexpr int CORRECTION_EDIT_INTERVAL_MS = 5 * 60000;
 
     explicit PostUtils(QObject* parent = nullptr);
 
@@ -43,6 +45,8 @@ public:
     Q_INVOKABLE void checkPostExists(const QString& uri, const QString& cid);
     Q_INVOKABLE void canQuotePost(const QString& uri);
 
+    Q_INVOKABLE void updatePost(const QString& uri, const QString& text, const QStringList& altTexts,
+                                const NamedLink::List& embeddedLinks, const QString& language);
     Q_INVOKABLE void post(const QString& text, const QStringList& imageFileNames, const QStringList& altTexts,
                           const QString& replyToUri, const QString& replyToCid,
                           const QString& replyRootUri, const QString& replyRootCid,
@@ -115,6 +119,7 @@ signals:
     void canQuotePostFailed(QString uri, QString error);
     void postOk(QString uri, QString cid);
     void postFailed(QString error);
+    void postProgress(QString msg);
     void threadgateOk();
     void threadgateFailed(QString error);
     void undoThreadgateOk();
@@ -125,7 +130,6 @@ signals:
     void undoPostgateFailed(QString error);
     void detachQuoteOk(bool detached);
     void detachQuoteFailed(QString error);
-    void postProgress(QString msg);
     void repostOk();
     void repostFailed(QString error);
     void repostProgress(QString msg);
@@ -165,6 +169,8 @@ private:
               const QStringList& labels, const QString& language,
               const PostFeedContext& postFeedContext);
 
+    void continueUpdatePost(const QString& uri, ATProto::AppBskyFeed::Record::Post::SharedPtr post,
+                            const QStringList& altTexts);
     void continuePost(const PostAttachment& attachment, ATProto::AppBskyFeed::Record::Post::SharedPtr post,
                       const QString& quoteUri, const QString& quoteCid, const QStringList& labels,
                       const PostFeedContext& postFeeedContext);

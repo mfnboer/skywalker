@@ -275,6 +275,8 @@ Item {
                 isThread: postIsThread || postIsThreadReply
                 isQuotePost: Boolean(postRecord) || Boolean(postRecordWithMedia)
                 indexedSecondsAgo: postIndexedSecondsAgo
+                indexedDateTime: postIndexedDateTime
+                editedDateTime: postEditedDateTime
                 showViewThread: true
                 showFollowOption: false
                 record: postRecord

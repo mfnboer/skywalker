@@ -103,8 +103,46 @@ static bool markEditedAltTextRecordVideo(Post& editedPost, const Post& origPost)
     return true;
 }
 
+void PostEditHistory::markEditedAltText(Post& editedPost, const Post& origPost)
+{
+    if (markEditedAltTextImages(editedPost, origPost))
+        return;
+
+    if (markEditedAltTextRecordImages(editedPost, origPost))
+        return;
+
+    if (markEditedAltTextVideo(editedPost, origPost))
+        return;
+
+    markEditedAltTextRecordVideo(editedPost, origPost);
+}
+
+void PostEditHistory::markChangedLanguage(Post& editedPost, const Post& origPost)
+{
+    const auto& editedLanguages = editedPost.getLanguages();
+    const auto& origLanguages = origPost.getLanguages();
+
+    if (editedLanguages.size() != origLanguages.size())
+    {
+        editedPost.setEditedLanguage(true);
+        return;
+    }
+
+    for (int i = 0; i < editedLanguages.size(); ++i)
+    {
+        const auto& editedLang = editedLanguages[i];
+        const auto& origLang = origLanguages[i];
+
+        if (editedLang.compare(origLang) != Language::Match::CODE)
+        {
+            editedPost.setEditedLanguage(true);
+            return;
+        }
+    }
+}
+
 // NOTE: this only works for a post versions model
-void PostEditHistory::markEditedAltTexts()
+void PostEditHistory::markEditedElements()
 {
     qDebug() << "Mark edited alt texts";
     const int postCount = mPostFeedModel.rowCount();
@@ -120,18 +158,8 @@ void PostEditHistory::markEditedAltTexts()
     {
         auto& editedPost = mPostFeedModel.getPost(i);
         const auto& origPost = mPostFeedModel.getPost(i + 1);
-
-        if (markEditedAltTextImages(editedPost, origPost))
-            continue;
-
-        if (markEditedAltTextRecordImages(editedPost, origPost))
-            continue;
-
-        if (markEditedAltTextVideo(editedPost, origPost))
-            continue;
-
-        if (markEditedAltTextRecordVideo(editedPost, origPost))
-            continue;
+        markEditedAltText(editedPost, origPost);
+        markChangedLanguage(editedPost, origPost);
     }
 }
 

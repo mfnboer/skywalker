@@ -48,6 +48,7 @@ Column {
     property bool swipeMode: false
     property bool showRecord: true
     property bool showTranslateOption: true
+    property bool showLanguageLabels: false
     property bool moving: false
     property bool hidden: false
     readonly property bool showThreadCounter: postThreadPostCount > 0 && postThreadPostIndex > 0 && !UnicodeFonts.hasThreadCount(postPlainText)
@@ -517,7 +518,7 @@ Column {
     }
 
     function mustShowLanguages() {
-        return userSettings.getShowLanguageTags()
+        return showLanguageLabels || userSettings.getShowLanguageTags()
     }
 
     onBodyBackgroundColorChanged: {

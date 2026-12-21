@@ -68,6 +68,7 @@ public:
         PostTextMetaInfo,
         PostLanguages,
         PostIdentifiedLanguage,
+        PostIsLanguageEdited,
         PostIndexedDateTime,
         PostIndexedSecondsAgo,
         PostEditedDateTime,
@@ -231,6 +232,8 @@ public:
 
     Q_INVOKABLE void addEndOfFeedPlaceHolder();
     Q_INVOKABLE void removeEndOfFeedPlaceHolder();
+
+    Q_INVOKABLE bool hasPostWithEditedLanguage() const;
 
 signals:
     void reverseFeedChanged();

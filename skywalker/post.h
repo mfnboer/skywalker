@@ -82,6 +82,7 @@ public:
     QDateTime getIndexedAt() const;
     void setOverrideIndexedAt(QDateTime dateTime) { mOverrideIndexedAt = dateTime; }
     QDateTime getEditedAt() const;
+    bool canCorrectEdit() const;
     bool isRepost() const;
     std::optional<BasicProfile> getRepostedBy() const;
     QString getReasonRepostUri() const;
@@ -178,6 +179,9 @@ public:
     const Language* getFirstLanguage() const;
     bool hasLanguage() const;
     QString identifyLanguage(bool autoIdentify) const;
+
+    bool isLanguageEdited() const { return mEditedLanguage; }
+    void setEditedLanguage(bool edited) { mEditedLanguage = edited; }
 
     QStringList getMentionDids() const;
     std::vector<QString> getHashtags() const override;
@@ -281,6 +285,7 @@ private:
     ATProto::RsvpAtmo::EventGetRecordOutput::SharedPtr mAtmoRsvpEventRecord;
 
     std::vector<bool> mEditedAltTexts;
+    bool mEditedLanguage = false;
 
     static int sNextGapId;
 };

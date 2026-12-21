@@ -10,9 +10,12 @@ class PostEditHistory
 public:
     explicit PostEditHistory(AbstractPostFeedModel& postFeedModel);
 
-    void markEditedAltTexts();
+    void markEditedElements();
 
 private:
+    void markEditedAltText(Post& editedPost, const Post& origPost);
+    void markChangedLanguage(Post& editedPost, const Post& origPost);
+
     AbstractPostFeedModel& mPostFeedModel;
 };
 

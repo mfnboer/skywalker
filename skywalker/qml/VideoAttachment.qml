@@ -53,7 +53,7 @@ VideoThumbnail {
         backgroundColor: "black"
         backgroundOpacity: 0.6
         color: "white"
-        text: videoIsGif ? "GIF" : guiSettings.videoDurationToString(videoEndMs - videoStartMs)
+        text: videoIsGif ? "GIF" : guiSettings.durationMsToString(videoEndMs - videoStartMs)
     }
 
 

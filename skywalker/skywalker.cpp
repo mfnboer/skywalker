@@ -2463,7 +2463,7 @@ void Skywalker::getPostVersionsFeed(int modelId)
             model->setGetFeedInProgress(false);
             model->setPostViewList(std::move(output->mVersions));
             PostEditHistory editHistory{*model};
-            editHistory.markEditedAltTexts();
+            editHistory.markEditedElements();
         },
         [this, modelId](const QString& error, const QString& msg){
             // TODO: refactor duplicate code

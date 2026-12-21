@@ -205,7 +205,7 @@ Column {
                     backgroundColor: "black"
                     backgroundOpacity: 0.6
                     color: "white"
-                    text: guiSettings.videoDurationToString(videoPlayer.getDuration())
+                    text: guiSettings.durationMsToString(videoPlayer.getDuration())
                     visible: !isGif && !isFullViewMode && !tileMode && filter.imageVisible()
                 }
             }
@@ -586,7 +586,7 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
             font.pointSize: guiSettings.scaledFont(6/8)
             color: controlColor
-            text: guiSettings.videoDurationToString(videoPlayer.duration - videoPlayer.position)
+            text: guiSettings.durationMsToString(videoPlayer.duration - videoPlayer.position)
         }
 
         ComboBox {

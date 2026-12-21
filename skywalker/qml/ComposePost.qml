@@ -13,6 +13,15 @@ SkyPage {
     property string initialVideo: ""
     property bool initialVideoIsGif: false
     property list<DraftPostData> editPostData: []
+
+    // Edit correction mode is the mode where a post can be truly updated with text
+    // corrections (within 5 mins after posting on Bluesky)
+    property bool editCorrectionMode: false
+    property int beforeEditReplyCount: 0
+    property int beforeEditRepostCount: 0
+    property int beforeEditQuoteCount: 0
+    property int beforeEditLikeCount: 0
+
     property int margin: 15
 
     property bool largeEditor: false
@@ -133,6 +142,32 @@ SkyPage {
             svg: page.largeEditor ? SvgOutline.editDocument : SvgOutline.editPost
             enabled: page.largeEditor || page.canSwitchToLargeEditor()
             onClicked: page.toggleEditMode()
+            visible: !editCorrectionMode
+        }
+
+        Loader {
+            active: editCorrectionMode && editPostData.length > 0
+            anchors.left: cancelButton.right
+            anchors.leftMargin: 10
+            y: (parent.height - height) / 2
+
+            sourceComponent: DurationCountDown {
+                endTime: {
+                    let till = new Date()
+                    till.setTime(editPostData[0].indexedAt.getTime() + postUtils.CORRECTION_EDIT_INTERVAL_MS)
+                    return till
+                }
+
+                onExpired: {
+                    console.debug("No more correction mode")
+                    finishEditCorrectionMode()
+                }
+
+                SkyMouseArea {
+                    anchors.fill: parent
+                    onClicked: explainEditCorrectionMode()
+                }
+            }
         }
 
         CurrentUserAvatar {
@@ -989,8 +1024,10 @@ SkyPage {
                     return component.createObject(page)
                 }
 
-                function copyPostItemsToPostList() {
-                    for (let i = 0; i < count; ++i) {
+                function copyPostItemsToPostList(copyCount = -1) {
+                    const total = copyCount < 0 ? count : copyCount
+
+                    for (let i = 0; i < total; ++i) {
                         let item = itemAt(i)
                         item.copyToPostList()
                     }
@@ -1669,6 +1706,7 @@ SkyPage {
         onPostOk: (uri, cid) => {
             postedUris.push(uri)
 
+            // TODO updating post
             if (!page.allowQuoting)
                 postUtils.addPostgate(uri, true, [])
 
@@ -1845,8 +1883,8 @@ SkyPage {
         }
 
         function deleteEditedPosts() {
-            if (deletePostIndex >= page.editPostData.length) {
-                console.debug("No edited posts")
+            if (editCorrectionMode || deletePostIndex >= page.editPostData.length) {
+                console.debug("No edited posts to delete")
                 skywalker.clearStatusMessage()
                 finish()
                 return
@@ -2380,8 +2418,10 @@ SkyPage {
             return
         }
 
-        if (!root.isActiveUser(page.postByDid)) {
+        if (!root.isActiveUser(page.postByDid) || editCorrectionMode) {
             // Saving a post as draft not supported for non-active users
+            // No need to save draft when making only text corrections. The original post
+            // is already posted.
             guiSettings.askYesNoQuestion(
                     page,
                     qsTr("Do you want to to discard your post?"),
@@ -2480,7 +2520,10 @@ SkyPage {
         if (threadAutoNumber && (postCount > 1 || threadCountOffset > 0))
             postText += `\n${getPostCountText(postIndex, postCount)}`
 
-        if (postItem.card) {
+        if (editCorrectionMode && editPostData.length > 0) {
+            const altTexts = postItem.videoAltText ? [postItem.videoAltText] : postItem.altTexts
+            postUtils.updatePost(editPostData[0].uri, postText, altTexts, postItem.embeddedLinks, postItem.language)
+        } else if (postItem.card) {
             postUtils.post(postText,
                            postItem.card,
                            parentUri, parentCid,
@@ -2750,8 +2793,8 @@ SkyPage {
         root.pushStack(cardPage)
     }
 
-    function setDraftPost(draftDataList) {
-        for (let j = 0; j < draftDataList.length; ++j) {
+    function setDraftPost(draftDataList, from = 0, draftCount = draftDataList.length) {
+        for (let j = from; j < draftCount; ++j) {
             const draftData = draftDataList[j]
             let postItem = threadPosts.newComposePostItem()
             postItem.text = draftData.text
@@ -2822,7 +2865,9 @@ SkyPage {
             console.debug("ADDED DRAFT:", j)
         }
 
-        threadPosts.model = draftDataList.length
+
+        threadPosts.copyPostItemsToPostList(from)
+        threadPosts.model = draftCount
         threadPosts.copyPostListToPostItems()
     }
 
@@ -3198,6 +3243,45 @@ SkyPage {
         limitsPage.open()
     }
 
+    function explainEditCorrectionMode() {
+        let msg = qsTr("This shows the time left to make (alt) text corrections without losing existing replies, reposts, quotes and likes.")
+
+        if (editPostData.length > 1) {
+            msg += "<br><br>"
+            msg += `This post is the first of a thread. <a href="thread" style="color: ${guiSettings.linkColor}; text-decoration: none">Click here if you want to edit the full thread.</a> You will lose existing replies, reposts, quotes and likes.`
+        }
+
+        guiSettings.notice(page, msg, "",
+            () => {},
+            () => {
+                setDraftPost(editPostData, 1)
+                editCorrectionMode = false
+            })
+    }
+
+    function finishEditCorrectionMode() {
+        let msg = qsTr("The time for making text corrections has ended.<br><br>")
+
+        if (beforeEditReplyCount + beforeEditRepostCount + beforeEditQuoteCount + beforeEditLikeCount > 0) {
+            msg += qsTr("By continuing to edit this post you will lose:<br>")
+            msg += root.getPostEditUtils().getStatsMsg(beforeEditReplyCount, beforeEditRepostCount, beforeEditQuoteCount, beforeEditLikeCount)
+        } else {
+            msg += qsTr("By continuing to edit this post you will lose replies, reposts, quotes and likes you received while editing")
+        }
+
+        guiSettings.noticeOkCancel(page, msg,
+            () => {
+                if (editPostData.length > 1)
+                    setDraftPost(editPostData, 1)
+
+                editCorrectionMode = false
+            },
+            () => {
+                editCorrectionMode = false
+                page.closed()
+            })
+    }
+
     VirtualKeyboardHandler {
         id: keyboardHandler
     }
@@ -3257,7 +3341,11 @@ SkyPage {
         blueskyDraftPosts.loadDraftPosts()
 
         if (editPostData.length > 0) {
-            setDraftPost(editPostData)
+
+            if (editCorrectionMode)
+                setDraftPost(editPostData, 0, 1)
+            else
+                setDraftPost(editPostData)
 
             if (editPostData[0].postThreadCount > 1)
                 threadCountOffset = editPostData[0].postThreadCount - 1

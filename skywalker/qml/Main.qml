@@ -1216,10 +1216,10 @@ ApplicationWindow {
             skywalker.showStatusMessage(msg, QEnums.STATUS_LEVEL_ERROR)
         }
 
-        onEditPostDataOk: (draft) => {
+        onEditPostDataOk: (draft, replyCount, repostCount, quoteCount, likeCount) => {
             busy = false
             skywalker.clearStatusMessage()
-            doComposePostEdit(draft)
+            doComposePostEdit(draft, replyCount, repostCount, quoteCount, likeCount)
         }
 
         onEditPostPaused: (replyCount, repostCount, quoteCount, likeCount) => {
@@ -1230,6 +1230,15 @@ ApplicationWindow {
 
         function askEditPermission(replyCount, repostCount, quoteCount, likeCount) {
             let msg = qsTr("By editing this post you will lose:<br>")
+            msg += getStatsMsg(replyCount, repostCount, quoteCount, likeCount)
+
+            guiSettings.noticeOkCancel(root, msg,
+                () => { postEditUtils.resume() },
+                () => { postEditUtils.cancel() })
+        }
+
+        function getStatsMsg(replyCount, repostCount, quoteCount, likeCount) {
+            let msg = ''
 
             if (replyCount > 0)
                 msg += statText(replyCount, qsTr("reply"), qsTr("replies"))
@@ -1240,9 +1249,7 @@ ApplicationWindow {
             if (likeCount > 0)
                 msg += statText(likeCount, qsTr("like"), qsTr("likes"))
 
-            guiSettings.noticeOkCancel(root, msg,
-                () => { postEditUtils.resume() },
-                () => { postEditUtils.cancel() })
+            return msg
         }
 
         function statText(count, single, plural) {
@@ -1593,15 +1600,27 @@ ApplicationWindow {
         postEditUtils.getEditPostData(postFeedModel, postIndex)
     }
 
-    function doComposePostEdit(draftPostData) {
+    function doComposePostEdit(draftPostData, replyCount, repostCount, quoteCount, likeCount) {
         if (!Boolean(draftPostData)) {
             skywalker.showStatusMessage(qsTr("Failed to load post for editing."), QEnums.STATUS_LEVEL_ERROR)
             return
         }
 
+        const now = new Date()
+
+        // The minor text edit from Bluesky can be done within 5 mins after posting. Only once.
+        const correctionEdit =
+            (now - draftPostData[0].indexedAt) < postUtils.CORRECTION_EDIT_INTERVAL_MS &&
+            !TimeUtils.isValidDateTime(draftPostData[0].editedAt)
+
         let component = guiSettings.createComponent("ComposePost.qml")
         let page = component.createObject(root, {
-                editPostData: draftPostData
+                editPostData: draftPostData,
+                editCorrectionMode: correctionEdit,
+                beforeEditReplyCount: replyCount,
+                beforeEditRepostCount: repostCount,
+                beforeEditQuoteCount: quoteCount,
+                beforeEditLikeCount: likeCount
         })
         page.onClosed.connect(() => { popStack() })
         pushStack(page)
@@ -2330,7 +2349,7 @@ ApplicationWindow {
 
     function viewPostVersions(postUri, viewByDid = "") {
         const sw = getSkywalker(viewByDid)
-        const modelId = sw.createPostVersionsFeedModel(postUri, SortOrder.TOP)
+        const modelId = sw.createPostVersionsFeedModel(postUri)
         sw.getPostVersionsFeed(modelId)
         let component = guiSettings.createComponent("PostVersionsView.qml")
         let view = component.createObject(root, { userDid: viewByDid, modelId: modelId })
@@ -3011,6 +3030,10 @@ ApplicationWindow {
             console.warn("No postUtils for:", did)
 
         return pu
+    }
+
+    function getPostEditUtils() {
+        return postEditUtils
     }
 
     function getProfileUtils(did = "") {

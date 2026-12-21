@@ -18,6 +18,8 @@
 
 namespace Skywalker {
 
+using namespace std::chrono_literals;
+
 // After this date the opThread params in app.bsky.feed.defs#feedViewPost are guaranteed to be set.
 static const QDate DATE_OP_THREAD_COUNT_GUARANTEED{2026, 9, 25};
 
@@ -321,6 +323,18 @@ QDateTime Post::getEditedAt() const
         return {};
 
     return mPost->mEditedAt.value_or(QDateTime{});
+}
+
+bool Post::canCorrectEdit() const
+{
+    if (!mPost)
+        return false;
+
+    // Can only correct once
+    if (mPost->mEditedAt)
+        return false;
+
+    return ((QDateTime::currentDateTime() - getIndexedAt()) / 1ms < PostUtils::CORRECTION_EDIT_INTERVAL_MS);
 }
 
 QDateTime Post::getTimelineTimestamp() const

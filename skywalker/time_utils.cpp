@@ -6,6 +6,8 @@
 
 namespace Skywalker {
 
+using namespace std::chrono_literals;
+
 bool TimeUtils::isValidDateTime(const QDateTime& dt)
 {
     return dt.isValid();

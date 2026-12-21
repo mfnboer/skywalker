@@ -4,6 +4,7 @@
 #include "image_reader.h"
 #include "m3u8_reader.h"
 #include "post.h"
+#include "post_thread_model.h"
 #include <sky_tools/presence.h>
 #include "wrapped_skywalker.h"
 #include <atproto/lib/post_master.h>
@@ -27,7 +28,7 @@ public:
 
 signals:
     void editPostPaused(int reply, int repost, int quote, int like);
-    void editPostDataOk(QList<DraftPostData*> draft);
+    void editPostDataOk(QList<DraftPostData*> draft, int reply, int repost, int quote, int like);
     void editPostDataProgress(QString msg);
     void editPostDataFailed(QString error);
     void inProgressChanged();
@@ -35,6 +36,7 @@ signals:
 private:
     void clearState();
     void saveState(int postThreadModelId, const Post& post);
+    void getStats(const PostThreadModel* model, int& reply, int& repost, int& quote, int& like) const;
     bool checkPostStats(int postThreadModelId);
     void getEditPostData(int postThreadModelId, const Post& entryPost);
     void getEditPostData(int postThreadModelId, const QList<DraftPostData*>& postData);

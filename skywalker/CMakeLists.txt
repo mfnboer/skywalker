@@ -861,6 +861,7 @@ qt_add_qml_module(libskywalker
         QML_FILES qml/PostVersionsView.qml
         SOURCES post_edit_history.h
         SOURCES post_edit_history.cpp
+        QML_FILES qml/DurationCountDown.qml
 )
 
 target_link_libraries(libskywalker

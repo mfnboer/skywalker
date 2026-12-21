@@ -599,6 +599,8 @@ QVariant AbstractPostFeedModel::data(const QModelIndex& index, int role) const
         return QVariant::fromValue(post.getLanguages());
     case Role::PostIdentifiedLanguage:
         return post.identifyLanguage(true);
+    case Role::PostIsLanguageEdited:
+        return post.isLanguageEdited();
     case Role::PostUri:
         return post.getUri();
     case Role::PostCid:
@@ -1016,6 +1018,7 @@ QHash<int, QByteArray> AbstractPostFeedModel::roleNames() const
         { int(Role::PostTextMetaInfo), "postTextMetaInfo" },
         { int(Role::PostLanguages), "postLanguages" },
         { int(Role::PostIdentifiedLanguage), "postIdentifiedLanguage" },
+        { int(Role::PostIsLanguageEdited), "postIsLanguageEdited" },
         { int(Role::PostIndexedDateTime), "postIndexedDateTime" },
         { int(Role::PostEditedDateTime), "postEditedDateTime" },
         { int(Role::PostIndexedSecondsAgo), "postIndexedSecondsAgo" },
@@ -1421,6 +1424,17 @@ void AbstractPostFeedModel::removeEndOfFeedPlaceHolder()
     beginRemoveRowsPhysical(mList.size() - 1, mList.size() - 1);
     mList.pop_back();
     endRemoveRows();
+}
+
+bool AbstractPostFeedModel::hasPostWithEditedLanguage() const
+{
+    for (const auto& post : mList)
+    {
+        if (post.isLanguageEdited())
+            return true;
+    }
+
+    return false;
 }
 
 void AbstractPostFeedModel::flipPostsOrder()

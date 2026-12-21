@@ -483,6 +483,8 @@ Rectangle {
                 recordWithMedia: postRecordWithMedia
                 feedAcceptsInteractions: videoPage.feedAcceptsInteractions
                 indexedSecondsAgo: postIndexedSecondsAgo
+                indexedDateTime: postIndexedDateTime
+                editedDateTime: postEditedDateTime
 
                 onReply: {
                     const lang = postLanguages.length > 0 ? postLanguages[0].shortCode : ""
