@@ -442,22 +442,24 @@ void PostUtils::addPostgate(const QString& uri, bool disableEmbedding, const QSt
         });
 }
 
-void PostUtils::undoThreadgate(const QString& threadgateUri, const QString& cid)
+void PostUtils::undoThreadgate(const QString& threadgateUri, const QString& postCid)
 {
+    qDebug() << "Undo threadgate:" << threadgateUri << "postCid:" << postCid;
+
     if (!postMaster())
         return;
 
     postMaster()->undo(threadgateUri,
-        [this, presence=getPresence(), cid]{
+        [this, presence=getPresence(), postCid]{
             if (!presence)
                 return;
 
             mSkywalker->makeLocalModelChange(
-                [cid](LocalPostModelChanges* model){
-                    model->updateThreadgateUri(cid, "");
-                    model->updateReplyRestriction(cid, QEnums::REPLY_RESTRICTION_NONE);
-                    model->updateReplyRestrictionLists(cid, {});
-                    model->updateHiddenReplies(cid, {});
+                [postCid](LocalPostModelChanges* model){
+                    model->updateThreadgateUri(postCid, "");
+                    model->updateReplyRestriction(postCid, QEnums::REPLY_RESTRICTION_NONE);
+                    model->updateReplyRestrictionLists(postCid, {});
+                    model->updateHiddenReplies(postCid, {});
                 });
 
             emit undoThreadgateOk();
@@ -469,6 +471,14 @@ void PostUtils::undoThreadgate(const QString& threadgateUri, const QString& cid)
             qDebug() << "Undo threadgate failed:" << error << " - " << msg;
             emit undoThreadgateFailed(msg);
         });
+}
+
+void PostUtils::undoThreadgateByPostUri(const QString& postUri, const QString& postCid)
+{
+    qDebug() << "Undo threadgate by post-uri:" << postUri << "postCid:" << postCid;
+    ATProto::ATUri atUri(postUri);
+    atUri.setCollection(ATProto::AppBskyFeed::Threadgate::TYPE);
+    undoThreadgate(atUri.toString(), postCid);
 }
 
 void PostUtils::undoPostgate(const QString& postUri)

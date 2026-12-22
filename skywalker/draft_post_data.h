@@ -51,7 +51,6 @@ class DraftPostData : public QObject
     Q_PROPERTY(bool allowFollower READ allowFollower WRITE setAllowFollower NOTIFY allowFollowerChanged FINAL)
     Q_PROPERTY(bool allowFollowing READ allowFollowing WRITE setAllowFollowing NOTIFY allowFollowingChanged FINAL)
     Q_PROPERTY(QStringList allowLists READ allowLists WRITE setAllowLists NOTIFY allowListsChanged FINAL)
-    Q_PROPERTY(QString threadgateUri READ threadgateUri WRITE setThreadgateUri NOTIFY threadgateUriChanged FINAL)
     Q_PROPERTY(QString recordUri READ recordUri WRITE setRecordUri NOTIFY recordUriChanged FINAL)
     Q_PROPERTY(bool embeddingDisabled READ embeddingDisabled WRITE setEmbeddingDisabled NOTIFY embeddingDisabledChanged FINAL)
     QML_ELEMENT
@@ -131,8 +130,6 @@ public:
     void setAllowFollowing(bool newAllowFollowing);
     QStringList allowLists() const;
     void setAllowLists(const QStringList &newAllowLists);
-    QString threadgateUri() const;
-    void setThreadgateUri(const QString& uri);
     QString recordUri() const;
     void setRecordUri(const QString &newRecordUri);
     bool embeddingDisabled() const;
@@ -653,19 +650,6 @@ inline void DraftPostData::setAllowLists(const QStringList &newAllowLists)
         return;
     mAllowLists = newAllowLists;
     emit allowListsChanged();
-}
-
-inline QString DraftPostData::threadgateUri() const
-{
-    return mThreadgateUri;
-}
-
-inline void DraftPostData::setThreadgateUri(const QString& uri)
-{
-    if (mThreadgateUri == uri)
-        return;
-    mThreadgateUri = uri;
-    emit threadgateUriChanged();
 }
 
 inline QString DraftPostData::recordUri() const

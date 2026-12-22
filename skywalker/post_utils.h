@@ -75,7 +75,8 @@ public:
     Q_INVOKABLE void addThreadgate(const QString& uri, const QString& cid, bool allowMention, bool allowFollower, bool allowFollowing, const QStringList& allowList, bool allowNobody, const QStringList& hiddenReplies);
     Q_INVOKABLE void addThreadgate(const QString& uri, const QString& cid, bool allowMention, bool allowFollower, bool allowFollowing, const ListViewBasicList& allowList, bool allowNobody, const QStringList& hiddenReplies);
     Q_INVOKABLE void addPostgate(const QString& uri, bool disableEmbedding, const QStringList& detachedEmbeddingUris);
-    Q_INVOKABLE void undoThreadgate(const QString& threadgateUri, const QString& cid);
+    Q_INVOKABLE void undoThreadgate(const QString& threadgateUri, const QString& postCid);
+    Q_INVOKABLE void undoThreadgateByPostUri(const QString& postUri, const QString& postCid);
     Q_INVOKABLE void undoPostgate(const QString& postUri);
     Q_INVOKABLE void detachQuote(const QString& uri, const QString& embeddingUri, const QString& embeddingCid, bool detach);
     Q_INVOKABLE void repost(const QString& uri, const QString& cid,

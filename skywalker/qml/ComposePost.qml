@@ -1732,7 +1732,8 @@ SkyPage {
             console.debug("Post updated:", uri, cid)
             console.debug("Orig post   :", firstPost.uri, firstPost.cid)
 
-            postedUris.push(uri)
+            // Do not add post to postedUri. This is an update. We do not
+            // want to do delete the post on a later failure.
 
             if (page.allowQuoting !== !firstPost.embeddingDisabled) {
                 if (!page.allowQuoting)
@@ -1742,20 +1743,20 @@ SkyPage {
             }
 
             // NOTE: the CID is used to identify posts inside the post feed model.
-            // The CID changes when the post got edited. Inside the model we still have
-            // the original post with the original CID
+            // The CID changes when the post got edited. PostUtils::continueUpdatePost
+            // has updated the old CID to the new CID.
             if (page.restrictReply !== firstPost.restrictReplies) {
                 if (page.restrictReply)
-                    setThreadGateOnPost(uri, firstPost.cid)
+                    setThreadGateOnPost(uri, cid)
                 else
-                    postUtils.undoThreadgate(firstPost.threadgateUri, firstPost.cid)
+                    postUtils.undoThreadgateByPostUri(uri, cid)
             } else if (page.restrictReply) {
                 if (page.allowReplyMentioned !== firstPost.allowMention ||
                     page.allowReplyFollower !== firstPost.allowFollower ||
                     page.allowReplyFollowing !== firstPost.allowFollowing ||
                     page.getReplyRestrictionListUris() !== firstPost.allowLists)
                 {
-                    setThreadGateOnPost(uri, firstPost.cid)
+                    setThreadGateOnPost(uri, cid)
                 }
             } else {
                 postDone()

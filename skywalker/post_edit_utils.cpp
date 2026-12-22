@@ -277,7 +277,6 @@ void PostEditUtils::getEditPostDataContinue(int postThreadModelId, const Post& p
     data->setUri(post.getUri());
     data->setCid(post.getCid());
     data->setEditedAt(post.getEditedAt());
-    data->setThreadgateUri(post.getThreadgateUri());
     DraftPosts::setDraftPost(data, post);
     setGif(data, post);
     removePostThreadCounter(data);
