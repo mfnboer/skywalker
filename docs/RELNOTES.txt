@@ -5,6 +5,7 @@ next
 * Install web tiles
 * Option to open external links in web tiles
 * Songlink button works again
+* Option to copy ALT text
 
 4.51.1
 ======

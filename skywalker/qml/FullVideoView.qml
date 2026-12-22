@@ -157,6 +157,14 @@ SkyPage {
                 enabled: Boolean(videoView.alt)
                 onClicked: root.translateText(videoView.alt)
             }
+
+            SkyMenuButton {
+                text: qsTr("Copy ALT text")
+                svg: SvgOutline.copy
+                popup: moreMenu
+                enabled: Boolean(videoView.alt)
+                onClicked: root.getSkywalker().getShareUtils().copyToClipboard(videoView.alt)
+            }
         }
     }
 

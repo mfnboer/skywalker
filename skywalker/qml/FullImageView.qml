@@ -189,6 +189,14 @@ SkyPage {
                 enabled: images[view.currentIndex].alt
                 onClicked: root.translateText(images[view.currentIndex].alt)
             }
+
+            SkyMenuButton {
+                text: qsTr("Copy ALT text")
+                svg: SvgOutline.copy
+                popup: moreMenu
+                enabled: images[view.currentIndex].alt
+                onClicked: root.getSkywalker().getShareUtils().copyToClipboard(images[view.currentIndex].alt)
+            }
         }
     }
 
