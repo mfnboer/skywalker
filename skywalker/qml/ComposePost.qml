@@ -615,8 +615,8 @@ SkyPage {
                             }
                         }
 
-                        onFocusChanged: {
-                            if (focus)
+                        onActiveFocusChanged: {
+                            if (activeFocus)
                                 currentPostIndex = index
                         }
 
@@ -2198,6 +2198,7 @@ SkyPage {
                     editVideo(page.initialVideo)
             }
             else {
+                console.log("Focus:", postText.cursorPosition)
                 postText.ensureVisible(Qt.rect(0, 0, postText.width, postText.height))
                 postText.forceActiveFocus()
             }
@@ -3391,7 +3392,6 @@ SkyPage {
         blueskyDraftPosts.loadDraftPosts()
 
         if (editPostData.length > 0) {
-
             if (editCorrectionMode)
                 setDraftPost(editPostData, 0, 1)
             else

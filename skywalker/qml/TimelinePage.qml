@@ -24,6 +24,7 @@ SkyPage {
 
     onCover: {
         viewStack.cover()
+        console.debug("TimelinePage cover finished")
     }
 
     StackLayout {

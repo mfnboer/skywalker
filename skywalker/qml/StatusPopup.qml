@@ -20,7 +20,7 @@ Popup {
     }
     closePolicy: Popup.CloseOnPressOutside
 
-    onOpened: statusText.forceActiveFocus()
+    onClosed: closeTimer.stop()
 
     Loader {
         id: currentUserAvatar

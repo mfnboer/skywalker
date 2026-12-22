@@ -172,7 +172,10 @@ Item {
 
             sourceComponent: SkyMenu {
                 id: moreMenu
-                onClosed: parent.active = false
+                onClosed: {
+                    console.debug("PostStats more menu closed")
+                    parent.active = false
+                }
 
                 TranslateMenuButton {
                     popup: moreMenu
