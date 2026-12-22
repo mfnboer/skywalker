@@ -5,6 +5,7 @@ import skywalker
 VideoThumbnail {
     property bool requireAltText: false
     required property int videoEndMs
+    required property bool editCorrectionMode
 
     signal edit
 
@@ -24,6 +25,7 @@ VideoThumbnail {
         height: width
         svg: SvgOutline.close
         accessibleName: qsTr("remove video")
+        enabled: !editCorrectionMode
         onClicked: videoAttachement.remove()
     }
 
@@ -44,6 +46,7 @@ VideoThumbnail {
         height: 34
         svg: SvgOutline.edit
         accessibleName: qsTr("edit video")
+        enabled: !editCorrectionMode
         onClicked: edit()
     }
 

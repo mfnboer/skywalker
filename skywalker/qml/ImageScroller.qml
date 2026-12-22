@@ -7,6 +7,7 @@ ScrollView {
     property int imgWidth: 240
     property bool requireAltText: false
     property var postUtils
+    required property bool editCorrectionMode
 
     signal returnFocus
 
@@ -59,6 +60,7 @@ ScrollView {
                     height: 34
                     flat: imageScroller.hasMeme(index)
                     text: imageScroller.hasMeme(index) ? qsTr("MEME") : qsTr("+MEME")
+                    enabled: !editCorrectionMode
                     onClicked: imageScroller.editMeme(index)
                     Accessible.name: imageScroller.hasMeme(index) ? qsTr(`edit meme text for picture ${(index + 1)}`) : qsTr(`add meme text to picture ${(index + 1)}`)
                 }
@@ -70,6 +72,7 @@ ScrollView {
                     height: width
                     svg: SvgOutline.close
                     accessibleName: qsTr(`remove picture ${(index + 1)}`)
+                    enabled: !editCorrectionMode
                     onClicked: imageScroller.removeImage(index)
                 }
 
@@ -79,6 +82,7 @@ ScrollView {
                     height: width
                     svg: SvgOutline.edit
                     accessibleName: qsTr(`edit picture ${(index + 1)}`)
+                    enabled: !editCorrectionMode
                     onClicked: imageScroller.editImage(index)
                 }
 

@@ -79,10 +79,10 @@ SkyPage {
 
     readonly property string userDid: skywalker.getUserDid()
     property bool requireAltText: skywalker.getUserSettings().getRequireAltText(userDid)
-    property bool autoLinkCard: skywalker.getUserSettings().getAutoLinkCard()
+    property bool autoLinkCard: skywalker.getUserSettings().getAutoLinkCard() && !editCorrectionMode
     property bool threadAutoNumber: skywalker.getUserSettings().getThreadAutoNumber()
     readonly property string threadPrefix: skywalker.getUserSettings().threadPrefix
-    property bool threadAutoSplit: skywalker.getUserSettings().getThreadAutoSplit()
+    property bool threadAutoSplit: skywalker.getUserSettings().getThreadAutoSplit() && !editCorrectionMode
 
     property int currentPostIndex: 0
 
@@ -242,6 +242,7 @@ SkyPage {
                     text: qsTr("Auto link card")
                     checkable: true
                     checked: skywalker.getUserSettings().getAutoLinkCard()
+                    enabled: !editCorrectionMode
 
                     onToggled: {
                         autoLinkCard = checked
@@ -280,6 +281,7 @@ SkyPage {
                     text: qsTr("Auto split")
                     checkable: true
                     checked: threadAutoSplit
+                    enabled: !editCorrectionMode
 
                     onToggled: {
                         threadAutoSplit = checked
@@ -767,6 +769,7 @@ SkyPage {
                         horizontalPadding: page.margin
                         requireAltText: page.requireAltText
                         postUtils: page.getPostUtils()
+                        editCorrectionMode: page.editCorrectionMode
                         visible: !linkCard.visible && !gifAttachment.visible
 
                         onReturnFocus: currentPostItem().getPostText().forceActiveFocus()
@@ -802,6 +805,7 @@ SkyPage {
                         videoStartMs: startMs
                         videoEndMs: endMs
                         requireAltText: page.requireAltText
+                        editCorrectionMode: page.editCorrectionMode
                         visible: Boolean(video) && !linkCard.visible && !linkCard.visible
 
                         onEdit: editVideo(video, startMs, endMs, removeAudio, newHeight)
@@ -867,6 +871,7 @@ SkyPage {
                             height: width
                             svg: SvgOutline.close
                             accessibleName: qsTr("remove GIF image")
+                            enabled: !editCorrectionMode
                             onClicked: gifAttachment.hide()
                         }
 
@@ -933,6 +938,7 @@ SkyPage {
                             height: width
                             svg: SvgOutline.close
                             accessibleName: qsTr("remove link card")
+                            enabled: !editCorrectionMode
                             onClicked: linkCard.hide()
                         }
                     }
@@ -1520,6 +1526,7 @@ SkyPage {
             y: height + 5 + restrictionRow.height + footerSeparator.height
             accessibleName: qsTr("add content warning")
             svg: hasContentWarning() ? SvgOutline.hideVisibility : SvgOutline.visibility
+            enabled: !editCorrectionMode
             visible: hasImageContent()
             onClicked: page.addContentWarning()
         }
@@ -1533,7 +1540,7 @@ SkyPage {
             anchors.right: parent.right
             svg: SvgOutline.add
             accessibleName: qsTr("add post")
-            enabled: !page.largeEditor && hasFullContent() && threadPosts.count < maxThreadPosts
+            enabled: !page.largeEditor && hasFullContent() && threadPosts.count < maxThreadPosts && !editCorrectionMode
             focusPolicy: Qt.NoFocus
             onClicked: {
                 Qt.inputMethod.commit()
@@ -3058,7 +3065,7 @@ SkyPage {
         let linkPage = component.createObject(page, {
                 linkType: linkType,
                 link: namedLink.link,
-                canAddLinkCard: !Boolean(postItem.getLinkCard().card) && linkType === QEnums.LINK_TYPE_WEB
+                canAddLinkCard: !Boolean(postItem.getLinkCard().card) && linkType === QEnums.LINK_TYPE_WEB && !editCorrectionMode
         })
         linkPage.onAccepted.connect(() => {
                 const name = linkPage.getName()
@@ -3104,7 +3111,7 @@ SkyPage {
                 link: link.link,
                 name: link.name,
                 error: error,
-                canAddLinkCard: !Boolean(postItem.getLinkCard().card) && link.linkType === QEnums.LINK_TYPE_WEB
+                canAddLinkCard: !Boolean(postItem.getLinkCard().card) && link.linkType === QEnums.LINK_TYPE_WEB && !editCorrectionMode
         })
         linkPage.onAccepted.connect(() => {
                 const name = linkPage.getName()
@@ -3168,6 +3175,9 @@ SkyPage {
     }
 
     function canAddImage() {
+        if (editCorrectionMode)
+            return false
+
         const postItem = currentPostItem()
 
         if (!postItem)
@@ -3199,6 +3209,9 @@ SkyPage {
     }
 
     function canAddGif() {
+        if (editCorrectionMode)
+            return false
+
         const postItem = currentPostItem()
 
         if (!postItem)
@@ -3296,17 +3309,23 @@ SkyPage {
     }
 
     function explainEditCorrectionMode() {
-        let msg = qsTr("This shows the time left to make (alt) text corrections without losing existing replies, reposts, quotes and likes.")
-
-        if (editPostData.length > 1) {
-            msg += "<br><br>"
-            msg += `This post is the first of a thread. <a href="thread" style="color: ${guiSettings.linkColor}; text-decoration: none">Click here if you want to edit the full thread.</a> You will lose existing replies, reposts, quotes and likes.`
+        let msg = qsTr("This shows the time left to make (alt) text corrections without losing existing replies, reposts, quotes and likes. All options to edit other parts of the post, like images, video, link cards are disabled.")
+        msg += "<br><br>"
+        msg += qsTr(`<a href="fulledit" style="color: ${guiSettings.linkColor}; text-decoration: none">Click here if you want to edit all content.</a> You will lose:`)
+        msg += "<br>"
+        if (beforeEditReplyCount + beforeEditRepostCount + beforeEditQuoteCount + beforeEditLikeCount > 0) {
+            msg += root.getPostEditUtils().getStatsMsg(beforeEditReplyCount, beforeEditRepostCount, beforeEditQuoteCount, beforeEditLikeCount)
+        } else {
+            msg += "<br>"
+            msg += qsTr("Replies, reposts, quotes and likes you receive while editing")
         }
 
         guiSettings.notice(page, msg, "",
             () => {},
             () => {
-                setDraftPost(editPostData, 1)
+                if (editPostData.length > 1)
+                    setDraftPost(editPostData, 1)
+
                 editCorrectionMode = false
             })
     }
@@ -3318,7 +3337,7 @@ SkyPage {
             msg += qsTr("By continuing to edit this post you will lose:<br>")
             msg += root.getPostEditUtils().getStatsMsg(beforeEditReplyCount, beforeEditRepostCount, beforeEditQuoteCount, beforeEditLikeCount)
         } else {
-            msg += qsTr("By continuing to edit this post you will lose replies, reposts, quotes and likes you received while editing")
+            msg += qsTr("By continuing to edit this post you will lose replies, reposts, quotes and likes you receive while editing")
         }
 
         guiSettings.noticeOkCancel(page, msg,

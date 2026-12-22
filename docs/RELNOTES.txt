@@ -1,5 +1,6 @@
 next
 ====
+* 5 mins editing of text and alt texts without losing replies or likes
 * Search web tiles
 * Install web tiles
 * Option to open external links in web tiles
