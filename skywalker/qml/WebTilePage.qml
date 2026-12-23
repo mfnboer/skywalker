@@ -53,6 +53,8 @@ SkyPage {
         onCurrentIndexChanged: tabBar.setCurrentIndex(currentIndex)
 
         Rectangle {
+            color: guiSettings.backgroundColor
+
             EditComboBox {
                 property string otherCategory
 
@@ -140,6 +142,8 @@ SkyPage {
         }
 
         Rectangle {
+            color: guiSettings.backgroundColor
+
             SearchInput {
                 id: searchInput
                 x: 10

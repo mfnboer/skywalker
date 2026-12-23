@@ -1,4 +1,4 @@
-next
+4.52
 ====
 * 5 mins editing of text and alt texts without losing replies or likes
 * Search web tiles
