@@ -1222,7 +1222,9 @@ SkyPage {
         font.pointSize: guiSettings.scaledFont(9/8)
         textFormat: Text.RichText
         text: qsTr(`<a href=\"drafts\" style=\"color: ${guiSettings.linkColor}\">Drafts</a>`)
-        visible: threadPosts.count === 1 && !largeEditor && !hasFullContent() && !replyToPostUri && !openedAsQuotePost && (draftPosts.hasDrafts || blueskyDraftPosts.hasDrafts)
+        visible: threadPosts.count === 1 && !largeEditor && !hasFullContent() && !replyToPostUri &&
+                 !openedAsQuotePost && (draftPosts.hasDrafts || blueskyDraftPosts.hasDrafts) &&
+                 editPostData.length === 0
         onLinkActivated: showDraftPosts()
 
         Accessible.role: Accessible.Link
@@ -1237,7 +1239,8 @@ SkyPage {
         font.pointSize: guiSettings.scaledFont(9/8)
         textFormat: Text.RichText
         text: qsTr(`<a href=\"card\" style=\"color: ${guiSettings.linkColor}\">Add anniversary card</a>`)
-        visible: isAnniversary && threadPosts.count === 1 && !largeEditor && !hasFullContent() && !replyToPostUri && !openedAsQuotePost
+        visible: isAnniversary && threadPosts.count === 1 && !largeEditor && !hasFullContent() &&
+                 !replyToPostUri && !openedAsQuotePost && editPostData.length === 0
         onLinkActivated: addAnniversaryCard()
 
         Accessible.role: Accessible.Link
@@ -2482,7 +2485,7 @@ SkyPage {
             // is already posted.
             guiSettings.askYesNoQuestion(
                     page,
-                    qsTr("Do you want to to discard your post?"),
+                    editCorrectionMode ? qsTr("Do you want to discard your changes?") : qsTr("Do you want to to discard your post?"),
                     () => page.closed())
         }
         else if (draftPosts.canSaveDraft()) {
