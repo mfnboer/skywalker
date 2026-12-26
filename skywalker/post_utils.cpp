@@ -253,9 +253,10 @@ void PostUtils::post(const QString& text, const PostAttachment& attachment,
 
 void PostUtils::updatePost(const QString& uri, const QString& cid,
                            const QString& text, const QStringList& altTexts,
-                           const NamedLink::List& embeddedLinks, const QString& language)
+                           const NamedLink::List& embeddedLinks, const QStringList& labels,
+                           const QString& language)
 {
-    qDebug() << "Updating post:" << uri << cid;
+    qDebug() << "Updating post:" << uri << cid << "labels:" << labels;
 
     if (!postMaster())
         return;
@@ -264,9 +265,9 @@ void PostUtils::updatePost(const QString& uri, const QString& cid,
 
     const auto embeddedFacets = NamedLink::toFacetList(embeddedLinks);
     bool updating = postMaster()->createPostUpdate(uri, text, language, embeddedFacets,
-        [this, presence=getPresence(), uri, cid, altTexts](auto post){
+        [this, presence=getPresence(), uri, cid, altTexts, labels](auto post){
             if (presence)
-                continueUpdatePost(uri, cid, post, altTexts);
+                continueUpdatePost(uri, cid, post, altTexts, labels);
         },
         [this, presence=getPresence(), uri](const QString& error, const QString& msg){
             if (!presence)
@@ -285,7 +286,7 @@ void PostUtils::updatePost(const QString& uri, const QString& cid,
 
 void PostUtils::continueUpdatePost(const QString& uri, const QString& cid,
                                    ATProto::AppBskyFeed::Record::Post::SharedPtr post,
-                                   const QStringList& altTexts)
+                                   const QStringList& altTexts, const QStringList& labels)
 {
     if (!altTexts.empty())
     {
@@ -299,6 +300,8 @@ void PostUtils::continueUpdatePost(const QString& uri, const QString& cid,
             }
         }
     }
+
+    postMaster()->addLabelsToPost(*post, labels);
 
     bool updating = postMaster()->updatePost(uri, *post,
         [this, presence=getPresence(), cid, post](const QString& uri, const QString& newCid){

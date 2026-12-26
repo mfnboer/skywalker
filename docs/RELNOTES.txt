@@ -1,3 +1,7 @@
+next
+====
+* Allow adding label to post in the 5 mins edit interval
+
 4.52
 ====
 * 5 mins editing of text and alt texts without losing replies or likes

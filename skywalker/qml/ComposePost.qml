@@ -1529,7 +1529,6 @@ SkyPage {
             y: height + 5 + restrictionRow.height + footerSeparator.height
             accessibleName: qsTr("add content warning")
             svg: hasContentWarning() ? SvgOutline.hideVisibility : SvgOutline.visibility
-            enabled: !editCorrectionMode
             visible: hasImageContent()
             onClicked: page.addContentWarning()
         }
@@ -2583,8 +2582,8 @@ SkyPage {
 
         if (editCorrectionMode && editPostData.length > 0) {
             const altTexts = postItem.videoAltText ? [postItem.videoAltText] : postItem.altTexts
-            postUtils.updatePost(editPostData[0].uri, editPostData[0].cid,
-                                 postText, altTexts, postItem.embeddedLinks, postItem.language)
+            postUtils.updatePost(editPostData[0].uri, editPostData[0].cid, postText, altTexts,
+                                 postItem.embeddedLinks, labels, postItem.language)
         } else if (postItem.card) {
             postUtils.post(postText,
                            postItem.card,
@@ -3034,7 +3033,8 @@ SkyPage {
                 suggestive: postItem.cwSuggestive,
                 nudity: postItem.cwNudity,
                 porn: postItem.cwPorn,
-                gore: postItem.cwGore
+                gore: postItem.cwGore,
+                onlyAdd: editCorrectionMode
         })
         cwPage.onAccepted.connect(() => {
                 postItem.cwSuggestive = cwPage.suggestive

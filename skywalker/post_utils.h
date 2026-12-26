@@ -47,7 +47,8 @@ public:
 
     Q_INVOKABLE void updatePost(const QString& uri, const QString& cid,
                                 const QString& text, const QStringList& altTexts,
-                                const NamedLink::List& embeddedLinks, const QString& language);
+                                const NamedLink::List& embeddedLinks, const QStringList& labels,
+                                const QString& language);
     Q_INVOKABLE void post(const QString& text, const QStringList& imageFileNames, const QStringList& altTexts,
                           const QString& replyToUri, const QString& replyToCid,
                           const QString& replyRootUri, const QString& replyRootCid,
@@ -176,7 +177,7 @@ private:
 
     void continueUpdatePost(const QString& uri, const QString& cid,
                             ATProto::AppBskyFeed::Record::Post::SharedPtr post,
-                            const QStringList& altTexts);
+                            const QStringList& altTexts, const QStringList& labels);
     void continuePost(const PostAttachment& attachment, ATProto::AppBskyFeed::Record::Post::SharedPtr post,
                       const QString& quoteUri, const QString& quoteCid, const QStringList& labels,
                       const PostFeedContext& postFeeedContext);
