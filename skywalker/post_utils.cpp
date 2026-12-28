@@ -1337,13 +1337,24 @@ void PostUtils::unmuteThread(const QString& uri)
 
 void PostUtils::deletePost(const QString& postUri, const QString& cid)
 {
+    qDebug() << "Delete post:" << postUri << cid;
+
     if (!postMaster())
         return;
 
     postMaster()->undo(postUri,
-        [this, presence=getPresence(), cid]{
+        [this, presence=getPresence(), postUri, cid]{
             if (!presence)
                 return;
+
+            qDebug() << "Deleted post:" << postUri << cid;
+
+            // Delete threadgate and postgate if they exist
+            ATProto::ATUri atUri(postUri);
+            atUri.setCollection(ATProto::AppBskyFeed::Threadgate::TYPE);
+            postMaster()->undo(atUri.toString(), {}, {});
+            atUri.setCollection(ATProto::AppBskyFeed::Postgate::TYPE);
+            postMaster()->undo(atUri.toString(), {}, {});
 
             mSkywalker->makeLocalModelChange(
                 [cid](LocalPostModelChanges* model){
