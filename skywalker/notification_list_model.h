@@ -174,8 +174,8 @@ protected:
     virtual void bookmarkTransientChanged() override;
     virtual void feedbackChanged() override {}
     virtual void feedbackTransientChanged() override {}
-    virtual void editedPostChanged(const QString&, const QString&, const QDateTime&,
-                                   const ATProto::AppBskyFeed::Record::Post::SharedPtr&) override {}
+    virtual void editedPostChanged(const QString& uri, const QString&, const QString&, const QDateTime&,
+                                   const ATProto::AppBskyFeed::Record::Post::SharedPtr&) override;
     virtual void detachedRecordChanged() override;
     virtual void reAttachedRecordChanged() override;
     virtual void viewerStatePinnedChanged() override;

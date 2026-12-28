@@ -1398,6 +1398,13 @@ void NotificationListModel::threadMutedChanged()
     changeData({ int(Role::NotificationPostThreadMuted) });
 }
 
+void NotificationListModel::editedPostChanged(const QString& uri, const QString&, const QString&, const QDateTime&,
+                                              const ATProto::AppBskyFeed::Record::Post::SharedPtr&)
+{
+    mPostCache.remove(uri);
+    mReasonPostCache.remove(uri);
+}
+
 void NotificationListModel::detachedRecordChanged()
 {
     changeData({ int(Role::NotificationPostRecord), int(Role::NotificationPostRecordWithMedia) });

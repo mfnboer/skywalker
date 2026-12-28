@@ -36,6 +36,11 @@ bool PostCache::contains(const QString& uri) const
     return mCache.contains(uri);
 }
 
+void PostCache::remove(const QString& uri)
+{
+    mCache.remove(uri);
+}
+
 std::vector<QString> PostCache::getNonCachedUris(const std::vector<QString>& uris) const
 {
     std::vector<QString> nonCached;

@@ -168,7 +168,7 @@ void LocalPostModelChanges::updateFeedbackTransient(const QString& cid, QEnums::
     feedbackTransientChanged();
 }
 
-void LocalPostModelChanges::updateEditedPost(const QString& cid, const QDateTime& editedAt, const QString& editedCid,
+void LocalPostModelChanges::updateEditedPost(const QString& uri, const QString& cid, const QDateTime& editedAt, const QString& editedCid,
                                              const ATProto::AppBskyFeed::Record::Post::SharedPtr& editedPost)
 {
     if (cid == editedCid)
@@ -184,7 +184,7 @@ void LocalPostModelChanges::updateEditedPost(const QString& cid, const QDateTime
         mChanges.erase(cid);
     }
 
-    editedPostChanged(cid, editedCid, editedAt, editedPost);
+    editedPostChanged(uri, cid, editedCid, editedAt, editedPost);
 }
 
 bool LocalPostModelChanges::updateDetachedRecord(const QString& cid, const QString& postUri)

@@ -1256,7 +1256,7 @@ void AbstractPostFeedModel::feedbackTransientChanged()
     changeData({ int(Role::PostFeedbackTransient) });
 }
 
-void AbstractPostFeedModel::editedPostChanged(const QString& cid, const QString& editedCid, const QDateTime& editedAt,
+void AbstractPostFeedModel::editedPostChanged(const QString&, const QString& cid, const QString& editedCid, const QDateTime& editedAt,
                                               const ATProto::AppBskyFeed::Record::Post::SharedPtr& editedPost)
 {
     const int index = findPost(cid);
