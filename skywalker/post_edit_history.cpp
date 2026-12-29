@@ -1,12 +1,20 @@
 // Copyright (C) 2026 Michel de Boer
 // License: GPLv3
 #include "post_edit_history.h"
+#include <QtConcurrentRun>
 
 namespace Skywalker {
 
-PostEditHistory::PostEditHistory(AbstractPostFeedModel& postFeedModel) :
+PostEditHistory::PostEditHistory(AbstractPostFeedModel& postFeedModel, QObject* parent) :
+    QObject(parent),
     mPostFeedModel(postFeedModel)
 {
+}
+
+PostEditHistory::~PostEditHistory()
+{
+    if (mDiffWatcher && mDiffWatcher->isRunning())
+        mDiffWatcher->cancel();
 }
 
 static std::vector<bool> markEditedAltTextImages(const QList<ImageView>& editedImages, const QList<ImageView>& origImages)
@@ -161,6 +169,221 @@ void PostEditHistory::markEditedElements()
         markEditedAltText(editedPost, origPost);
         markChangedLanguage(editedPost, origPost);
     }
+}
+
+bool PostEditHistory::calcDiffPostText(const QString& removedColor, const QString& insertedColor)
+{
+    qDebug() << "Calc diff text";
+    const int postCount = mPostFeedModel.rowCount();
+
+    if (postCount < 2)
+    {
+        qDebug() << "No edited posts";
+        return false;
+    }
+
+    if (mDiffWatcher)
+    {
+        qWarning() << "Diff already running";
+        return false;
+    }
+
+    const auto& editedPost = mPostFeedModel.getPost(0);
+    const auto& origPost = mPostFeedModel.getPost(1);
+    const QString editedText = editedPost.getText();
+    const QString origText = origPost.getText();
+
+    mDiffWatcher = std::make_unique<QFutureWatcher<StringUtils::LcsIndexType>>(this);
+    connect(mDiffWatcher.get(), &QFutureWatcher<StringUtils::LcsIndexType>::finished, this,
+            [this, removedColor, insertedColor, origText, editedText]{
+                auto lcs = mDiffWatcher->future().result();
+                processDiffPostText(removedColor, insertedColor, origText, editedText, std::move(lcs));
+            });
+    QFuture<StringUtils::LcsIndexType> future = QtConcurrent::run(&StringUtils::longestCommonSequence, origText, editedText);
+    mDiffWatcher->setFuture(future);
+
+    return true;
+}
+
+void PostEditHistory::processDiffPostText(const QString& removedColor, const QString& insertedColor,
+                                          const QString& origText, const QString& editedText,
+                                          StringUtils::LcsIndexType lcs)
+{
+    auto [origDiff, editedDiff] = processDiffText(removedColor, insertedColor, origText, editedText, lcs);
+    mDiffWatcher.reset();
+    emit diffPostText(std::move(origDiff), std::move(editedDiff));
+}
+
+bool PostEditHistory::calcDiffImageAlt(int imgIndex, const QString& removedColor, const QString& insertedColor)
+{
+    qDebug() << "Calc diff image alt:" << imgIndex;
+    const int postCount = mPostFeedModel.rowCount();
+
+    if (postCount < 2)
+    {
+        qDebug() << "No edited posts";
+        return false;
+    }
+
+    if (mDiffWatcher)
+    {
+        qWarning() << "Diff already running";
+        return false;
+    }
+
+    const auto& editedPost = mPostFeedModel.getPost(0);
+    const auto& origPost = mPostFeedModel.getPost(1);
+    const auto editedImages = editedPost.getImagesIncludingRecordWithMedia();
+
+    if (imgIndex >= editedImages.size())
+    {
+        qWarning() << "Edited post does not have image:" << imgIndex << "size:" << editedImages.size();
+        return false;
+    }
+
+    const QString editedText = editedImages.at(imgIndex).getAlt();
+    const auto origImages = origPost.getImagesIncludingRecordWithMedia();
+
+    if (imgIndex >= origImages.size())
+    {
+        qWarning() << "Orig post does not have image:" << imgIndex << "size:" << origImages.size();
+        return false;
+    }
+
+    const QString origText = origImages.at(imgIndex).getAlt();
+
+    mDiffWatcher = std::make_unique<QFutureWatcher<StringUtils::LcsIndexType>>(this);
+    connect(mDiffWatcher.get(), &QFutureWatcher<StringUtils::LcsIndexType>::finished, this,
+            [this, imgIndex, removedColor, insertedColor, origText, editedText]{
+                auto lcs = mDiffWatcher->future().result();
+                processDiffImageAlt(imgIndex, removedColor, insertedColor, origText, editedText, std::move(lcs));
+            });
+    QFuture<StringUtils::LcsIndexType> future = QtConcurrent::run(&StringUtils::longestCommonSequence, origText, editedText);
+    mDiffWatcher->setFuture(future);
+
+    return true;
+}
+
+void PostEditHistory::processDiffImageAlt(int imgIndex, const QString& removedColor, const QString& insertedColor,
+                                          const QString& origText, const QString& editedText,
+                                          StringUtils::LcsIndexType lcs)
+{
+    auto [origDiff, editedDiff] = processDiffText(removedColor, insertedColor, origText, editedText, lcs);
+    mDiffWatcher.reset();
+    emit diffImageAlt(imgIndex, std::move(origDiff), std::move(editedDiff));
+}
+
+bool PostEditHistory::calcDiffVideoAlt(const QString& removedColor, const QString& insertedColor)
+{
+    qDebug() << "Calc diff video alt";
+    const int postCount = mPostFeedModel.rowCount();
+
+    if (postCount < 2)
+    {
+        qDebug() << "No edited posts";
+        return false;
+    }
+
+    if (mDiffWatcher)
+    {
+        qWarning() << "Diff already running";
+        return false;
+    }
+
+    const auto& editedPost = mPostFeedModel.getPost(0);
+    const auto& origPost = mPostFeedModel.getPost(1);
+    const auto editedVideo = editedPost.getVideoViewIncludingRecordWithMedia();
+
+    if (!editedVideo)
+    {
+        qWarning() << "Edited post has no video";
+        return false;
+    }
+
+    const QString editedText = editedVideo->getAlt();
+
+    const auto origVideo = origPost.getVideoViewIncludingRecordWithMedia();
+
+    if (!origVideo)
+    {
+        qWarning() << "Orig post has no video";
+        return false;
+    }
+
+    const QString origText = origVideo->getAlt();
+
+    mDiffWatcher = std::make_unique<QFutureWatcher<StringUtils::LcsIndexType>>(this);
+    connect(mDiffWatcher.get(), &QFutureWatcher<StringUtils::LcsIndexType>::finished, this,
+            [this, removedColor, insertedColor, origText, editedText]{
+                auto lcs = mDiffWatcher->future().result();
+                processDiffVideoAlt(removedColor, insertedColor, origText, editedText, std::move(lcs));
+            });
+    QFuture<StringUtils::LcsIndexType> future = QtConcurrent::run(&StringUtils::longestCommonSequence, origText, editedText);
+    mDiffWatcher->setFuture(future);
+
+    return true;
+}
+
+void PostEditHistory::processDiffVideoAlt(const QString& removedColor, const QString& insertedColor,
+                         const QString& origText, const QString& editedText,
+                         StringUtils::LcsIndexType lcs)
+{
+    auto [origDiff, editedDiff] = processDiffText(removedColor, insertedColor, origText, editedText, lcs);
+    mDiffWatcher.reset();
+    emit diffVideoAlt(std::move(origDiff), std::move(editedDiff));
+}
+
+PostEditHistory::DiffType PostEditHistory::processDiffText(const QString& removedColor, const QString& insertedColor,
+                                                           const QString& origText, const QString& editedText,
+                                                           StringUtils::LcsIndexType lcs)
+{
+    const QString highlightTemplate("<span style=\"background-color:%1\">%2</span>");
+    int prevOrigIdx = -1;
+    int prevEditedIdx = -1;
+
+    QString origDiff;
+    QString editedDiff;
+
+    for (const auto& [origIdx, editedIdx] : lcs)
+    {
+        if (origIdx > prevOrigIdx + 1)
+        {
+            const QString removed = origText.mid(prevOrigIdx + 1, origIdx - prevOrigIdx - 1);
+            const auto highlighted = highlightTemplate.arg(removedColor, removed);
+            origDiff.append(highlighted);
+        }
+
+        origDiff.append(origText[origIdx]);
+        prevOrigIdx = origIdx;
+
+        if (editedIdx > prevEditedIdx + 1)
+        {
+            const QString inserted = editedText.mid(prevEditedIdx + 1, editedIdx - prevEditedIdx - 1);
+            const auto highlighted = highlightTemplate.arg(insertedColor, inserted);
+            editedDiff.append(highlighted);
+        }
+
+        editedDiff.append(editedText[editedIdx]);
+        prevEditedIdx = editedIdx;
+    }
+
+    if (prevOrigIdx < origText.size() - 1)
+    {
+        const QString removed = origText.sliced(prevOrigIdx + 1);
+        const auto highlighted = highlightTemplate.arg(removedColor, removed);
+        origDiff.append(highlighted);
+    }
+
+    if (prevEditedIdx < editedText.size() - 1)
+    {
+        const QString inserted = editedText.sliced(prevEditedIdx + 1);
+        const auto highlighted = highlightTemplate.arg(insertedColor, inserted);
+        editedDiff.append(highlighted);
+    }
+
+    qDebug() << "Orig diff:" << origDiff;
+    qDebug() << "Edited diff:" << editedDiff;
+    return {origDiff, editedDiff};
 }
 
 }

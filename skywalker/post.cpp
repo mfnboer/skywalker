@@ -741,6 +741,21 @@ QList<ImageView> Post::getImages() const
     return {};
 }
 
+QList<ImageView> Post::getImagesIncludingRecordWithMedia() const
+{
+    auto images = getImages();
+
+    if (!images.empty())
+        return images;
+
+    auto recordWithMedia = getRecordWithMediaView();
+
+    if (!recordWithMedia)
+        return {};
+
+    return recordWithMedia->getImages();
+}
+
 bool Post::hasImages(bool includingRecordWithMedia) const
 {
     if (!mPost || !mPost->mEmbed)
@@ -830,6 +845,21 @@ VideoView::Ptr Post::getVideoView() const
     }
 
     return view;
+}
+
+VideoView::Ptr Post::getVideoViewIncludingRecordWithMedia() const
+{
+    auto video = getVideoView();
+
+    if (video)
+        return video;
+
+    auto recordWithMedia = getRecordWithMediaView();
+
+    if (!recordWithMedia)
+        return nullptr;
+
+    return recordWithMedia->getVideoView();
 }
 
 bool Post::hasVideo(bool includingRecordWithMedia) const

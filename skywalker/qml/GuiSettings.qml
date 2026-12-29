@@ -68,6 +68,10 @@ Item {
     readonly property string buttonTextColor: "white"
     readonly property string contentLabelColor: isLightMode ? "#f3f3f3" : "#1d3030"
     readonly property string contentUserLabelColor: isLightMode ? "lightblue" : "steelblue"
+    readonly property string diffInsertedColor: isLightMode ? "lightblue" : "steelblue"
+    readonly property string diffAltInsertedColor: "steelblue"
+    readonly property string diffRemovedColor: "palevioletred"
+    readonly property string diffAltRemovedColor: "palevioletred"
     readonly property string disabledColor: isLightMode ? "grey" : "slategrey"
     readonly property string dragHighLightColor: isLightMode ? Qt.darker(backgroundColor, 1.1) : Qt.lighter(backgroundColor, 1.6)
     readonly property string errorColor: isLightMode ? "darkred" : "palevioletred"

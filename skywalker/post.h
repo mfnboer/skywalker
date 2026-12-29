@@ -104,9 +104,11 @@ public:
     bool hasUnknownEmbed() const;
     QString getUnknownEmbedType() const;
     QList<ImageView> getImages() const override;
+    QList<ImageView> getImagesIncludingRecordWithMedia() const;
     bool hasImages(bool includingRecordWithMedia = false) const;
     QList<ImageView> getDraftImages() const;
     VideoView::Ptr getVideoView() const override;
+    VideoView::Ptr getVideoViewIncludingRecordWithMedia() const;
     bool hasVideo(bool includingRecordWithMedia = false) const;
     VideoView::Ptr getDraftVideoView() const;
     ExternalView::Ptr getExternalView() const override;

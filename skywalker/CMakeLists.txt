@@ -3,7 +3,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTORCC ON)
 
 include(FetchContent)
-find_package(Qt6 REQUIRED COMPONENTS Core Quick QuickControls2 Svg HttpServer)
+find_package(Qt6 REQUIRED COMPONENTS Core Quick QuickControls2 Svg HttpServer Concurrent)
 
 if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
     find_package(Qt6Keychain REQUIRED)
@@ -862,6 +862,8 @@ qt_add_qml_module(libskywalker
         SOURCES post_edit_history.h
         SOURCES post_edit_history.cpp
         QML_FILES qml/DurationCountDown.qml
+        SOURCES post_versions_feed_model.h
+        SOURCES post_versions_feed_model.cpp
 )
 
 target_link_libraries(libskywalker
@@ -875,6 +877,7 @@ target_link_libraries(libskywalker
     PRIVATE Qt6::QuickControls2
     PRIVATE Qt6::Svg
     PRIVATE Qt6::HttpServer
+    PRIVATE Qt6::Concurrent
 )
 
 if (CMAKE_SYSTEM_NAME STREQUAL "Linux")

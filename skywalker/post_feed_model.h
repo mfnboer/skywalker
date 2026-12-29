@@ -39,18 +39,18 @@ public:
                                      QString, /* post uri */
                                      QEnums::HideReasonType>;
 
-    explicit PostFeedModel(const QString& feedName, const FeedVariant* feedVariant,
-                           const QString& userDid,
-                           const IListStore& feedHide,
-                           const IContentFilter& contentFilter,
-                           const IMatchWords& mutedWords,
-                           const FocusHashtags& focusHashtags,
-                           HashtagIndex& hashtags,
-                           const ATProto::UserPreferences& userPrefs,
-                           UserSettings& userSettings,
-                           FollowsActivityStore& followsActivityStore,
-                           ATProto::Client::SharedPtr bsky,
-                           QObject* parent = nullptr);
+    PostFeedModel(const QString& feedName, const FeedVariant* feedVariant,
+                  const QString& userDid,
+                  const IListStore& feedHide,
+                  const IContentFilter& contentFilter,
+                  const IMatchWords& mutedWords,
+                  const FocusHashtags& focusHashtags,
+                  HashtagIndex& hashtags,
+                  const ATProto::UserPreferences& userPrefs,
+                  UserSettings& userSettings,
+                  FollowsActivityStore& followsActivityStore,
+                  ATProto::Client::SharedPtr bsky,
+                  QObject* parent = nullptr);
 
     void setReverseFeed(bool reverse) override;
     void setChronological(bool chronological) override;

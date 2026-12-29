@@ -86,4 +86,11 @@ SkyListView {
         if (modelId !== -1)
             skywalker.removePostFeedModel(modelId)
     }
+
+    Component.onCompleted: {
+        model.setRemovedColor(guiSettings.diffRemovedColor)
+        model.setInsertedColor(guiSettings.diffInsertedColor)
+        model.setAltRemovedColor(guiSettings.diffAltRemovedColor)
+        model.setAltInsertedColor(guiSettings.diffAltInsertedColor)
+    }
 }

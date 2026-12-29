@@ -32,6 +32,7 @@
 #include "post_language_cache.h"
 #include "post_thread_cache.h"
 #include "post_thread_model.h"
+#include "post_versions_feed_model.h"
 #include "search_post_feed_model.h"
 #include "search_utils.h"
 #include "share_utils.h"
@@ -4113,7 +4114,7 @@ int Skywalker::createPostFeedModel(const ListViewBasic& listView)
 int Skywalker::createPostVersionsFeedModel(const QString& postUri)
 {
     const PostFeedModel::FeedVariant feedVariant{postUri};
-    auto model = std::make_unique<PostFeedModel>(tr("Edit history"), &feedVariant,
+    auto model = std::make_unique<PostVersionsFeedModel>(tr("Edit history"), &feedVariant,
                                                  mUserDid, ListStore::NULL_STORE,
                                                  mContentFilter, mMutedWords, *mFocusHashtags,
                                                  mSeenHashtags, mUserPreferences, mUserSettings,

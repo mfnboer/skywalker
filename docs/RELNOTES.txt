@@ -1,5 +1,6 @@
 next
 ====
+* Colored diff on post edit history
 * Allow adding label to post in the 5 mins edit interval
 
 4.52
