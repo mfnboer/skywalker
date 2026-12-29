@@ -39,6 +39,13 @@ Loader {
     }
 
     function calcImageHeight() {
+        if (loader.item) {
+            const filter = loader.item.getFilter()
+
+            if (!filter.imageVisible())
+                return filter.height
+        }
+
         return Math.min(width * guiSettings.carouselImageRatio, guiSettings.maxImageCarouselHeight)
     }
 }

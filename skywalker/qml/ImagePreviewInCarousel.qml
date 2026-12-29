@@ -3,9 +3,6 @@ import QtQuick.Controls
 import skywalker
 
 Item {
-    required property int contentVisibility // QEnums::ContentVisibility
-    required property string contentWarning
-    required property basicprofile contentLabeler
     property list<imageview> images
     property int startImageIndex: 0
     property bool swipeMode: false
@@ -25,20 +22,19 @@ Item {
         id: frame
         cornerRadius: swipeMode ? 0 : guiSettings.radius
         x: (parent.width - width) / 2
-        width: filter.imageVisible() ? (img.item ? img.item.width : 0) : parent.width
-        height: filter.imageVisible() ? (img.item ? img.item.height : 0) : filter.height
+        width: img.item ? img.item.width : 0
+        height: img.item ? img.item.height : 0
         maskColor: preview.maskColor
 
         Loader {
             id: img
             z: parent.z - 1
-            active: filter.imageVisible()
+            active: true
 
             sourceComponent: fixedSizeComp
         }
 
         SkyMouseArea {
-            enabled: filter.imageVisible()
             anchors.fill: img
             onClicked: {
                 if (img.item && img.item.failedCanReload)
@@ -46,16 +42,6 @@ Item {
                 else
                     showFullImage(startImageIndex, swipeMode)
             }
-        }
-
-        FilteredImageWarning {
-            id: filter
-            x: swipeMode ? 10 : 0
-            width: parent.width - x * 2
-            contentVisibility: preview.contentVisibility
-            contentWarning: preview.contentWarning
-            contentLabeler: preview.contentLabeler
-            images: preview.images
         }
     }
 
@@ -68,9 +54,5 @@ Item {
             image: images[startImageIndex]
             fillMode: Image.PreserveAspectCrop
         }
-    }
-
-    function getFilter() {
-        return filter
     }
 }

@@ -24,7 +24,7 @@ Flickable {
 
         Repeater {
             id: imageRepeater
-            model: images
+            model: filter.imageVisible() ? images : null
 
             ImagePreviewInCarousel {
                 required property imageview modelData
@@ -32,9 +32,6 @@ Flickable {
 
                 width: calcImageWidth(modelData)
                 height: parent.height
-                contentVisibility: scroller.contentVisibility
-                contentWarning: scroller.contentWarning
-                contentLabeler: scroller.contentLabeler
                 images: scroller.images
                 startImageIndex: index
                 swipeMode: scroller.swipeMode
@@ -57,11 +54,15 @@ Flickable {
             }
         }
 
-        function getFilter() {
-            if (imageRepeater.count === 0)
-                return 0
-
-            return imageRepeater.itemAt(0).getFilter()
+        FilteredImageWarning {
+            id: filter
+            leftPadding: swipeMode ? 10 : 0
+            rightPadding: leftPadding
+            width: scroller.width
+            contentVisibility: scroller.contentVisibility
+            contentWarning: scroller.contentWarning
+            contentLabeler: scroller.contentLabeler
+            images: scroller.images
         }
 
         function getThumbImageList() {
@@ -83,7 +84,7 @@ Flickable {
     }
 
     function getFilter() {
-        return imageRow.getFilter()
+        return filter
     }
 
     function closeMedia(mediaIndex, closeCb) {
