@@ -1644,8 +1644,9 @@ void PostFeedModel::createPage(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& fee
                 const auto& rootCid = replyRef->mRoot.getCid();
                 const auto& parentCid = replyRef->mParent.getCid();
 
+                // Always add root if it is the start of a threead.
                 if (assembleThreads && !rootCid.isEmpty() && rootCid != parentCid &&
-                    !cidIsStored(rootCid) && !page->cidAdded(rootCid))
+                    ((!cidIsStored(rootCid) && !page->cidAdded(rootCid)) || post.getThreadPostIndex() > 0))
                 {
                     mContentFilterStats.reportChecked(replyRef->mRoot);
 
@@ -1665,8 +1666,8 @@ void PostFeedModel::createPage(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& fee
 
                 // If the parent was seen already, but the root not, then show the parent
                 // again for consistency of the thread.
-                if (assembleThreads &&
-                    ((!parentCid.isEmpty() && !cidIsStored(parentCid) && !page->cidAdded(parentCid)) || rootAdded))
+                if (assembleThreads && !parentCid.isEmpty() &&
+                    ((!cidIsStored(parentCid) && !page->cidAdded(parentCid)) || rootAdded || post.getThreadPostIndex() > 0))
                 {
                     mContentFilterStats.reportChecked(replyRef->mParent);
 

@@ -2,6 +2,8 @@ next
 ====
 * Colored diff on post edit history
 * Allow adding label to post in the 5 mins edit interval
+* Always show root and parent post with a reply that is part of a thread
+* Bug fixes
 
 4.52
 ====
