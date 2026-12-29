@@ -209,7 +209,7 @@ void PostEditHistory::processDiffPostText(const QString& removedColor, const QSt
                                           const QString& origText, const QString& editedText,
                                           StringUtils::LcsIndexType lcs)
 {
-    auto [origDiff, editedDiff] = processDiffText(removedColor, insertedColor, origText, editedText, lcs);
+    auto [origDiff, editedDiff] = processDiffText(removedColor, insertedColor, origText, editedText, std::move(lcs));
     mDiffWatcher.reset();
     emit diffPostText(std::move(origDiff), std::move(editedDiff));
 }
@@ -268,7 +268,7 @@ void PostEditHistory::processDiffImageAlt(int imgIndex, const QString& removedCo
                                           const QString& origText, const QString& editedText,
                                           StringUtils::LcsIndexType lcs)
 {
-    auto [origDiff, editedDiff] = processDiffText(removedColor, insertedColor, origText, editedText, lcs);
+    auto [origDiff, editedDiff] = processDiffText(removedColor, insertedColor, origText, editedText, std::move(lcs));
     mDiffWatcher.reset();
     emit diffImageAlt(imgIndex, std::move(origDiff), std::move(editedDiff));
 }
@@ -328,7 +328,7 @@ void PostEditHistory::processDiffVideoAlt(const QString& removedColor, const QSt
                          const QString& origText, const QString& editedText,
                          StringUtils::LcsIndexType lcs)
 {
-    auto [origDiff, editedDiff] = processDiffText(removedColor, insertedColor, origText, editedText, lcs);
+    auto [origDiff, editedDiff] = processDiffText(removedColor, insertedColor, origText, editedText, std::move(lcs));
     mDiffWatcher.reset();
     emit diffVideoAlt(std::move(origDiff), std::move(editedDiff));
 }
@@ -338,6 +338,8 @@ PostEditHistory::DiffType PostEditHistory::processDiffText(const QString& remove
                                                            StringUtils::LcsIndexType lcs)
 {
     const QString highlightTemplate("<span style=\"background-color:%1\">%2</span>");
+    StringUtils::eliminateIsolatedCommons(lcs, origText, editedText, 2);
+
     int prevOrigIdx = -1;
     int prevEditedIdx = -1;
 
