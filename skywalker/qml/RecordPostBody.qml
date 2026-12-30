@@ -66,7 +66,7 @@ Column {
         Layout.fillWidth: true
         active: postVisible() && displayText && (postTextMetaInfo.isNull() || postTextMetaInfo.newLineCount >= minInitialMax || minInitialMax < 10)
 
-        SkyCleanedText {
+        sourceComponent: SkyCleanedText {
             wrapMode: Text.Wrap
             initialShowMaxLineCount: Math.min(maxTextLines, initialShowMaxTextLines)
             maximumLineCount: maxTextLines
