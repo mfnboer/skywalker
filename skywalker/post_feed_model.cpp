@@ -1630,6 +1630,12 @@ void PostFeedModel::createPage(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& fee
                     continue;
                 }
 
+                if (page->cidAdded(post.getCid()))
+                {
+                    qDebug() << "Reply already added:" << post.getCid();
+                    continue;
+                }
+
                 if (auto reason = mustHideReply(post, replyRef); reason != QEnums::HIDE_REASON_NONE)
                 {
                     mContentFilterStats.report(post, reason, nullptr);
@@ -1696,6 +1702,12 @@ void PostFeedModel::createPage(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& fee
             }
             else if (post.isReply() && !post.isRepost())
             {
+                if (page->cidAdded(post.getCid()))
+                {
+                    qDebug() << "Reply already added:" << post.getCid();
+                    continue;
+                }
+
                 // A post can still be a reply even if there is no reply reference.
                 // The reference may be missing due to blocked posts.
                 if (auto reason = mustHideReply(post, {}); reason != QEnums::HIDE_REASON_NONE)
