@@ -1553,6 +1553,19 @@ void AbstractPostFeedModel::AbstractPage::pushPost(const Post& post)
     mFeed.push_back(post);
 }
 
+void AbstractPostFeedModel::AbstractPage::removeRepost(const QString& cid)
+{
+    for (auto it = mFeed.begin(); it != mFeed.end(); ++it)
+    {
+        if (it->isRepost() && it->getCid() == cid)
+        {
+            qDebug() << "Remove repost:" << cid;
+            mFeed.erase(it);
+            return;
+        }
+    }
+}
+
 void AbstractPostFeedModel::AbstractPage::chronoCheck()
 {
     QDateTime prevTimestamp;

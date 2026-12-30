@@ -254,6 +254,7 @@ protected:
 
         void setPosts(std::vector<Post> posts);
         void pushPost(const Post& post);
+        void removeRepost(const QString& cid);
         void chronoCheck();
         QDateTime firstTimestamp() const;
     };

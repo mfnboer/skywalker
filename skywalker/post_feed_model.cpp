@@ -1650,7 +1650,8 @@ void PostFeedModel::createPage(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& fee
                 const auto& rootCid = replyRef->mRoot.getCid();
                 const auto& parentCid = replyRef->mParent.getCid();
 
-                // Always add root if it is the start of a threead.
+                // Always add root if it is the start of a thread. If it was earlier added in a
+                // repost, we delete the repost.
                 if (assembleThreads && !rootCid.isEmpty() && rootCid != parentCid &&
                     ((!cidIsStored(rootCid) && !page->cidAdded(rootCid)) || post.getThreadPostIndex() > 0))
                 {
@@ -1658,6 +1659,9 @@ void PostFeedModel::createPage(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& fee
 
                     if (auto reason = mustHideContent(replyRef->mRoot); reason.first == QEnums::HIDE_REASON_NONE)
                     {
+                        if (page->cidAdded(rootCid))
+                            page->removeRepost(rootCid);
+
                         preprocess(replyRef->mRoot);
                         page->addPost(replyRef->mRoot, false);
                         page->mFeed.back().setPostType(QEnums::POST_ROOT);
@@ -1679,6 +1683,9 @@ void PostFeedModel::createPage(ATProto::AppBskyFeed::OutputFeed::SharedPtr&& fee
 
                     if (auto reason = mustHideContent(replyRef->mParent); reason.first == QEnums::HIDE_REASON_NONE)
                     {
+                        if (page->cidAdded(parentCid))
+                            page->removeRepost(parentCid);
+
                         preprocess(replyRef->mParent);
                         page->addPost(replyRef->mParent, true);
                         auto& parentPost = page->mFeed.back();
