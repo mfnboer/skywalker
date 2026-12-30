@@ -338,10 +338,13 @@ PostEditHistory::DiffType PostEditHistory::processDiffText(const QString& remove
                                                            StringUtils::LcsIndexType lcs)
 {
     const QString highlightTemplate("<span style=\"background-color:%1\">%2</span>");
+    const QString whitespaceTemplate("<span style=\"white-space: pre-wrap\">%1</span>");
     StringUtils::eliminateIsolatedCommons(lcs, origText, editedText, 2);
 
     int prevOrigIdx = -1;
     int prevEditedIdx = -1;
+    int commonOrigStartIdx = 0;
+    int commonEditStartIdx = 0;
 
     QString origDiff;
     QString editedDiff;
@@ -350,41 +353,68 @@ PostEditHistory::DiffType PostEditHistory::processDiffText(const QString& remove
     {
         if (origIdx > prevOrigIdx + 1)
         {
-            const QString removed = origText.mid(prevOrigIdx + 1, origIdx - prevOrigIdx - 1);
-            const auto highlighted = highlightTemplate.arg(removedColor, removed);
+            if (prevOrigIdx >= 0)
+            {
+                const QString common = origText.sliced(commonOrigStartIdx, prevOrigIdx - commonOrigStartIdx + 1);
+                origDiff.append(UnicodeFonts::toCleanedHtml(common));
+            }
+
+            commonOrigStartIdx = origIdx;
+
+            const QString removed = origText.sliced(prevOrigIdx + 1, origIdx - prevOrigIdx - 1);
+            const auto highlighted = highlightTemplate.arg(removedColor, UnicodeFonts::toCleanedHtml(removed));
             origDiff.append(highlighted);
         }
 
-        origDiff.append(origText[origIdx]);
         prevOrigIdx = origIdx;
 
         if (editedIdx > prevEditedIdx + 1)
         {
-            const QString inserted = editedText.mid(prevEditedIdx + 1, editedIdx - prevEditedIdx - 1);
-            const auto highlighted = highlightTemplate.arg(insertedColor, inserted);
+            if (prevEditedIdx >= 0)
+            {
+                const QString common = editedText.sliced(commonEditStartIdx, prevEditedIdx - commonEditStartIdx + 1);
+                editedDiff.append(UnicodeFonts::toCleanedHtml(common));
+            }
+
+            commonEditStartIdx = editedIdx;
+
+            const QString inserted = editedText.sliced(prevEditedIdx + 1, editedIdx - prevEditedIdx - 1);
+            const auto highlighted = highlightTemplate.arg(insertedColor, UnicodeFonts::toCleanedHtml(inserted));
             editedDiff.append(highlighted);
         }
 
-        editedDiff.append(editedText[editedIdx]);
         prevEditedIdx = editedIdx;
     }
+
+    const QString commonOrig = origText.sliced(commonOrigStartIdx, prevOrigIdx - commonOrigStartIdx + 1);
+    origDiff.append(UnicodeFonts::toCleanedHtml(commonOrig));
 
     if (prevOrigIdx < origText.size() - 1)
     {
         const QString removed = origText.sliced(prevOrigIdx + 1);
-        const auto highlighted = highlightTemplate.arg(removedColor, removed);
+        const auto highlighted = highlightTemplate.arg(removedColor, UnicodeFonts::toCleanedHtml(removed));
         origDiff.append(highlighted);
     }
+
+    const QString commonEdited = editedText.sliced(commonEditStartIdx, prevEditedIdx - commonEditStartIdx + 1);
+    editedDiff.append(UnicodeFonts::toCleanedHtml(commonEdited));
 
     if (prevEditedIdx < editedText.size() - 1)
     {
         const QString inserted = editedText.sliced(prevEditedIdx + 1);
-        const auto highlighted = highlightTemplate.arg(insertedColor, inserted);
+        const auto highlighted = highlightTemplate.arg(insertedColor, UnicodeFonts::toCleanedHtml(inserted));
         editedDiff.append(highlighted);
     }
 
+    if (ATProto::RichTextMaster::hasContinuousWhitespace(origDiff))
+        origDiff = whitespaceTemplate.arg(origDiff);
+
+    if (ATProto::RichTextMaster::hasContinuousWhitespace(editedDiff))
+        editedDiff = whitespaceTemplate.arg(editedDiff);
+
     qDebug() << "Orig diff:" << origDiff;
     qDebug() << "Edited diff:" << editedDiff;
+
     return {origDiff, editedDiff};
 }
 
