@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # emoji-test.txt from https://unicode.org/Public/emoji/16.0/emoji-test.txt
+#                     https://www.unicode.org/Public/18.0.0/emoji/emoji-test.txt
 
-print('static const std::unordered_map<QString, QString> emojiNameMap = {')
+print('const std::unordered_map<QString, QString> EmojiNames::EMOJI_NAMES_MAP = {')
 
 file = open('emoji-test.txt')
 
