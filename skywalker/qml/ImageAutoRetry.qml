@@ -8,8 +8,10 @@ Image {
     property bool indicateLoading: true
     property string reloadIconColor: guiSettings.textColor
     property bool isResetting: false
-    readonly property bool failedCanReload: status == Image.Error && retryCount >= maxRetry && indicateLoading
-    readonly property bool isLoading: status == Image.Loading || (status == Image.Error && retryCount < maxRetry) || isResetting
+    readonly property bool loadFromCache: img.source.toString().startsWith("image://")
+    readonly property bool willRetry: retryCount < maxRetry && !loadFromCache
+    readonly property bool failedCanReload: status == Image.Error && !willRetry && indicateLoading
+    readonly property bool isLoading: status == Image.Loading || (status == Image.Error && willRetry) || isResetting
 
     id: img
     asynchronous: true
@@ -33,7 +35,7 @@ Image {
         console.debug("Failed to load image:", img.source)
 
         // Retrying is already done by the image provider
-        if (img.source.toString().startsWith("image://"))
+        if (loadFromCache)
             return
 
         if (retryCount >= maxRetry)
