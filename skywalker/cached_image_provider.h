@@ -62,6 +62,7 @@ class CachedImageResponse : public ImageReaderResponse
 public:
     CachedImageResponse(const QString& providerName, const QString& id, const QSize& requestedSize, QThreadPool* pool);
 
+    QString errorString() const override;
     QQuickTextureFactory* textureFactory() const override;
 
     virtual void onError(QString error) override;

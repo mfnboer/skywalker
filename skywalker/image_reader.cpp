@@ -142,7 +142,7 @@ void ImageReader::getAsyncImageFromWeb(const QString& urlString, QPointer<ImageR
     if (!url.isValid())
     {
         qWarning() << "Invalid link:" << urlString;
-        QMetaObject::invokeMethod(response, [response]{ response->onError("Invalid lik"); });
+        QMetaObject::invokeMethod(response, [response]{ response->onError("Invalid link"); });
     }
 
     QNetworkReply* reply = sendRequest(url);

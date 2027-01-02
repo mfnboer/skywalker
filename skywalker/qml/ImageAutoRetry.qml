@@ -39,8 +39,8 @@ Image {
         if (retryCount >= maxRetry)
             return
 
-        let retryMs = 2 ** Math.min(retryCount, 4)
-        retryTimer.interval = retryMs * 1000
+        let retrySecs = 2 ** Math.min(retryCount, 4)
+        retryTimer.interval = retrySecs * 1000
         retryTimer.start()
         retryCount++
 

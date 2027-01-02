@@ -288,6 +288,11 @@ CachedImageResponse::CachedImageResponse(const QString& providerName, const QStr
     Q_ASSERT(mThreadPool);
 }
 
+QString CachedImageResponse::errorString() const
+{
+    return mImage.isNull() ? "Failed to load image" : "";
+}
+
 QQuickTextureFactory* CachedImageResponse::textureFactory() const
 {
     return QQuickTextureFactory::textureFactoryForImage(mImage);

@@ -26,7 +26,7 @@ Rectangle {
             sourceSize.width: width * Screen.devicePixelRatio
             sourceSize.height: height * Screen.devicePixelRatio
             fillMode: Image.PreserveAspectFit
-            maxRetry: 60
+            maxRetry: 8
             indicateLoading: false
             visible: false // for rounding
         }
